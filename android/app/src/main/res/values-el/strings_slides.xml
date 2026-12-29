@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Εφαρμογή</string>
+    <string name="create_mode_slides">Διαφάνειες</string>
+    <string name="create_slides_hint">Για ποιο σκοπό είναι η παρουσίαση; Ποιος θα τη δει;</string>
+    <string name="slides_outline_title">Το διάγραμμα των διαφανειών σας</string>
+    <string name="slides_build">Δημιουργία διαφανειών</string>
+    <string name="slides_present">Παρουσίαση</string>
+    <string name="slides_download_pptx">Λήψη PowerPoint</string>
+    <string name="slides_download_pdf">Λήψη PDF</string>
+    <string name="slides_err_build">Δεν ήταν δυνατή η δημιουργία των διαφανειών. Δοκιμάστε ξανά.</string>
+    <string name="slides_err_change">Δεν ήταν δυνατή η εφαρμογή της αλλαγής στις διαφάνειες. Δοκιμάστε ξανά.</string>
+    <string name="slides_err_pdf">Δεν ήταν δυνατή η δημιουργία του PDF αυτή τη στιγμή. Δοκιμάστε ξανά.</string>
+    <string name="slides_err_not_deck">Αυτό το έργο δεν είναι παρουσίαση</string>
+    <string name="source_doc_attach">Επισύναψη εγγράφου</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ή κείμενο. Χρησιμοποιούμε μόνο το κείμενό του για τη δημιουργία· το αρχείο δεν διατηρείται.</string>
+    <string name="source_doc_err_type">Επισυνάψτε ένα αρχείο PDF, PowerPoint (.pptx), Word (.docx) ή κειμένου.</string>
+    <string name="source_doc_err_too_large">Το έγγραφο είναι πολύ μεγάλο. Επισυνάψτε ένα μικρότερο από 10 MB.</string>
+    <string name="source_doc_err_unreadable">Δεν ήταν δυνατή η ανάγνωση του εγγράφου. Δοκιμάστε άλλο αρχείο.</string>
+    <string name="source_doc_err_empty">Δεν βρέθηκε κείμενο σε αυτό το έγγραφο (ένα σαρωμένο PDF δεν έχει). Δοκιμάστε άλλο αρχείο.</string>
+</resources>

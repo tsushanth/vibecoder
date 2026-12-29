@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">ಆ್ಯಪ್</string>
+    <string name="create_mode_slides">ಸ್ಲೈಡ್‌ಗಳು</string>
+    <string name="create_slides_hint">ಈ ಡೆಕ್ ಯಾವುದಕ್ಕಾಗಿ? ಇದನ್ನು ಯಾರು ನೋಡುತ್ತಾರೆ?</string>
+    <string name="slides_outline_title">ನಿಮ್ಮ ಸ್ಲೈಡ್ ರೂಪರೇಖೆ</string>
+    <string name="slides_build">ಸ್ಲೈಡ್‌ಗಳನ್ನು ರಚಿಸಿ</string>
+    <string name="slides_present">ಪ್ರಸ್ತುತಪಡಿಸಿ</string>
+    <string name="slides_download_pptx">PowerPoint ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
+    <string name="slides_download_pdf">PDF ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
+    <string name="slides_err_build">ಸ್ಲೈಡ್‌ಗಳನ್ನು ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="slides_err_change">ಸ್ಲೈಡ್‌ಗಳಿಗೆ ಬದಲಾವಣೆಯನ್ನು ಅನ್ವಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="slides_err_pdf">ಈಗ PDF ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="slides_err_not_deck">ಈ ಪ್ರಾಜೆಕ್ಟ್ ಸ್ಲೈಡ್ ಡೆಕ್ ಅಲ್ಲ</string>
+    <string name="source_doc_attach">ಡಾಕ್ಯುಮೆಂಟ್ ಲಗತ್ತಿಸಿ</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ಅಥವಾ ಪಠ್ಯ. ರಚಿಸಲು ನಾವು ಅದರ ಪಠ್ಯವನ್ನು ಮಾತ್ರ ಬಳಸುತ್ತೇವೆ; ಫೈಲ್ ಅನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ.</string>
+    <string name="source_doc_err_type">ದಯವಿಟ್ಟು PDF, PowerPoint (.pptx), Word (.docx) ಅಥವಾ ಪಠ್ಯ ಫೈಲ್ ಲಗತ್ತಿಸಿ.</string>
+    <string name="source_doc_err_too_large">ಆ ಡಾಕ್ಯುಮೆಂಟ್ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ. ದಯವಿಟ್ಟು 10 MB ಗಿಂತ ಚಿಕ್ಕದನ್ನು ಲಗತ್ತಿಸಿ.</string>
+    <string name="source_doc_err_unreadable">ಡಾಕ್ಯುಮೆಂಟ್ ಅನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಬೇರೆ ಫೈಲ್ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="source_doc_err_empty">ಆ ಡಾಕ್ಯುಮೆಂಟ್‌ನಲ್ಲಿ ಯಾವುದೇ ಪಠ್ಯ ಕಂಡುಬಂದಿಲ್ಲ (ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ PDF ನಲ್ಲಿ ಪಠ್ಯ ಇರುವುದಿಲ್ಲ). ದಯವಿಟ್ಟು ಬೇರೆ ಫೈಲ್ ಪ್ರಯತ್ನಿಸಿ.</string>
+</resources>

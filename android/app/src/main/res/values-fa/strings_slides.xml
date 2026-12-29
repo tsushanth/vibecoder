@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">برنامه</string>
+    <string name="create_mode_slides">اسلایدها</string>
+    <string name="create_slides_hint">این ارائه برای چیست؟ چه کسانی آن را می‌بینند؟</string>
+    <string name="slides_outline_title">طرح کلی اسلایدهای شما</string>
+    <string name="slides_build">ساخت اسلایدها</string>
+    <string name="slides_present">ارائه</string>
+    <string name="slides_download_pptx">دانلود PowerPoint</string>
+    <string name="slides_download_pdf">دانلود PDF</string>
+    <string name="slides_err_build">اسلایدها ساخته نشدند. لطفاً دوباره امتحان کنید.</string>
+    <string name="slides_err_change">تغییر روی اسلایدها اعمال نشد. لطفاً دوباره امتحان کنید.</string>
+    <string name="slides_err_pdf">الان نمی‌توان PDF را ساخت. لطفاً دوباره امتحان کنید.</string>
+    <string name="slides_err_not_deck">این پروژه یک ارائهٔ اسلایدی نیست</string>
+    <string name="source_doc_attach">پیوست کردن سند</string>
+    <string name="source_doc_hint">PDF، PowerPoint، Word یا متن. برای ساخت فقط از متن آن استفاده می‌کنیم؛ فایل نگه داشته نمی‌شود.</string>
+    <string name="source_doc_err_type">لطفاً یک فایل PDF، PowerPoint (.pptx)، Word (.docx) یا متنی پیوست کنید.</string>
+    <string name="source_doc_err_too_large">این سند خیلی بزرگ است. لطفاً سندی کمتر از 10 MB پیوست کنید.</string>
+    <string name="source_doc_err_unreadable">سند خوانده نشد. لطفاً فایل دیگری را امتحان کنید.</string>
+    <string name="source_doc_err_empty">هیچ متنی در این سند پیدا نشد (PDF اسکن‌شده متن ندارد). لطفاً فایل دیگری را امتحان کنید.</string>
+</resources>

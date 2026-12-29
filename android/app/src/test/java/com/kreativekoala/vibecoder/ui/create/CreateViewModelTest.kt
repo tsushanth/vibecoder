@@ -85,6 +85,7 @@ class CreateViewModelTest {
     private val deploy = mockk<DeployRepository>(relaxed = true)
     private val userPrefs = mockk<UserPreferences>(relaxed = true)
     private val templates = mockk<TemplateRepository>(relaxed = true)
+    private val modes = mockk<com.kreativekoala.vibecoder.data.repository.BuildModes>(relaxed = true)
     private var draft: Pair<String, String>? = null // (userId, text)
     private val deleted = MutableStateFlow<Set<String>>(emptySet())
 
@@ -120,7 +121,7 @@ class CreateViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun vm() = CreateViewModel(context, projects, auth, subs, deploy, userPrefs, templates)
+    private fun vm() = CreateViewModel(context, projects, auth, subs, deploy, userPrefs, templates, modes)
 
     private fun generateEmits(vararg events: SseEvent, thenHang: Boolean = false) {
         every { projects.generate(any(), any(), any(), any()) } returns flow {
@@ -1096,5 +1097,43 @@ class CreateViewModelTest {
         val vm = vm(); startBuild(vm)
         vm.onPaywallPurchaseSuccess()
         assertFalse(vm.uiState.value.showHardPaywall)
+    }
+
+    // ---------- slides and an attached document (server modes) ----------
+
+    @Test fun modes_off_slides_pick_is_ignored_and_the_request_is_as_before() = runTest {
+        coEvery { modes.refresh() } returns com.kreativekoala.vibecoder.data.repository.Modes.OFF
+        generateEmits(SseEvent.Queued("p1"), SseEvent.Result(projectId = "p1"))
+        val vm = vm(); vm.refreshModes(); advanceUntilIdle()
+        vm.setSlidesMode(true)
+        assertFalse(vm.uiState.value.slidesMode)
+        vm.updatePrompt("a tap counter"); vm.startGeneration(); advanceUntilIdle()
+        coVerify(exactly = 0) { projects.planAttempt(any(), any()) } // short prompt: straight to the build, as today
+        verify { projects.generate("a tap counter", any(), any(), any(), any(), null, null) }
+    }
+
+    @Test fun slides_always_show_the_outline_and_build_a_deck() = runTest {
+        coEvery { modes.refresh() } returns com.kreativekoala.vibecoder.data.repository.Modes(slides = true, sourceDoc = false)
+        coEvery { projects.planAttempt(any(), "slides") } returns PlanAttempt.Ready(BuildPlan(summary = "", features = listOf("Intro", "Numbers")))
+        every { projects.generate(any(), any(), any(), any(), any(), any(), any()) } returns flow { emit(SseEvent.Queued("p1")); awaitCancellation() }
+        val vm = vm(); vm.refreshModes(); advanceUntilIdle()
+        vm.setSlidesMode(true)
+        vm.updatePrompt("Q3 review"); vm.startGeneration(); advanceUntilIdle()
+        assertEquals(ChatStage.PlanReady, vm.uiState.value.chatStage)
+        assertTrue(vm.uiState.value.chatSlides)
+        vm.confirmPlan(); runCurrent()
+        verify { projects.generate("Q3 review", any(), any(), any(), any(), "slides", null) }
+        vm.cancelGeneration()
+        assertTrue(vm.uiState.value.slidesMode) // Edit puts the Slides pick back
+    }
+
+    @Test fun mode_switched_off_later_drops_the_slides_pick() = runTest {
+        coEvery { modes.refresh() } returns com.kreativekoala.vibecoder.data.repository.Modes(slides = true, sourceDoc = true)
+        val vm = vm(); vm.refreshModes(); advanceUntilIdle()
+        vm.setSlidesMode(true)
+        coEvery { modes.refresh() } returns com.kreativekoala.vibecoder.data.repository.Modes.OFF
+        vm.refreshModes(); advanceUntilIdle()
+        assertFalse(vm.uiState.value.slidesMode)
+        assertNull(vm.uiState.value.sourceDoc)
     }
 }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Aplikacija</string>
+    <string name="create_mode_slides">Slajdovi</string>
+    <string name="create_slides_hint">Čemu služi prezentacija? Tko će je vidjeti?</string>
+    <string name="slides_outline_title">Plan vaših slajdova</string>
+    <string name="slides_build">Izradi slajdove</string>
+    <string name="slides_present">Prikaži</string>
+    <string name="slides_download_pptx">Preuzmi PowerPoint</string>
+    <string name="slides_download_pdf">Preuzmi PDF</string>
+    <string name="slides_err_build">Slajdovi se nisu mogli izraditi. Pokušajte ponovno.</string>
+    <string name="slides_err_change">Promjena se nije mogla primijeniti na slajdove. Pokušajte ponovno.</string>
+    <string name="slides_err_pdf">PDF se trenutačno ne može izraditi. Pokušajte ponovno.</string>
+    <string name="slides_err_not_deck">Ovaj projekt nije prezentacija</string>
+    <string name="source_doc_attach">Priloži dokument</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ili tekst. Za izradu koristimo samo njegov tekst; datoteka se ne čuva.</string>
+    <string name="source_doc_err_type">Priložite PDF, PowerPoint (.pptx), Word (.docx) ili tekstnu datoteku.</string>
+    <string name="source_doc_err_too_large">Taj je dokument prevelik. Priložite dokument manji od 10 MB.</string>
+    <string name="source_doc_err_unreadable">Dokument se nije mogao pročitati. Pokušajte s drugom datotekom.</string>
+    <string name="source_doc_err_empty">U tom dokumentu nije pronađen tekst (skenirani PDF ga nema). Pokušajte s drugom datotekom.</string>
+</resources>

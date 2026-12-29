@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">應用程式</string>
+    <string name="create_mode_slides">簡報</string>
+    <string name="create_slides_hint">這份簡報有甚麼用途？誰會看到？</string>
+    <string name="slides_outline_title">你的簡報大綱</string>
+    <string name="slides_build">製作簡報</string>
+    <string name="slides_present">播放簡報</string>
+    <string name="slides_download_pptx">下載 PowerPoint</string>
+    <string name="slides_download_pdf">下載 PDF</string>
+    <string name="slides_err_build">無法製作簡報，請再試一次。</string>
+    <string name="slides_err_change">無法將變更套用到簡報，請再試一次。</string>
+    <string name="slides_err_pdf">目前無法製作 PDF，請再試一次。</string>
+    <string name="slides_err_not_deck">這個項目不是簡報</string>
+    <string name="source_doc_attach">附加文件</string>
+    <string name="source_doc_hint">PDF、PowerPoint、Word 或文字檔。我們只會使用當中的文字來製作，不會保留檔案。</string>
+    <string name="source_doc_err_type">請附加 PDF、PowerPoint (.pptx)、Word (.docx) 或文字檔。</string>
+    <string name="source_doc_err_too_large">這份文件太大，請附加小於 10 MB 的文件。</string>
+    <string name="source_doc_err_unreadable">無法讀取這份文件，請試試其他檔案。</string>
+    <string name="source_doc_err_empty">這份文件中找不到文字（掃描的 PDF 沒有文字），請試試其他檔案。</string>
+</resources>

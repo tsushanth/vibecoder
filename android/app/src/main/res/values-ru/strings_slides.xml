@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Приложение</string>
+    <string name="create_mode_slides">Слайды</string>
+    <string name="create_slides_hint">Для чего презентация? Кто её увидит?</string>
+    <string name="slides_outline_title">План ваших слайдов</string>
+    <string name="slides_build">Создать слайды</string>
+    <string name="slides_present">Показать</string>
+    <string name="slides_download_pptx">Скачать PowerPoint</string>
+    <string name="slides_download_pdf">Скачать PDF</string>
+    <string name="slides_err_build">Не удалось сделать слайды. Попробуйте ещё раз.</string>
+    <string name="slides_err_change">Не удалось внести изменение в слайды. Попробуйте ещё раз.</string>
+    <string name="slides_err_pdf">Сейчас не удалось сделать PDF. Попробуйте ещё раз.</string>
+    <string name="slides_err_not_deck">Этот проект не является презентацией</string>
+    <string name="source_doc_attach">Прикрепить документ</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word или текст. Для создания мы используем только его текст; файл не сохраняется.</string>
+    <string name="source_doc_err_type">Прикрепите файл PDF, PowerPoint (.pptx), Word (.docx) или текстовый файл.</string>
+    <string name="source_doc_err_too_large">Этот документ слишком большой. Прикрепите документ меньше 10 МБ.</string>
+    <string name="source_doc_err_unreadable">Не удалось прочитать документ. Попробуйте другой файл.</string>
+    <string name="source_doc_err_empty">В этом документе не найден текст (в отсканированном PDF его нет). Попробуйте другой файл.</string>
+</resources>

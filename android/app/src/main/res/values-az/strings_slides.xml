@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Tətbiq</string>
+    <string name="create_mode_slides">Slaydlar</string>
+    <string name="create_slides_hint">Təqdimat nə üçündür? Onu kim görəcək?</string>
+    <string name="slides_outline_title">Slayd planınız</string>
+    <string name="slides_build">Slaydları qur</string>
+    <string name="slides_present">Təqdim et</string>
+    <string name="slides_download_pptx">PowerPoint yüklə</string>
+    <string name="slides_download_pdf">PDF yüklə</string>
+    <string name="slides_err_build">Slaydlar hazırlana bilmədi. Yenidən cəhd edin.</string>
+    <string name="slides_err_change">Dəyişiklik slaydlara tətbiq edilə bilmədi. Yenidən cəhd edin.</string>
+    <string name="slides_err_pdf">PDF hazırda hazırlana bilmədi. Yenidən cəhd edin.</string>
+    <string name="slides_err_not_deck">Bu layihə slayd təqdimatı deyil</string>
+    <string name="source_doc_attach">Sənəd əlavə et</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word və ya mətn. Qurmaq üçün yalnız mətnindən istifadə edirik; fayl saxlanmır.</string>
+    <string name="source_doc_err_type">PDF, PowerPoint (.pptx), Word (.docx) və ya mətn faylı əlavə edin.</string>
+    <string name="source_doc_err_too_large">Bu sənəd çox böyükdür. 10 MB-dan kiçik sənəd əlavə edin.</string>
+    <string name="source_doc_err_unreadable">Sənəd oxuna bilmədi. Başqa fayl sınayın.</string>
+    <string name="source_doc_err_empty">Bu sənəddə mətn tapılmadı (skan edilmiş PDF-də mətn olmur). Başqa fayl sınayın.</string>
+</resources>

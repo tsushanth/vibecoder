@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">ஆப்ஸ்</string>
+    <string name="create_mode_slides">ஸ்லைடுகள்</string>
+    <string name="create_slides_hint">இந்த டெக் எதற்காக? இதை யார் பார்ப்பார்கள்?</string>
+    <string name="slides_outline_title">உங்கள் ஸ்லைடு வரைவு</string>
+    <string name="slides_build">ஸ்லைடுகளை உருவாக்கு</string>
+    <string name="slides_present">வழங்கு</string>
+    <string name="slides_download_pptx">PowerPoint பதிவிறக்கு</string>
+    <string name="slides_download_pdf">PDF பதிவிறக்கு</string>
+    <string name="slides_err_build">ஸ்லைடுகளை உருவாக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="slides_err_change">ஸ்லைடுகளில் மாற்றத்தைச் செய்ய முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="slides_err_pdf">இப்போது PDF உருவாக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="slides_err_not_deck">இந்தத் திட்டம் ஸ்லைடு டெக் அல்ல</string>
+    <string name="source_doc_attach">ஆவணத்தை இணை</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word அல்லது உரை. உருவாக்க அதன் உரையை மட்டுமே பயன்படுத்துகிறோம்; கோப்பு வைத்திருக்கப்படாது.</string>
+    <string name="source_doc_err_type">PDF, PowerPoint (.pptx), Word (.docx) அல்லது உரைக் கோப்பை இணைக்கவும்.</string>
+    <string name="source_doc_err_too_large">அந்த ஆவணம் மிகப் பெரியது. 10 MB-க்குக் குறைவான ஒன்றை இணைக்கவும்.</string>
+    <string name="source_doc_err_unreadable">ஆவணத்தைப் படிக்க முடியவில்லை. வேறொரு கோப்பை முயலவும்.</string>
+    <string name="source_doc_err_empty">அந்த ஆவணத்தில் உரை எதுவும் இல்லை (ஸ்கேன் செய்த PDF-இல் உரை இருக்காது). வேறொரு கோப்பை முயலவும்.</string>
+</resources>

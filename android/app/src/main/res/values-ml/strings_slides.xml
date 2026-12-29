@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">ആപ്പ്</string>
+    <string name="create_mode_slides">സ്ലൈഡുകൾ</string>
+    <string name="create_slides_hint">ഈ ഡെക്ക് എന്തിനുവേണ്ടിയാണ്? ആരാണ് ഇത് കാണുക?</string>
+    <string name="slides_outline_title">നിങ്ങളുടെ സ്ലൈഡ് രൂപരേഖ</string>
+    <string name="slides_build">സ്ലൈഡുകൾ നിർമ്മിക്കുക</string>
+    <string name="slides_present">അവതരിപ്പിക്കുക</string>
+    <string name="slides_download_pptx">PowerPoint ഡൗൺലോഡ് ചെയ്യുക</string>
+    <string name="slides_download_pdf">PDF ഡൗൺലോഡ് ചെയ്യുക</string>
+    <string name="slides_err_build">സ്ലൈഡുകൾ നിർമ്മിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="slides_err_change">സ്ലൈഡുകളിൽ മാറ്റം വരുത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="slides_err_pdf">ഇപ്പോൾ PDF നിർമ്മിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="slides_err_not_deck">ഈ പ്രോജക്റ്റ് ഒരു സ്ലൈഡ് ഡെക്ക് അല്ല</string>
+    <string name="source_doc_attach">ഒരു ഡോക്യുമെന്റ് അറ്റാച്ച് ചെയ്യുക</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word അല്ലെങ്കിൽ ടെക്സ്റ്റ്. നിർമ്മിക്കാൻ ഞങ്ങൾ അതിലെ ടെക്സ്റ്റ് മാത്രം ഉപയോഗിക്കുന്നു; ഫയൽ സൂക്ഷിക്കുന്നില്ല.</string>
+    <string name="source_doc_err_type">ഒരു PDF, PowerPoint (.pptx), Word (.docx) അല്ലെങ്കിൽ ടെക്സ്റ്റ് ഫയൽ അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="source_doc_err_too_large">ആ ഡോക്യുമെന്റ് വളരെ വലുതാണ്. 10 MB-യിൽ താഴെയുള്ള ഒന്ന് അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="source_doc_err_unreadable">ഡോക്യുമെന്റ് വായിക്കാനായില്ല. മറ്റൊരു ഫയൽ ശ്രമിക്കുക.</string>
+    <string name="source_doc_err_empty">ആ ഡോക്യുമെന്റിൽ ടെക്സ്റ്റ് ഒന്നും കണ്ടെത്തിയില്ല (സ്കാൻ ചെയ്ത PDF-ൽ ടെക്സ്റ്റ് ഉണ്ടാകില്ല). മറ്റൊരു ഫയൽ ശ്രമിക്കുക.</string>
+</resources>

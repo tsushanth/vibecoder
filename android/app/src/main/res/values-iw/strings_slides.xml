@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">אפליקציה</string>
+    <string name="create_mode_slides">שקפים</string>
+    <string name="create_slides_hint">למה המצגת מיועדת? מי יראה אותה?</string>
+    <string name="slides_outline_title">מתווה השקפים שלך</string>
+    <string name="slides_build">בניית השקפים</string>
+    <string name="slides_present">הצגה</string>
+    <string name="slides_download_pptx">הורדת PowerPoint</string>
+    <string name="slides_download_pdf">הורדת PDF</string>
+    <string name="slides_err_build">לא ניתן היה ליצור את השקפים. אפשר לנסות שוב.</string>
+    <string name="slides_err_change">לא ניתן היה להחיל את השינוי על השקפים. אפשר לנסות שוב.</string>
+    <string name="slides_err_pdf">לא ניתן ליצור את קובץ ה-PDF כרגע. אפשר לנסות שוב.</string>
+    <string name="slides_err_not_deck">הפרויקט הזה אינו מצגת שקפים</string>
+    <string name="source_doc_attach">צירוף מסמך</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word או טקסט. אנחנו משתמשים רק בטקסט שלו לבנייה; הקובץ לא נשמר.</string>
+    <string name="source_doc_err_type">יש לצרף קובץ PDF, PowerPoint (.pptx), Word (.docx) או קובץ טקסט.</string>
+    <string name="source_doc_err_too_large">המסמך גדול מדי. יש לצרף מסמך קטן מ-10 MB.</string>
+    <string name="source_doc_err_unreadable">לא ניתן היה לקרוא את המסמך. אפשר לנסות קובץ אחר.</string>
+    <string name="source_doc_err_empty">לא נמצא טקסט במסמך הזה (בקובץ PDF סרוק אין טקסט). אפשר לנסות קובץ אחר.</string>
+</resources>

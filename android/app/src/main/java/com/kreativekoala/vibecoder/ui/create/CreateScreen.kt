@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
@@ -104,6 +106,13 @@ fun CreateScreen(
             }
         }
     }
+
+    // "Attach a document": the system picker, no storage permission (SourceDocRules has the types; the name decides in the end)
+    val documentPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let { viewModel.attachDocument(it) } }
+    // which modes the server offers, asked again each time this screen shows; both off = the screen as before
+    LaunchedEffect(Unit) { viewModel.refreshModes() }
 
     // Show save success alert when project is saved
     var prevSaving by remember { mutableStateOf(false) }
@@ -361,6 +370,12 @@ fun CreateScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
+                // App or Slides: only while the server offers slides
+                if (uiState.modes.slides) {
+                    OutputPicker(slides = uiState.slidesMode, onSlides = { viewModel.setSlidesMode(it) })
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
                 // Composer: input, attachments and send live in one card
                 Column(
                     modifier = Modifier
@@ -378,7 +393,7 @@ fun CreateScreen(
                             .heightIn(min = 120.dp),
                         placeholder = {
                             Text(
-                                text = stringResource(R.string.create_prompt_placeholder),
+                                text = stringResource(if (uiState.slidesMode) R.string.create_slides_hint else R.string.create_prompt_placeholder),
                                 color = TextTertiary
                             )
                         },
@@ -430,6 +445,25 @@ fun CreateScreen(
                         }
                     }
 
+                    // The attached document: its name, and a way to take it off
+                    uiState.sourceDoc?.let { doc ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(DarkBackground)
+                                .padding(start = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Description, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(doc.name, color = TextPrimary, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { viewModel.removeDocument() }) {
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.app_keys_remove), tint = TextPrimary)
+                            }
+                        }
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -469,6 +503,25 @@ fun CreateScreen(
                             )
                         }
                     }
+                }
+
+                // "Attach a document": only while the server offers it
+                if (uiState.modes.sourceDoc) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextButton(
+                        onClick = { documentPickerLauncher.launch(com.kreativekoala.vibecoder.data.repository.SourceDocRules.PICKER_TYPES) },
+                        contentPadding = PaddingValues(horizontal = 4.dp)
+                    ) {
+                        Icon(Icons.Default.Description, contentDescription = null, tint = VibePurple, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(stringResource(R.string.source_doc_attach), color = VibePurple)
+                    }
+                    Text(
+                        text = stringResource(R.string.source_doc_hint),
+                        color = TextTertiary,
+                        fontSize = 12.sp,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
+                    )
                 }
 
                 // Today's builds in plain words; asked again each time this screen comes back (after a build), hidden on error
@@ -516,6 +569,20 @@ fun CreateScreen(
                 Spacer(modifier = Modifier.height(32.dp))
             }
         }
+    }
+}
+
+/** App or Slides: what the next build makes. Shown only while the server offers slides. */
+@Composable
+private fun OutputPicker(slides: Boolean, onSlides: (Boolean) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = VibePurple.copy(alpha = 0.25f),
+            selectedLabelColor = TextPrimary,
+            labelColor = TextSecondary
+        )
+        FilterChip(selected = !slides, onClick = { onSlides(false) }, label = { Text(stringResource(R.string.create_mode_app)) }, colors = colors)
+        FilterChip(selected = slides, onClick = { onSlides(true) }, label = { Text(stringResource(R.string.create_mode_slides)) }, colors = colors)
     }
 }
 

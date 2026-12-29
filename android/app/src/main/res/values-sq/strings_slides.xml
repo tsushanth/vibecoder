@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Aplikacion</string>
+    <string name="create_mode_slides">Sllajde</string>
+    <string name="create_slides_hint">Për çfarë është prezantimi? Kush do ta shohë?</string>
+    <string name="slides_outline_title">Skica e sllajdeve të tua</string>
+    <string name="slides_build">Krijo sllajdet</string>
+    <string name="slides_present">Prezanto</string>
+    <string name="slides_download_pptx">Shkarko PowerPoint</string>
+    <string name="slides_download_pdf">Shkarko PDF</string>
+    <string name="slides_err_build">Sllajdet nuk u krijuan dot. Provo përsëri.</string>
+    <string name="slides_err_change">Ndryshimi nuk u zbatua dot në sllajde. Provo përsëri.</string>
+    <string name="slides_err_pdf">PDF-ja nuk u krijua dot tani. Provo përsëri.</string>
+    <string name="slides_err_not_deck">Ky projekt nuk është prezantim me sllajde</string>
+    <string name="source_doc_attach">Bashkëngjit një dokument</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ose tekst. Përdorim vetëm tekstin e tij për krijimin; skedari nuk ruhet.</string>
+    <string name="source_doc_err_type">Bashkëngjit një skedar PDF, PowerPoint (.pptx), Word (.docx) ose tekst.</string>
+    <string name="source_doc_err_too_large">Ai dokument është shumë i madh. Bashkëngjit një nën 10 MB.</string>
+    <string name="source_doc_err_unreadable">Dokumenti nuk u lexua dot. Provo një skedar tjetër.</string>
+    <string name="source_doc_err_empty">Nuk u gjet tekst në atë dokument (një PDF i skanuar nuk ka). Provo një skedar tjetër.</string>
+</resources>

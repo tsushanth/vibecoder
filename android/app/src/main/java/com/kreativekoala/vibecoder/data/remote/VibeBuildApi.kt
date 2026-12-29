@@ -78,6 +78,24 @@ interface VibeBuildApi {
     @POST("api/projects/plan")
     suspend fun planProject(@Body body: PlanRequest): PlanResponse
 
+    /** Which build modes the server offers (public). 404 until the server has the route: read as both off (BuildModes). */
+    @GET("api/projects/modes")
+    suspend fun getModes(): ModesResponse
+
+    /** Whether a project is a slide deck (bearer). */
+    @GET("api/projects/{id}/slides")
+    suspend fun getSlidesInfo(@Path("id") id: String): SlidesInfoResponse
+
+    /** The deck as a PowerPoint file (bearer, owner only). */
+    @Streaming
+    @GET("api/projects/{id}/slides.pptx")
+    suspend fun downloadSlidesPptx(@Path("id") id: String): okhttp3.ResponseBody
+
+    /** The deck as a PDF (bearer, owner only); 502 pdf_failed / 503 busy when it cannot be printed now. */
+    @Streaming
+    @GET("api/projects/{id}/slides.pdf")
+    suspend fun downloadSlidesPdf(@Path("id") id: String): okhttp3.ResponseBody
+
     @POST("api/projects/save")
     suspend fun saveProject(@Body body: SaveProjectRequest): SaveProjectResponse
 

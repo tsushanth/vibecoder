@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">App</string>
+    <string name="create_mode_slides">Folien</string>
+    <string name="create_slides_hint">Wofür ist die Präsentation? Wer wird sie sehen?</string>
+    <string name="slides_outline_title">Deine Foliengliederung</string>
+    <string name="slides_build">Folien erstellen</string>
+    <string name="slides_present">Präsentieren</string>
+    <string name="slides_download_pptx">PowerPoint herunterladen</string>
+    <string name="slides_download_pdf">PDF herunterladen</string>
+    <string name="slides_err_build">Die Folien konnten nicht erstellt werden. Bitte versuche es noch einmal.</string>
+    <string name="slides_err_change">Die Änderung konnte nicht auf die Folien angewendet werden. Bitte versuche es noch einmal.</string>
+    <string name="slides_err_pdf">Das PDF konnte gerade nicht erstellt werden. Bitte versuche es noch einmal.</string>
+    <string name="slides_err_not_deck">Dieses Projekt ist keine Präsentation</string>
+    <string name="source_doc_attach">Dokument anhängen</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word oder Text. Wir verwenden nur den Text zum Erstellen; die Datei wird nicht gespeichert.</string>
+    <string name="source_doc_err_type">Bitte hänge eine PDF-, PowerPoint- (.pptx), Word- (.docx) oder Textdatei an.</string>
+    <string name="source_doc_err_too_large">Das Dokument ist zu groß. Bitte hänge eines unter 10 MB an.</string>
+    <string name="source_doc_err_unreadable">Das Dokument konnte nicht gelesen werden. Bitte versuche eine andere Datei.</string>
+    <string name="source_doc_err_empty">In dem Dokument wurde kein Text gefunden (ein gescanntes PDF hat keinen). Bitte versuche eine andere Datei.</string>
+</resources>

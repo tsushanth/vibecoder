@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Rakendus</string>
+    <string name="create_mode_slides">Slaidid</string>
+    <string name="create_slides_hint">Milleks esitlus on? Kes seda näeb?</string>
+    <string name="slides_outline_title">Sinu slaidide kava</string>
+    <string name="slides_build">Loo slaidid</string>
+    <string name="slides_present">Esita</string>
+    <string name="slides_download_pptx">Laadi alla PowerPoint</string>
+    <string name="slides_download_pdf">Laadi alla PDF</string>
+    <string name="slides_err_build">Slaide ei õnnestunud teha. Proovi uuesti.</string>
+    <string name="slides_err_change">Muudatust ei õnnestunud slaididele rakendada. Proovi uuesti.</string>
+    <string name="slides_err_pdf">PDF-i ei õnnestunud praegu teha. Proovi uuesti.</string>
+    <string name="slides_err_not_deck">See projekt ei ole slaidiesitlus</string>
+    <string name="source_doc_attach">Lisa dokument</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word või tekst. Kasutame loomiseks ainult selle teksti; faili ei säilitata.</string>
+    <string name="source_doc_err_type">Lisa PDF-, PowerPointi (.pptx), Wordi (.docx) või tekstifail.</string>
+    <string name="source_doc_err_too_large">See dokument on liiga suur. Lisa dokument, mis on alla 10 MB.</string>
+    <string name="source_doc_err_unreadable">Dokumenti ei õnnestunud lugeda. Proovi teist faili.</string>
+    <string name="source_doc_err_empty">Selles dokumendis ei leitud teksti (skannitud PDF-is seda pole). Proovi teist faili.</string>
+</resources>

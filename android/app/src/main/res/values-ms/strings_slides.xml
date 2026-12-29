@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Apl</string>
+    <string name="create_mode_slides">Slaid</string>
+    <string name="create_slides_hint">Untuk apakah persembahan ini? Siapa yang akan melihatnya?</string>
+    <string name="slides_outline_title">Rangka slaid anda</string>
+    <string name="slides_build">Bina slaid</string>
+    <string name="slides_present">Persembahkan</string>
+    <string name="slides_download_pptx">Muat turun PowerPoint</string>
+    <string name="slides_download_pdf">Muat turun PDF</string>
+    <string name="slides_err_build">Slaid tidak dapat dibuat. Sila cuba lagi.</string>
+    <string name="slides_err_change">Tidak dapat menggunakan perubahan pada slaid. Sila cuba lagi.</string>
+    <string name="slides_err_pdf">PDF tidak dapat dibuat sekarang. Sila cuba lagi.</string>
+    <string name="slides_err_not_deck">Projek ini bukan persembahan slaid</string>
+    <string name="source_doc_attach">Lampirkan dokumen</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word atau teks. Kami hanya menggunakan teksnya untuk membina; fail tidak disimpan.</string>
+    <string name="source_doc_err_type">Sila lampirkan fail PDF, PowerPoint (.pptx), Word (.docx) atau teks.</string>
+    <string name="source_doc_err_too_large">Dokumen itu terlalu besar. Sila lampirkan dokumen di bawah 10 MB.</string>
+    <string name="source_doc_err_unreadable">Dokumen tidak dapat dibaca. Sila cuba fail lain.</string>
+    <string name="source_doc_err_empty">Tiada teks ditemui dalam dokumen itu (PDF yang diimbas tidak mempunyai teks). Sila cuba fail lain.</string>
+</resources>

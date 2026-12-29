@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Приложение</string>
+    <string name="create_mode_slides">Слайдове</string>
+    <string name="create_slides_hint">За какво е презентацията? Кой ще я види?</string>
+    <string name="slides_outline_title">Планът на слайдовете ви</string>
+    <string name="slides_build">Създай слайдовете</string>
+    <string name="slides_present">Представи</string>
+    <string name="slides_download_pptx">Изтегли PowerPoint</string>
+    <string name="slides_download_pdf">Изтегли PDF</string>
+    <string name="slides_err_build">Слайдовете не можаха да бъдат създадени. Опитайте отново.</string>
+    <string name="slides_err_change">Промяната не можа да бъде приложена към слайдовете. Опитайте отново.</string>
+    <string name="slides_err_pdf">PDF файлът не може да бъде създаден в момента. Опитайте отново.</string>
+    <string name="slides_err_not_deck">Този проект не е презентация</string>
+    <string name="source_doc_attach">Прикачи документ</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word или текст. Използваме само текста му за създаването; файлът не се пази.</string>
+    <string name="source_doc_err_type">Прикачете PDF, PowerPoint (.pptx), Word (.docx) или текстов файл.</string>
+    <string name="source_doc_err_too_large">Документът е твърде голям. Прикачете документ под 10 MB.</string>
+    <string name="source_doc_err_unreadable">Документът не можа да бъде прочетен. Опитайте с друг файл.</string>
+    <string name="source_doc_err_empty">В документа не беше открит текст (сканиран PDF няма текст). Опитайте с друг файл.</string>
+</resources>

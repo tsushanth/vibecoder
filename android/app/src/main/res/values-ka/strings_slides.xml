@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">აპი</string>
+    <string name="create_mode_slides">სლაიდები</string>
+    <string name="create_slides_hint">რისთვისაა პრეზენტაცია? ვინ ნახავს მას?</string>
+    <string name="slides_outline_title">თქვენი სლაიდების გეგმა</string>
+    <string name="slides_build">სლაიდების შექმნა</string>
+    <string name="slides_present">წარდგენა</string>
+    <string name="slides_download_pptx">PowerPoint-ის ჩამოტვირთვა</string>
+    <string name="slides_download_pdf">PDF-ის ჩამოტვირთვა</string>
+    <string name="slides_err_build">სლაიდების შექმნა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.</string>
+    <string name="slides_err_change">ცვლილების სლაიდებზე გამოყენება ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.</string>
+    <string name="slides_err_pdf">PDF-ის შექმნა ახლა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.</string>
+    <string name="slides_err_not_deck">ეს პროექტი სლაიდების პრეზენტაცია არ არის</string>
+    <string name="source_doc_attach">დოკუმენტის მიმაგრება</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ან ტექსტი. შესაქმნელად მხოლოდ მის ტექსტს ვიყენებთ; ფაილი არ ინახება.</string>
+    <string name="source_doc_err_type">გთხოვთ, მიამაგროთ PDF, PowerPoint (.pptx), Word (.docx) ან ტექსტური ფაილი.</string>
+    <string name="source_doc_err_too_large">ეს დოკუმენტი ძალიან დიდია. გთხოვთ, მიამაგროთ 10 MB-ზე ნაკლები.</string>
+    <string name="source_doc_err_unreadable">დოკუმენტის წაკითხვა ვერ მოხერხდა. გთხოვთ, სცადოთ სხვა ფაილი.</string>
+    <string name="source_doc_err_empty">ამ დოკუმენტში ტექსტი ვერ მოიძებნა (დასკანერებულ PDF-ს ტექსტი არ აქვს). გთხოვთ, სცადოთ სხვა ფაილი.</string>
+</resources>

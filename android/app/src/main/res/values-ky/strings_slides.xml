@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Колдонмо</string>
+    <string name="create_mode_slides">Слайддар</string>
+    <string name="create_slides_hint">Презентация эмне үчүн? Аны ким көрөт?</string>
+    <string name="slides_outline_title">Слайддарыңыздын планы</string>
+    <string name="slides_build">Слайддарды түзүү</string>
+    <string name="slides_present">Көрсөтүү</string>
+    <string name="slides_download_pptx">PowerPoint жүктөп алуу</string>
+    <string name="slides_download_pdf">PDF жүктөп алуу</string>
+    <string name="slides_err_build">Слайддарды түзүү мүмкүн болгон жок. Кайра аракет кылыңыз.</string>
+    <string name="slides_err_change">Өзгөртүүнү слайддарга колдонуу мүмкүн болгон жок. Кайра аракет кылыңыз.</string>
+    <string name="slides_err_pdf">Азыр PDF түзүү мүмкүн болгон жок. Кайра аракет кылыңыз.</string>
+    <string name="slides_err_not_deck">Бул долбоор слайд презентациясы эмес</string>
+    <string name="source_doc_attach">Документ тиркөө</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word же текст. Түзүү үчүн анын текстин гана колдонобуз; файл сакталбайт.</string>
+    <string name="source_doc_err_type">PDF, PowerPoint (.pptx), Word (.docx) же текст файлын тиркеңиз.</string>
+    <string name="source_doc_err_too_large">Бул документ өтө чоң. 10 MB\'тан кичине документ тиркеңиз.</string>
+    <string name="source_doc_err_unreadable">Документти окуу мүмкүн болгон жок. Башка файлды колдонуп көрүңүз.</string>
+    <string name="source_doc_err_empty">Бул документтен текст табылган жок (сканерленген PDF\'те текст болбойт). Башка файлды колдонуп көрүңүз.</string>
+</resources>

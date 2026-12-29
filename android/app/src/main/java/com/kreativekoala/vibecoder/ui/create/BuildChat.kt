@@ -166,12 +166,16 @@ fun BuildChatThread(
 
             state.buildPlan?.let { plan ->
                 var editing by remember(plan) { mutableStateOf(false) }
+                // a deck's outline: the slide titles, built with "Build slides"
+                val planTitle = if (state.chatSlides) R.string.slides_outline_title else R.string.build_chat_plan_title
+                val buildLabel = if (state.chatSlides) R.string.slides_build else R.string.build_chat_build_this
                 if (editing && stage == ChatStage.PlanReady && com.kreativekoala.vibecoder.util.ParityFlags.PLAN_EDIT) AssistantCard {
-                    Text(stringResource(R.string.build_chat_plan_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(stringResource(planTitle), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(Modifier.height(8.dp))
-                    PlanEditor(plan, onBuild = { editing = false; onConfirmEditedPlan(it) }, onCancel = { editing = false })
+                    PlanEditor(plan, onBuild = { editing = false; onConfirmEditedPlan(it) }, onCancel = { editing = false },
+                        buildLabel = if (state.chatSlides) R.string.slides_build else R.string.plan_edit_build)
                 } else AssistantCard {
-                    Text(stringResource(R.string.build_chat_plan_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(stringResource(planTitle), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     if (plan.summary.isNotBlank()) {
                         Spacer(Modifier.height(6.dp)); Text(plan.summary, color = TextSecondary, fontSize = 14.sp)
                     }
@@ -184,7 +188,7 @@ fun BuildChatThread(
                     if (stage == ChatStage.PlanReady) {
                         Spacer(Modifier.height(12.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = onConfirmPlan, colors = ButtonDefaults.buttonColors(containerColor = VibePurple)) { Text(stringResource(R.string.build_chat_build_this)) }
+                            Button(onClick = onConfirmPlan, colors = ButtonDefaults.buttonColors(containerColor = VibePurple)) { Text(stringResource(buildLabel)) }
                             OutlinedButton(onClick = onEditPrompt) { Text(stringResource(R.string.build_chat_edit_prompt), color = TextSecondary) }
                         }
                         if (com.kreativekoala.vibecoder.util.ParityFlags.PLAN_EDIT) {
@@ -289,6 +293,13 @@ fun BuildChatThread(
                     ) { Text(stringResource(R.string.telegram_continue), color = VibePurple) }
                     Spacer(Modifier.height(6.dp))
                     TextButton(onClick = { if (state.deployedUrl == null && !leaveAsked) { leaveAsked = true; showLeave = true } else onNewApp() }) { Text(stringResource(R.string.build_chat_start_new), color = TextSecondary) }
+                }
+
+                // A deck: Present and the PowerPoint / PDF files (the section draws nothing unless the server says it is a deck)
+                if (state.chatSlides) {
+                    (state.savedProjectId ?: state.buildProjectId)?.let { id ->
+                        com.kreativekoala.vibecoder.ui.apps.slides.SlidesSection(projectId = id, projectTitle = null, onPresent = onOpenPreview)
+                    }
                 }
 
                 // What the builder says about this build: what it does, what the build server tried on it, what to try yourself, a next step.

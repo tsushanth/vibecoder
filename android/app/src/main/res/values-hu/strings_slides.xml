@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Alkalmazás</string>
+    <string name="create_mode_slides">Diák</string>
+    <string name="create_slides_hint">Mire szolgál a bemutató? Ki fogja látni?</string>
+    <string name="slides_outline_title">A diák vázlata</string>
+    <string name="slides_build">Diák elkészítése</string>
+    <string name="slides_present">Bemutatás</string>
+    <string name="slides_download_pptx">PowerPoint letöltése</string>
+    <string name="slides_download_pdf">PDF letöltése</string>
+    <string name="slides_err_build">A diákat nem sikerült elkészíteni. Kérjük, próbálja újra.</string>
+    <string name="slides_err_change">A módosítást nem sikerült alkalmazni a diákon. Kérjük, próbálja újra.</string>
+    <string name="slides_err_pdf">A PDF-et most nem sikerült elkészíteni. Kérjük, próbálja újra.</string>
+    <string name="slides_err_not_deck">Ez a projekt nem diabemutató</string>
+    <string name="source_doc_attach">Dokumentum csatolása</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word vagy szöveg. Csak a szövegét használjuk a készítéshez; a fájlt nem őrizzük meg.</string>
+    <string name="source_doc_err_type">Csatoljon egy PDF-, PowerPoint- (.pptx), Word- (.docx) vagy szövegfájlt.</string>
+    <string name="source_doc_err_too_large">Ez a dokumentum túl nagy. Csatoljon 10 MB-nál kisebbet.</string>
+    <string name="source_doc_err_unreadable">A dokumentumot nem sikerült beolvasni. Próbáljon meg egy másik fájlt.</string>
+    <string name="source_doc_err_empty">Ebben a dokumentumban nem található szöveg (egy beszkennelt PDF-ben nincs). Próbáljon meg egy másik fájlt.</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Aplikácia</string>
+    <string name="create_mode_slides">Snímky</string>
+    <string name="create_slides_hint">Na čo je prezentácia? Kto ju uvidí?</string>
+    <string name="slides_outline_title">Osnova vašich snímok</string>
+    <string name="slides_build">Vytvoriť snímky</string>
+    <string name="slides_present">Prezentovať</string>
+    <string name="slides_download_pptx">Stiahnuť PowerPoint</string>
+    <string name="slides_download_pdf">Stiahnuť PDF</string>
+    <string name="slides_err_build">Snímky sa nepodarilo vytvoriť. Skúste to znova.</string>
+    <string name="slides_err_change">Zmenu sa nepodarilo použiť na snímky. Skúste to znova.</string>
+    <string name="slides_err_pdf">PDF sa teraz nepodarilo vytvoriť. Skúste to znova.</string>
+    <string name="slides_err_not_deck">Tento projekt nie je prezentácia</string>
+    <string name="source_doc_attach">Priložiť dokument</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word alebo text. Na vytvorenie použijeme iba jeho text; súbor sa neuchováva.</string>
+    <string name="source_doc_err_type">Priložte súbor PDF, PowerPoint (.pptx), Word (.docx) alebo textový súbor.</string>
+    <string name="source_doc_err_too_large">Dokument je príliš veľký. Priložte dokument menší ako 10 MB.</string>
+    <string name="source_doc_err_unreadable">Dokument sa nepodarilo prečítať. Skúste iný súbor.</string>
+    <string name="source_doc_err_empty">V dokumente sa nenašiel žiadny text (naskenované PDF žiadny nemá). Skúste iný súbor.</string>
+</resources>

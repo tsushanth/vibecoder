@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Aplikacija</string>
+    <string name="create_mode_slides">Diapozitivi</string>
+    <string name="create_slides_hint">Čemu je predstavitev namenjena? Kdo jo bo videl?</string>
+    <string name="slides_outline_title">Oris vaših diapozitivov</string>
+    <string name="slides_build">Ustvari diapozitive</string>
+    <string name="slides_present">Predstavi</string>
+    <string name="slides_download_pptx">Prenesi PowerPoint</string>
+    <string name="slides_download_pdf">Prenesi PDF</string>
+    <string name="slides_err_build">Diapozitivov ni bilo mogoče ustvariti. Poskusite znova.</string>
+    <string name="slides_err_change">Spremembe ni bilo mogoče uporabiti na diapozitivih. Poskusite znova.</string>
+    <string name="slides_err_pdf">PDF-ja trenutno ni bilo mogoče ustvariti. Poskusite znova.</string>
+    <string name="slides_err_not_deck">Ta projekt ni predstavitev</string>
+    <string name="source_doc_attach">Priloži dokument</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ali besedilo. Za izdelavo uporabimo samo njegovo besedilo; datoteke ne hranimo.</string>
+    <string name="source_doc_err_type">Priložite datoteko PDF, PowerPoint (.pptx), Word (.docx) ali besedilno datoteko.</string>
+    <string name="source_doc_err_too_large">Dokument je prevelik. Priložite dokument, manjši od 10 MB.</string>
+    <string name="source_doc_err_unreadable">Dokumenta ni bilo mogoče prebrati. Poskusite z drugo datoteko.</string>
+    <string name="source_doc_err_empty">V dokumentu ni bilo najdenega besedila (skeniran PDF ga nima). Poskusite z drugo datoteko.</string>
+</resources>

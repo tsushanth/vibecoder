@@ -166,6 +166,15 @@ data class CreateUiState(
     /** Curated starter templates bundled in the app — same 30 lessons the
      *  iOS catalog ships. Tapping one fills `prompt` with its description. */
     val templates: List<com.kreativekoala.vibecoder.data.model.Template> = emptyList(),
+    /** Build modes the server offers (GET api/projects/modes); both off = the Create screen exactly as before. */
+    val modes: com.kreativekoala.vibecoder.data.repository.Modes = com.kreativekoala.vibecoder.data.repository.Modes.OFF,
+    /** "Slides" is picked on the Create screen (only while [modes] offers slides). */
+    val slidesMode: Boolean = false,
+    /** The attached document for the next build (only while [modes] offers it). */
+    val sourceDoc: com.kreativekoala.vibecoder.data.model.SourceDoc? = null,
+    /** The build in the thread is a deck / carries a document (kept so "Edit prompt" puts them back). */
+    val chatSlides: Boolean = false,
+    val chatSourceDoc: com.kreativekoala.vibecoder.data.model.SourceDoc? = null,
 )
 
 @HiltViewModel
@@ -177,6 +186,7 @@ class CreateViewModel @Inject constructor(
     private val deployRepository: DeployRepository,
     private val userPreferences: UserPreferences,
     private val templateRepository: com.kreativekoala.vibecoder.data.repository.TemplateRepository,
+    private val buildModes: com.kreativekoala.vibecoder.data.repository.BuildModes,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -696,6 +706,35 @@ class CreateViewModel @Inject constructor(
         saveDraftSoon(_uiState.value.prompt)
     }
 
+    /** Asks the server which modes it offers; a mode it no longer offers is put back to how the screen was before. */
+    fun refreshModes() {
+        viewModelScope.launch {
+            val m = buildModes.refresh()
+            _uiState.update { it.copy(modes = m, slidesMode = it.slidesMode && m.slides, sourceDoc = if (m.sourceDoc) it.sourceDoc else null) }
+        }
+    }
+
+    fun setSlidesMode(on: Boolean) {
+        _uiState.update { it.copy(slidesMode = on && it.modes.slides) }
+    }
+
+    /** A document picked with the system picker: checked (type, 10 MB) and read here; a refusal is said in a dialog. */
+    fun attachDocument(uri: android.net.Uri) {
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { SourceDocReader.read(appContext.contentResolver, uri) }
+            when (r) {
+                is SourceDocReader.Read.Ok -> _uiState.update { if (it.modes.sourceDoc) it.copy(sourceDoc = r.doc) else it }
+                is SourceDocReader.Read.Refused -> _uiState.update {
+                    it.copy(errorMessage = appContext.appString(com.kreativekoala.vibecoder.data.repository.SourceDocRules.message(r.problem)), urlBlocked = false)
+                }
+            }
+        }
+    }
+
+    fun removeDocument() {
+        _uiState.update { it.copy(sourceDoc = null) }
+    }
+
     fun setReferenceImage(base64: String?) {
         _uiState.update { it.copy(referenceImageBase64 = base64) }
     }
@@ -779,6 +818,8 @@ class CreateViewModel @Inject constructor(
         val userName = authRepository.currentUser?.displayName ?: "VibeBuild User"
 
         val image = currentState.referenceImageBase64
+        val slides = currentState.slidesMode && currentState.modes.slides
+        val doc = currentState.sourceDoc?.takeIf { currentState.modes.sourceDoc }
         val stage = currentState.chatStage
         if (stage == ChatStage.Planning || stage == ChatStage.PlanReady || stage == ChatStage.Building) return
 
@@ -789,8 +830,11 @@ class CreateViewModel @Inject constructor(
                 chatStage = ChatStage.Planning,
                 chatPrompt = prompt,
                 chatImageBase64 = image,
+                chatSlides = slides,
+                chatSourceDoc = doc,
                 prompt = "",
                 referenceImageBase64 = null,
+                sourceDoc = null,
                 buildPlan = null,
                 buildProjectId = null,
                 buildStartedAtMs = System.currentTimeMillis(),
@@ -823,8 +867,8 @@ class CreateViewModel @Inject constructor(
         }
         forgetDraft() // the description is now the build's (chatPrompt); the next session opens with an empty box
 
-        // A short prompt without an image skips the plan step: one tap, straight to the build.
-        if (!PlanPolicy.shouldAskForPlan(prompt, image != null)) {
+        // A short prompt without an image skips the plan step: one tap, straight to the build. A deck always shows its outline first.
+        if (!slides && !PlanPolicy.shouldAskForPlan(prompt, image != null)) {
             beginBuild()
             return
         }
@@ -834,7 +878,9 @@ class CreateViewModel @Inject constructor(
             // One retry after the server's short Retry-After (PlanRetry); each try has its own 10 s window.
             val plan = com.kreativekoala.vibecoder.data.repository.PlanRetry.run(
                 attempt = {
-                    withTimeoutOrNull(com.kreativekoala.vibecoder.data.repository.PlanRetry.ATTEMPT_TIMEOUT_MS) { projectRepository.planAttempt(prompt) }
+                    withTimeoutOrNull(com.kreativekoala.vibecoder.data.repository.PlanRetry.ATTEMPT_TIMEOUT_MS) {
+                        projectRepository.planAttempt(prompt, if (slides) com.kreativekoala.vibecoder.data.repository.SlidesText.OUTPUT_SLIDES else null)
+                    }
                         ?: com.kreativekoala.vibecoder.data.repository.PlanAttempt.Failed
                 },
                 wait = { kotlinx.coroutines.delay(it) }
@@ -884,6 +930,8 @@ class CreateViewModel @Inject constructor(
                 chatStage = ChatStage.Idle,
                 prompt = it.chatPrompt,
                 referenceImageBase64 = it.chatImageBase64,
+                slidesMode = it.chatSlides && it.modes.slides,
+                sourceDoc = it.chatSourceDoc?.takeIf { _ -> it.modes.sourceDoc },
                 buildPlan = null,
                 buildFailure = null,
                 buildQuestion = null,
@@ -898,6 +946,8 @@ class CreateViewModel @Inject constructor(
         val s = _uiState.value
         val prompt = s.chatPrompt
         val image = s.chatImageBase64
+        val outputType = if (s.chatSlides) com.kreativekoala.vibecoder.data.repository.SlidesText.OUTPUT_SLIDES else null
+        val sourceDoc = s.chatSourceDoc
         val userId = authRepository.currentUser?.uid ?: run {
             _uiState.update { it.copy(chatStage = ChatStage.Idle, prompt = prompt, errorMessage = appContext.appString(R.string.err_sign_in_generate)) }
             return
@@ -936,7 +986,9 @@ class CreateViewModel @Inject constructor(
                     userId = userId,
                     userName = userName,
                     referenceImage = image,
-                    editedPlan = editedPlan
+                    editedPlan = editedPlan,
+                    outputType = outputType,
+                    sourceDoc = sourceDoc
                 ).collect { event ->
                     when (event) {
                         is SseEvent.Queued -> {
@@ -1039,7 +1091,10 @@ class CreateViewModel @Inject constructor(
                         when (p.status.lowercase()) {
                             "ready" -> { finishReady(projectId, null, null, p.notes, NextStepsParser.parse(p.nextSteps), OpenQuestionsParser.parse(p.openQuestions), SelfTestParser.parse(p.selfTest)); return@launch }
                             "failed" -> {
-                                if (p.systemBusy) showSystemBusy() else failBuild(p.error ?: appContext.appString(R.string.err_build_failed))
+                                if (p.systemBusy) showSystemBusy() else failBuild(
+                                    p.error?.let { e -> com.kreativekoala.vibecoder.data.repository.SlidesText.resFor(e)?.let { appContext.appString(it) } ?: e }
+                                        ?: appContext.appString(if (_uiState.value.chatSlides) R.string.slides_err_build else R.string.err_build_failed)
+                                )
                                 return@launch
                             }
                             "question" -> { showQuestion(projectId, p.question); return@launch }
@@ -1122,7 +1177,8 @@ class CreateViewModel @Inject constructor(
         cancelJobs()
         clearChatSnapshot()
         _uiState.update {
-            it.copy(chatStage = ChatStage.Idle, prompt = it.chatPrompt, referenceImageBase64 = it.chatImageBase64, showSystemBusyDialog = true)
+            it.copy(chatStage = ChatStage.Idle, prompt = it.chatPrompt, referenceImageBase64 = it.chatImageBase64,
+                slidesMode = it.chatSlides && it.modes.slides, sourceDoc = it.chatSourceDoc?.takeIf { _ -> it.modes.sourceDoc }, showSystemBusyDialog = true)
         }
     }
 
@@ -1289,7 +1345,7 @@ class CreateViewModel @Inject constructor(
         forgetDraft()
         _uiState.update {
             it.copy(
-                chatStage = ChatStage.Idle, chatPrompt = "", chatImageBase64 = null, buildPlan = null,
+                chatStage = ChatStage.Idle, chatPrompt = "", chatImageBase64 = null, chatSlides = false, chatSourceDoc = null, buildPlan = null,
                 buildProjectId = null, buildEvents = emptyList(), buildFailure = null, buildPhase = "",
                 buildDetail = "", progressPercent = 0.0, previewUrl = null, tweakTurns = emptyList(),
                 showPreview = false, bundleDir = null, bundleBase64 = null, savedProjectId = null, tweakDraft = null,
@@ -1347,6 +1403,8 @@ class CreateViewModel @Inject constructor(
                 chatStage = ChatStage.Idle,
                 prompt = it.chatPrompt,
                 referenceImageBase64 = it.chatImageBase64,
+                slidesMode = it.chatSlides && it.modes.slides,
+                sourceDoc = it.chatSourceDoc?.takeIf { _ -> it.modes.sourceDoc },
                 isGenerating = false,
                 progressPercent = 0.0,
                 buildPhase = "",

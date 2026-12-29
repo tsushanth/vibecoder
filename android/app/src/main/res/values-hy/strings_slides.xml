@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Հավելված</string>
+    <string name="create_mode_slides">Սլայդներ</string>
+    <string name="create_slides_hint">Ինչի՞ համար է ներկայացումը։ Ո՞վ է այն տեսնելու։</string>
+    <string name="slides_outline_title">Ձեր սլայդների պլանը</string>
+    <string name="slides_build">Ստեղծել սլայդները</string>
+    <string name="slides_present">Ներկայացնել</string>
+    <string name="slides_download_pptx">Ներբեռնել PowerPoint</string>
+    <string name="slides_download_pdf">Ներբեռնել PDF</string>
+    <string name="slides_err_build">Չհաջողվեց պատրաստել սլայդները։ Խնդրում ենք նորից փորձել։</string>
+    <string name="slides_err_change">Չհաջողվեց կիրառել փոփոխությունը սլայդներում։ Խնդրում ենք նորից փորձել։</string>
+    <string name="slides_err_pdf">Այս պահին չհաջողվեց պատրաստել PDF-ը։ Խնդրում ենք նորից փորձել։</string>
+    <string name="slides_err_not_deck">Այս նախագիծը սլայդների ներկայացում չէ</string>
+    <string name="source_doc_attach">Կցել փաստաթուղթ</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word կամ տեքստ։ Ստեղծելու համար օգտագործում ենք միայն դրա տեքստը. ֆայլը չի պահվում։</string>
+    <string name="source_doc_err_type">Խնդրում ենք կցել PDF, PowerPoint (.pptx), Word (.docx) կամ տեքստային ֆայլ։</string>
+    <string name="source_doc_err_too_large">Այդ փաստաթուղթը չափազանց մեծ է։ Խնդրում ենք կցել 10 MB-ից փոքր փաստաթուղթ։</string>
+    <string name="source_doc_err_unreadable">Չհաջողվեց կարդալ փաստաթուղթը։ Խնդրում ենք փորձել այլ ֆայլ։</string>
+    <string name="source_doc_err_empty">Այդ փաստաթղթում տեքստ չգտնվեց (սկանավորված PDF-ում տեքստ չկա)։ Խնդրում ենք փորձել այլ ֆայլ։</string>
+</resources>

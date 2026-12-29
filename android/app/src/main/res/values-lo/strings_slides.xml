@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">ແອັບ</string>
+    <string name="create_mode_slides">ສະໄລ້</string>
+    <string name="create_slides_hint">ການນຳສະເໜີນີ້ແມ່ນເພື່ອຫຍັງ? ໃຜຈະເບິ່ງມັນ?</string>
+    <string name="slides_outline_title">ໂຄງຮ່າງສະໄລ້ຂອງທ່ານ</string>
+    <string name="slides_build">ສ້າງສະໄລ້</string>
+    <string name="slides_present">ນຳສະເໜີ</string>
+    <string name="slides_download_pptx">ດາວໂຫລດ PowerPoint</string>
+    <string name="slides_download_pdf">ດາວໂຫລດ PDF</string>
+    <string name="slides_err_build">ບໍ່ສາມາດສ້າງສະໄລ້ໄດ້. ກະລຸນາລອງໃໝ່.</string>
+    <string name="slides_err_change">ບໍ່ສາມາດນຳໃຊ້ການປ່ຽນແປງກັບສະໄລ້ໄດ້. ກະລຸນາລອງໃໝ່.</string>
+    <string name="slides_err_pdf">ບໍ່ສາມາດສ້າງ PDF ໄດ້ໃນຕອນນີ້. ກະລຸນາລອງໃໝ່.</string>
+    <string name="slides_err_not_deck">ໂປຣເຈັກນີ້ບໍ່ແມ່ນການນຳສະເໜີແບບສະໄລ້</string>
+    <string name="source_doc_attach">ແນບເອກະສານ</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ຫຼື ຂໍ້ຄວາມ. ພວກເຮົາໃຊ້ພຽງແຕ່ຂໍ້ຄວາມຂອງມັນເພື່ອສ້າງ; ບໍ່ເກັບໄຟລ໌ໄວ້.</string>
+    <string name="source_doc_err_type">ກະລຸນາແນບໄຟລ໌ PDF, PowerPoint (.pptx), Word (.docx) ຫຼື ໄຟລ໌ຂໍ້ຄວາມ.</string>
+    <string name="source_doc_err_too_large">ເອກະສານນັ້ນໃຫຍ່ເກີນໄປ. ກະລຸນາແນບເອກະສານທີ່ນ້ອຍກວ່າ 10 MB.</string>
+    <string name="source_doc_err_unreadable">ບໍ່ສາມາດອ່ານເອກະສານໄດ້. ກະລຸນາລອງໄຟລ໌ອື່ນ.</string>
+    <string name="source_doc_err_empty">ບໍ່ພົບຂໍ້ຄວາມໃນເອກະສານນັ້ນ (PDF ທີ່ສະແກນບໍ່ມີຂໍ້ຄວາມ). ກະລຸນາລອງໄຟລ໌ອື່ນ.</string>
+</resources>

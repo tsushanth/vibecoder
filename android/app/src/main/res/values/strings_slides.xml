@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Slides mode and "Attach a document" (owner-approved wording, 2026-12-29). Errors match the server's text. -->
+    <string name="create_mode_app">App</string>
+    <string name="create_mode_slides">Slides</string>
+    <string name="create_slides_hint">What is the deck for? Who will see it?</string>
+    <string name="slides_outline_title">Your slide outline</string>
+    <string name="slides_build">Build slides</string>
+    <string name="slides_present">Present</string>
+    <string name="slides_download_pptx">Download PowerPoint</string>
+    <string name="slides_download_pdf">Download PDF</string>
+    <string name="slides_err_build">The slides could not be made. Please try again.</string>
+    <string name="slides_err_change">Could not apply the change to the slides. Please try again.</string>
+    <string name="slides_err_pdf">The PDF could not be made right now. Please try again.</string>
+    <string name="slides_err_not_deck">This project is not a slide deck</string>
+    <string name="source_doc_attach">Attach a document</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word or text. We use only its text to build; the file is not kept.</string>
+    <string name="source_doc_err_type">Please attach a PDF, PowerPoint (.pptx), Word (.docx) or text file.</string>
+    <string name="source_doc_err_too_large">That document is too large. Please attach one under 10 MB.</string>
+    <string name="source_doc_err_unreadable">The document could not be read. Please try another file.</string>
+    <string name="source_doc_err_empty">No text was found in that document (a scanned PDF has none). Please try another file.</string>
+</resources>

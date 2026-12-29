@@ -91,7 +91,7 @@ class SseStreamReader @Inject constructor(
         val call = sseClient.newCall(request)
 
         Log.d("SSE", "Starting SSE stream: $url")
-        Log.d("SSE", "Body: $jsonBody")
+        Log.d("SSE", "Body: ${jsonBody.length} chars") // never the body itself: it can carry an attached document
 
         try {
             val response = call.execute()
@@ -100,7 +100,13 @@ class SseStreamReader @Inject constructor(
             if (!response.isSuccessful) {
                 val errorBody = response.body?.string() ?: "Unknown error"
                 Log.e("SSE", "HTTP error ${response.code}: $errorBody")
-                trySend(SseEvent.Error(SseHttpErrors.message(response.code, errorBody, appContext.appString(R.string.err_rate_limit)), httpStatus = response.code))
+                // a refused document (400/413 { code: source_* }) is said in the app's language
+                val docProblem = com.kreativekoala.vibecoder.data.repository.SourceDocRules.problemForCode(
+                    com.kreativekoala.vibecoder.data.repository.PlanRetry.codeOf(errorBody)
+                )
+                val text = docProblem?.let { appContext.appString(com.kreativekoala.vibecoder.data.repository.SourceDocRules.message(it)) }
+                    ?: SseHttpErrors.message(response.code, errorBody, appContext.appString(R.string.err_rate_limit))
+                trySend(SseEvent.Error(text, httpStatus = response.code))
                 close()
                 return@callbackFlow
             }
@@ -176,6 +182,10 @@ class SseStreamReader @Inject constructor(
     /** The build server could not take the request: the app says so in its own words. */
     private fun JsonObject.saysBusy() = get("systemBusy")?.takeIf { it.isJsonPrimitive }?.asBoolean == true
 
+    /** The slides errors the server sends in English, in the app's language; other text as it is. */
+    private fun localized(message: String): String =
+        com.kreativekoala.vibecoder.data.repository.SlidesText.resFor(message)?.let { appContext.appString(it) } ?: message
+
     private fun parseEvent(json: String): SseEvent? {
         return try {
             val obj = gson.fromJson(json, JsonObject::class.java)
@@ -188,7 +198,7 @@ class SseStreamReader @Inject constructor(
                 "reply" -> obj.get("reply")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotEmpty() }
                     ?.let { SseEvent.Reply(it) } ?: SseEvent.Error(appContext.appString(R.string.err_unknown))
                 "error" -> SseEvent.Error(
-                    obj.get("error")?.asString ?: appContext.appString(R.string.err_unknown),
+                    obj.get("error")?.asString?.let(::localized) ?: appContext.appString(R.string.err_unknown),
                     systemBusy = obj.saysBusy()
                 )
                 else -> {
@@ -196,7 +206,7 @@ class SseStreamReader @Inject constructor(
                         obj.has("bundle") -> gson.fromJson(json, SseEvent.Result::class.java)
                         obj.has("phase") || obj.has("progressPercent") || obj.has("progress_percent") || obj.has("message") ->
                             gson.fromJson(json, SseEvent.Status::class.java)
-                        obj.has("error") -> SseEvent.Error(obj.get("error").asString, systemBusy = obj.saysBusy())
+                        obj.has("error") -> SseEvent.Error(localized(obj.get("error").asString), systemBusy = obj.saysBusy())
                         else -> {
                             Log.w("SSE", "Unknown event type: $type, keys: ${obj.keySet()}")
                             null

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">I-app</string>
+    <string name="create_mode_slides">Amaslayidi</string>
+    <string name="create_slides_hint">Iyini inhloso yesethulo? Ubani ozosibona?</string>
+    <string name="slides_outline_title">Uhlaka lwamaslayidi akho</string>
+    <string name="slides_build">Yakha amaslayidi</string>
+    <string name="slides_present">Yethula</string>
+    <string name="slides_download_pptx">Landa i-PowerPoint</string>
+    <string name="slides_download_pdf">Landa i-PDF</string>
+    <string name="slides_err_build">Amaslayidi awakwazanga ukwenziwa. Sicela uzame futhi.</string>
+    <string name="slides_err_change">Akukwazekanga ukusebenzisa ushintsho kumaslayidi. Sicela uzame futhi.</string>
+    <string name="slides_err_pdf">I-PDF ayikwazanga ukwenziwa manje. Sicela uzame futhi.</string>
+    <string name="slides_err_not_deck">Le phrojekthi akusona isethulo samaslayidi</string>
+    <string name="source_doc_attach">Namathisela idokhumenti</string>
+    <string name="source_doc_hint">I-PDF, i-PowerPoint, i-Word noma umbhalo. Sisebenzisa umbhalo wayo kuphela ukwakha; ifayela aligcinwa.</string>
+    <string name="source_doc_err_type">Sicela unamathisele ifayela le-PDF, le-PowerPoint (.pptx), le-Word (.docx) noma lombhalo.</string>
+    <string name="source_doc_err_too_large">Leyo dokhumenti inkulu kakhulu. Sicela unamathisele engaphansi kuka-10 MB.</string>
+    <string name="source_doc_err_unreadable">Idokhumenti ayikwazanga ukufundwa. Sicela uzame elinye ifayela.</string>
+    <string name="source_doc_err_empty">Awukho umbhalo otholakele kuleyo dokhumenti (i-PDF eskeniwe ayinawo). Sicela uzame elinye ifayela.</string>
+</resources>

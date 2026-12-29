@@ -107,7 +107,8 @@ data class AnswerRequest(
     val capabilities: List<String> = ANSWER_CAPABILITIES
 )
 
-data class PlanRequest(val prompt: String)
+/** [outputType] "slides" asks for a slide outline (the slide titles come back as features); null (left out) = an app plan. */
+data class PlanRequest(val prompt: String, val outputType: String? = null)
 
 data class BuildPlan(
     val summary: String = "",

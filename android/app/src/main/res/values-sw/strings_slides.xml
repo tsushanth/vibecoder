@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Programu</string>
+    <string name="create_mode_slides">Slaidi</string>
+    <string name="create_slides_hint">Wasilisho hili ni la nini? Nani ataliona?</string>
+    <string name="slides_outline_title">Muhtasari wa slaidi zako</string>
+    <string name="slides_build">Unda slaidi</string>
+    <string name="slides_present">Wasilisha</string>
+    <string name="slides_download_pptx">Pakua PowerPoint</string>
+    <string name="slides_download_pdf">Pakua PDF</string>
+    <string name="slides_err_build">Imeshindwa kuunda slaidi. Tafadhali jaribu tena.</string>
+    <string name="slides_err_change">Imeshindwa kutumia mabadiliko kwenye slaidi. Tafadhali jaribu tena.</string>
+    <string name="slides_err_pdf">Imeshindwa kuunda PDF kwa sasa. Tafadhali jaribu tena.</string>
+    <string name="slides_err_not_deck">Mradi huu si wasilisho la slaidi</string>
+    <string name="source_doc_attach">Ambatisha hati</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word au maandishi. Tunatumia maandishi yake pekee kuunda; faili haihifadhiwi.</string>
+    <string name="source_doc_err_type">Tafadhali ambatisha faili ya PDF, PowerPoint (.pptx), Word (.docx) au ya maandishi.</string>
+    <string name="source_doc_err_too_large">Hati hiyo ni kubwa mno. Tafadhali ambatisha iliyo chini ya MB 10.</string>
+    <string name="source_doc_err_unreadable">Imeshindwa kusoma hati. Tafadhali jaribu faili nyingine.</string>
+    <string name="source_doc_err_empty">Hakuna maandishi yaliyopatikana kwenye hati hiyo (PDF iliyochanganuliwa haina). Tafadhali jaribu faili nyingine.</string>
+</resources>

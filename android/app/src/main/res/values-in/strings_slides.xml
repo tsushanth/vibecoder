@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Aplikasi</string>
+    <string name="create_mode_slides">Slide</string>
+    <string name="create_slides_hint">Untuk apa presentasi ini? Siapa yang akan melihatnya?</string>
+    <string name="slides_outline_title">Kerangka slide Anda</string>
+    <string name="slides_build">Buat slide</string>
+    <string name="slides_present">Presentasikan</string>
+    <string name="slides_download_pptx">Download PowerPoint</string>
+    <string name="slides_download_pdf">Download PDF</string>
+    <string name="slides_err_build">Slide tidak dapat dibuat. Coba lagi.</string>
+    <string name="slides_err_change">Tidak dapat menerapkan perubahan pada slide. Coba lagi.</string>
+    <string name="slides_err_pdf">PDF tidak dapat dibuat saat ini. Coba lagi.</string>
+    <string name="slides_err_not_deck">Proyek ini bukan presentasi slide</string>
+    <string name="source_doc_attach">Lampirkan dokumen</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word, atau teks. Kami hanya menggunakan teksnya untuk membuat; file tidak disimpan.</string>
+    <string name="source_doc_err_type">Lampirkan file PDF, PowerPoint (.pptx), Word (.docx), atau teks.</string>
+    <string name="source_doc_err_too_large">Dokumen itu terlalu besar. Lampirkan dokumen di bawah 10 MB.</string>
+    <string name="source_doc_err_unreadable">Dokumen tidak dapat dibaca. Coba file lain.</string>
+    <string name="source_doc_err_empty">Tidak ada teks yang ditemukan di dokumen itu (PDF hasil pindaian tidak memiliki teks). Coba file lain.</string>
+</resources>

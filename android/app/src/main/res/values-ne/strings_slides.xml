@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">एप</string>
+    <string name="create_mode_slides">स्लाइडहरू</string>
+    <string name="create_slides_hint">यो प्रस्तुति केका लागि हो? यसलाई कसले हेर्नेछ?</string>
+    <string name="slides_outline_title">तपाईंको स्लाइडको रूपरेखा</string>
+    <string name="slides_build">स्लाइडहरू बनाउनुहोस्</string>
+    <string name="slides_present">प्रस्तुत गर्नुहोस्</string>
+    <string name="slides_download_pptx">PowerPoint डाउनलोड गर्नुहोस्</string>
+    <string name="slides_download_pdf">PDF डाउनलोड गर्नुहोस्</string>
+    <string name="slides_err_build">स्लाइडहरू बनाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
+    <string name="slides_err_change">स्लाइडहरूमा परिवर्तन लागू गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
+    <string name="slides_err_pdf">अहिले PDF बनाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
+    <string name="slides_err_not_deck">यो प्रोजेक्ट स्लाइड प्रस्तुति होइन</string>
+    <string name="source_doc_attach">कागजात संलग्न गर्नुहोस्</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word वा पाठ। बनाउन हामी यसको पाठ मात्र प्रयोग गर्छौं; फाइल राखिँदैन।</string>
+    <string name="source_doc_err_type">कृपया PDF, PowerPoint (.pptx), Word (.docx) वा पाठ फाइल संलग्न गर्नुहोस्।</string>
+    <string name="source_doc_err_too_large">त्यो कागजात धेरै ठूलो छ। कृपया 10 MB भन्दा सानो कागजात संलग्न गर्नुहोस्।</string>
+    <string name="source_doc_err_unreadable">कागजात पढ्न सकिएन। कृपया अर्को फाइल प्रयास गर्नुहोस्।</string>
+    <string name="source_doc_err_empty">त्यो कागजातमा कुनै पाठ भेटिएन (स्क्यान गरिएको PDF मा पाठ हुँदैन)। कृपया अर्को फाइल प्रयास गर्नुहोस्।</string>
+</resources>
