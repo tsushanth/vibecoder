@@ -98,8 +98,10 @@ export function loadConfig(env = process.env) {
         // vibe.ai.see (vibe-proxy/vision.js): OFF unless AI_VISION_ENABLED is exactly "true".
         vision: {
             enabled: env.AI_VISION_ENABLED === 'true',
+            // comma-separated app ids; when set, only these apps get photo questions (internal accounts first, owner 2026-12-29)
+            onlyApps: (env.AI_VISION_ONLY_APPS || '').split(',').map((x) => x.trim()).filter(Boolean),
             keySource: ownVisionKey ? 'OPENROUTER_VISION_API_KEY' : 'OPENROUTER_API_KEY', // the setting name only, never the value
-            dailyMicros: int(env, 'AI_VISION_DAILY_MICROS', VISION_DAILY_MICROS, { min: 0, max: VISION_MAX_DAILY_MICROS }), // hard cap across all apps: $1/day default, $5 most
+            dailyMicros: int(env, 'AI_VISION_DAILY_MICROS', VISION_DAILY_MICROS, { min: 0, max: VISION_MAX_DAILY_MICROS }), // hard cap across all apps: $2/day default, $5 most
             perUserPerDay: int(env, 'AI_VISION_PER_USER_DAY', 30, { min: 1, max: 1000 }),
             perAppPerDay: int(env, 'AI_VISION_PER_APP_DAY', 200, { min: 1, max: 100_000 }),
         },

@@ -89,7 +89,9 @@ test('config: off unless AI_VISION_ENABLED is exactly "true"; key read from OPEN
     const c = loadConfig({ ...BASE_ENV, AI_VISION_ENABLED: 'true', OPENROUTER_VISION_API_KEY: VISION_KEY });
     assert.equal(c.vision.enabled, true);
     assert.equal(c.secrets.visionKey, VISION_KEY);
-    assert.equal(c.vision.dailyMicros, 1_000_000);
+    assert.equal(c.vision.dailyMicros, 2_000_000);
+    assert.deepEqual(c.vision.onlyApps, []);
+    assert.deepEqual(loadConfig({ ...BASE_ENV, AI_VISION_ONLY_APPS: ' a1, b2 ,' }).vision.onlyApps, ['a1', 'b2']);
     assert.ok(!JSON.stringify(c).includes(VISION_KEY));
 });
 
