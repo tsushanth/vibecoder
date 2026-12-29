@@ -1,5 +1,20 @@
 # Deployed releases (Play)
 
+## 2026-12-29 16:42 and 17:31 UTC box231 worker: #703 (main `44233d5a`), then #712 (main `c2c8c779`); auto-retry watch result
+- Both deploys used the same method as the 16:01 entry: copy the files in under `flock /tmp/vb-box.lock`, wait until /health shows `activeGenerations` 0 three times, `pm2 restart vibecoder-worker`. package.json and package-lock.json were unchanged, so nothing was installed.
+  - 16:42:27: collab, generate and toolloop.js from 44233d5a. Backup `/root/vb703.1798562537`.
+  - 17:31:09: server.js, lib/generate.js, lib/llm.js and lib/speed.js (new) from c2c8c779. Backup `/root/vb712.1798565015`; speed.js had no earlier copy.
+  - After each restart, every runtime file was md5-equal to that main commit (79 files at c2c8c779). /health shows `bestDefaultSupported` and `changeEffortSupported` true.
+- Live check after #703, temporary account puzzleverseai+vbwk1229b (deleted, 200):
+  - "an app for my shop" came back ready, with no question. Its notes start "I took this to mean you wanted a welcoming example storefront ...".
+  - "fix it" got HTTP 200, type `result`. Its notes start "I took this to mean the most likely problem was that the shop images were missing ...".
+  - The 16:01 check had no such line; #703 fixed that.
+- Auto-retry watch, 15:56 to 17:48 UTC (API v201):
+  - Not one change or new build failed in the worker, so there were 0 `auto_retry` events and $0 booked as kind `retry`. No job hit a cap, no change was applied twice, and no one was charged for a failed try.
+  - Traffic was light: 1 real-user build and 1 real-user change, about 36 test changes from other sessions, and 12 Telegram answer builds.
+  - The only failures: 2 Telegram answer builds at 16:14 got 429 from the worker because the question sweep sent 8 at once (DISPATCH_ERROR). Auto-retry does not cover that path. #702 fixed the sweep, and both questions were reopened.
+- Rollback for each step: copy the files back from the backup folder, then `chown vibecoder:` and `pm2 restart`.
+
 ## 2026-12-29 ~17:24 UTC vibebuild-web v80: quick edit in the visual edit card, hidden until the API turns it on (PR #713, main `5b58352b`)
 - **vibebuild-web** v79 -> **v80**, image `registry.fly.io/vibebuild-web:deployment-01MB1D9Q481VA0KZ5VGQ1BCXG1`, `flyctl deploy -a vibebuild-web --remote-only` from a clean detached worktree of origin/main `5b58352b` (`web/` tree cd2a5ed3 = origin/main; only web change since v79 is #713; #712 touched no `web/` files).
 - Quick edit shows only when `GET /api/projects/modes` returns `quickEdit: true` (server #711, not merged yet, so the card is unchanged for everyone; golden render test enforces the off markup). New English copy in `parity.visual.quickEdit` awaits owner approval.
