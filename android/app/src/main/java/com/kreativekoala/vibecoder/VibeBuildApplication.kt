@@ -63,8 +63,13 @@ class VibeBuildApplication : Application() {
         RatingKit.setEventListener { FirebaseAnalyticsHelper.logRating(it.analyticsName, it.analyticsParams); com.kreativekoala.vibecoder.lifecycle.RatingCounters.onRating(it); com.kreativekoala.vibecoder.util.RatingFallback.onRating(this, it) }
         RatingKit.init(this, appId = "vibebuild", config = RatingConfig.VIBEBUILD)
 
-        // "Update available / What's new" card from the per-app changelog feed (RatingKit-Android :whatsnew).
-        com.kreativekoala.whatsnew.WhatsNew.init(this)
+        // In-app updates (RatingKit-Android :update): Play's update dialog at a calm moment (a finished build, change, publish or
+        // export, then back on the main screen), behind the remote flag kreativekoala.llc/app-flags/<pkg>.json (missing = off),
+        // and the "Update available / What's new" card from the per-app changelog feed (:whatsnew, started here).
+        // Events (update_prompt_shown, ...: version codes and surface only) go to Firebase Analytics.
+        com.kreativekoala.update.InAppUpdate.init(this, com.kreativekoala.update.InAppUpdate.Config(
+            analytics = { name, params -> FirebaseAnalyticsHelper.logRating(name, params) },
+        ))
 
         // "Enjoying VibeBuild?" (RatingKit-Android :enjoy): feedback for us only, never decides whether Play's review card shows.
         com.kreativekoala.enjoy.Enjoy.init(this, com.kreativekoala.vibecoder.util.EnjoyPrompt.config(getString(R.string.app_name)))
