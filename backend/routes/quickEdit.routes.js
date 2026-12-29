@@ -17,13 +17,16 @@ import { appEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
 import { authorizeRead } from './codeAccess.routes.js';
 
 export const quickEditEnabled = (env = process.env) => env.QUICK_EDIT_ENABLED === 'true';
+// Before the switch goes on: the account ids listed in QUICK_EDIT_TEST_USERS (comma separated) may use the route, for the phone test.
+// /modes still says false for everyone, so only a debug client that forces the mode on reaches it.
+export const quickEditTestUsers = (env = process.env) => String(env.QUICK_EDIT_TEST_USERS || '').split(',').map((s) => s.trim()).filter(Boolean);
 export const QUICK_EDIT_MESSAGES = Object.freeze({
     not_editable: "This part is made by the app's code, so it can't be edited directly. Send it as a change instead? It counts as a change.",
     save_failed: 'Could not save this edit. Please try again.',
 });
 
 const router = express.Router();
-const gate = (req, res, next) => (quickEditEnabled() ? next() : next('route'));
+const gate = (req, res, next) => (quickEditEnabled() || quickEditTestUsers().length ? next() : next('route'));
 const limiter = rateLimit({ windowMs: 60_000, max: 30, standardHeaders: true, legacyHeaders: false, keyGenerator: rateLimitKey, message: { error: 'Too many edits. Try again in a minute.', code: 'rate_limited' } });
 const PARTS = [['text', 'text'], ['color', 'colour'], ['background', 'background'], ['fontSize', 'size']];
 const partsOf = (set) => PARTS.filter(([k]) => set && set[k] !== undefined).map(([, n]) => n).join(',') || undefined;
@@ -67,6 +70,7 @@ router.post('/:id/quick-edit', gate, limiter, async (req, res) => {
         res.set('Cache-Control', 'private, no-store');
         const auth = await authorizeRead(req, res);
         if (!auth) return;
+        if (!quickEditEnabled() && !quickEditTestUsers().includes(auth.userId)) return res.status(404).json({ error: 'Not found', code: 'not_found' });
         if (!auth.isOwner) return res.status(404).json({ error: 'Project not found', code: 'not_found' });
         userId = auth.userId;
         if (!element || typeof element !== 'object' || typeof element.tag !== 'string' || typeof element.text !== 'string' || !set || typeof set !== 'object') {

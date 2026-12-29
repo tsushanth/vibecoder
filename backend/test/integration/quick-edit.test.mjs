@@ -65,6 +65,18 @@ test('switch off: the path falls through and nothing is contacted', async () => 
     assert.equal(calls.length, 0);
 });
 
+test('switch off with a test list: only listed accounts reach the route', async () => {
+    delete process.env.QUICK_EDIT_ENABLED;
+    process.env.QUICK_EDIT_TEST_USERS = ' someone-else , ' + OWNER;
+    try {
+        assert.equal((await post(ID, EDIT, `tok-${OWNER}`)).status, 200);
+        process.env.QUICK_EDIT_TEST_USERS = 'someone-else';
+        calls = [];
+        assert.equal((await post(ID, EDIT, `tok-${OWNER}`)).status, 404);
+        assert.equal(calls.length, 0);
+    } finally { delete process.env.QUICK_EDIT_TEST_USERS; }
+});
+
 test('owner: the worker edits, the bundle is saved and both addresses are redeployed', async () => {
     const r = await post(ID, EDIT, `tok-${OWNER}`);
     assert.equal(r.status, 200);
