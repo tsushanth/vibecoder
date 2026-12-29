@@ -32,8 +32,8 @@ android {
         applicationId = "com.kreativekoala.vibecoder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 118
-        versionName = "2.8.18"
+        versionCode = 119
+        versionName = "2.8.19"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -45,7 +45,7 @@ android {
         // ~/.gradle/gradle.properties (Keychain item LIFECYCLE_KEY_VIBEBUILD) or -PlifecycleAppKey. A release build without it fails.
         buildConfigField("String", "LIFECYCLE_BASE_URL", "\"$lifecycleBaseUrl\"")
         buildConfigField("String", "LIFECYCLE_APP_KEY", "\"$lifecycleAppKey\"")
-        // "Rate VibeBuild" banner after Play skipped its review dialog (util/RatingFallback.kt). Existing approved text only.
+        // "Rate VibeBuild" banner once, 3 days after any review dialog (util/RatingFallback.kt). Existing approved text only.
         buildConfigField("boolean", "RATING_STORE_FALLBACK", "true")
     }
 
