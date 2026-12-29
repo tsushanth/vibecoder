@@ -153,6 +153,18 @@ export async function retryChange(run, { kind, deadlineMs = 480000, minMs = 1500
     return { ...second, ...both, ...((second.toolLoop || first.toolLoop) && { toolLoop: second.toolLoop || first.toolLoop }), retried: { first: first.cause, ok: !!second.ok, leftMs } };
 }
 
+/**
+ * The model order for an automatic retry sent by the API (backend lib/autoRetry.js, body retryAttempt n >= 1): the list rotated by n,
+ * so a try after a failed one starts with a different model (and, for openai/ then openai-direct/, a different route). n missing,
+ * 0 or invalid: the list as configured.
+ */
+export function modelsForTry(models, retryAttempt) {
+    const n = Number.isInteger(retryAttempt) && retryAttempt > 0 && retryAttempt < 10 ? retryAttempt : 0;
+    if (!n || !Array.isArray(models) || models.length < 2) return models;
+    const k = n % models.length;
+    return [...models.slice(k), ...models.slice(0, k)];
+}
+
 export const ranOutOfTime = (r) => r?.cause === 'timeout' || (r?.attempts || []).some((a) => a?.cause === 'timeout' || /timeout|deadline/i.test(a?.error || ''));
 
 /**

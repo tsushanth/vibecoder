@@ -11,6 +11,7 @@
 import { REFUSAL_REASONS } from './refusalReasons.js';
 import { PROMPT_SOURCES, CHIP_IDS, CHIP_LOCALES, PROMPT_LANGS, LANDING_ARMS } from './promptTags.js';
 import { PROMPT_SCRIPTS } from './promptLanguage.js';
+import { FAIL_CAUSES } from './autoRetry.js';
 
 export const EVENTS = Object.freeze([
     'signup_completed',
@@ -22,6 +23,9 @@ export const EVENTS = Object.freeze([
     'tweak_started',
     'tweak_ready',
     'tweak_failed',
+    // A build or change failed on the worker and was sent again automatically (lib/autoRetry.js, AUTO_RETRY_ENABLED). One row per failed try
+    // that was retried, with props.build_kind, error_code, fail_cause and attempt (the try that failed), so failures stay counted.
+    'auto_retry',
     'publish',
     'unpublish',
     'rate_limited',
@@ -270,6 +274,8 @@ const PROP_VALIDATORS = Object.freeze({
     internal: bool,
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
     fail_kind: (v) => (typeof v === 'string' && PREVIEW_FAIL_KINDS.includes(v) ? v : undefined),
+    fail_cause: oneOf(FAIL_CAUSES), // why the worker said a build or change failed (lib/autoRetry.js FAIL_CAUSES)
+    attempt: intIn(1, 9), // which worker try this was (1 = the first)
     account_action: (v) => (typeof v === 'string' && ACCOUNT_ACTIONS.includes(v) ? v : undefined),
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));

@@ -62,6 +62,7 @@ import { captureChatSecrets, redactForLog } from '../services/chatSecrets.js';
 import { denyUnlessActor, denyUnlessCostActor, noteStrictIdentity } from '../lib/actAs.js';
 import { resolveGenerateIdentity, generateAuthMode, isInternalRequest } from '../lib/generateAuth.js';
 import { costGuard, sendRefusal, isEstablished } from '../lib/costGuard.js';
+import { autoRetryConfig, decideRetry, noteFailure, newJob, createBuildJobs, failCause } from '../lib/autoRetry.js';
 import { lookupUser, verifiedUserId } from '../lib/verifiedUser.js';
 import { decisionSink } from '../lib/costDecisions.js';
 import { cleanUpDeletedProject } from '../lib/projectCleanup.js';
@@ -435,6 +436,9 @@ const NEXT_STEPS_FOLLOWUP_MS = 10 * 60 * 1000;
 const nextStepsHandedOut = createTtlStore({ ttlMs: NEXT_STEPS_FOLLOWUP_MS });
 // Chips written for each app (one small model call per project per day, cached; the worker's fixed ideas otherwise). lib/tailoredNextSteps.js
 const tailoredSteps = createTailoredNextSteps({ supabase, costGuard, recordLlm });
+// New builds waiting for their worker callback, kept so a failed one can be sent again (lib/autoRetry.js, AUTO_RETRY_ENABLED).
+const buildJobs = createBuildJobs();
+export const _buildJobsForTests = buildJobs;
 /** The worker's ideas for a finished build, with tailored ones in front when available. null when there is nothing to show. */
 async function withTailored(payload, { projectId, bundle, request, used }) {
     if (!payload) return null;
@@ -758,7 +762,9 @@ async function proxyWorkerSSE(workerResponse, res, {
     onReply = null,
     label = 'proxy',
     progressId = null, // the project whose stored progress the worker's stages also go to (a client that loses the stream can poll)
-    trace = null // optional object; receives workerError (the raw worker message, for the failure classifier only)
+    trace = null, // optional object; receives workerError (the raw worker message, for the failure classifier only)
+    holdError = false, // auto retry (lib/autoRetry.js): a worker error is recorded in trace (and reported) but not sent to the client
+    progress = null // optional { max }: progressPercent never goes below what this stream (or an earlier try) already showed
 } = {}) {
     if (!workerResponse.body) {
         try { res.write(`data: ${JSON.stringify({ type: 'error', error: 'Build server connection failed' })}\n\n`); res.end(); } catch {}
@@ -804,7 +810,9 @@ async function proxyWorkerSSE(workerResponse, res, {
 
                         if (parsed.type === 'status') {
                             if (progressId && WORKER_STAGES.includes(parsed.stage)) progressRecord(progressId, { stage: parsed.stage, message: parsed.message, text: parsed.stageText });
-                            safeWrite(`data: ${JSON.stringify(streamStatus(parsed))}\n\n`);
+                            const st = streamStatus(parsed);
+                            if (progress && typeof st.progressPercent === 'number') { progress.max = Math.max(progress.max || 0, st.progressPercent); st.progressPercent = progress.max; }
+                            safeWrite(`data: ${JSON.stringify(st)}\n\n`);
                         } else if (parsed.type === 'result') {
                             resultReceived = true;
                             if (onResult) {
@@ -825,7 +833,11 @@ async function proxyWorkerSSE(workerResponse, res, {
                             reportFailure(`${label}:worker_error`, new Error(String(parsed.error || 'worker reported an error').slice(0, 300)));
                             if (trace) trace.workerError = String(parsed.error || 'worker reported an error');
                             if (trace && typeof parsed.committed === 'boolean') trace.workerCommitted = parsed.committed; // a change: whether it reached the app
-                            if (onError) {
+                            if (trace && typeof parsed.cause === 'string') trace.workerCause = parsed.cause.slice(0, 32); // a worker that sends its failure cause
+                            if (trace && Number.isFinite(parsed.costUsd)) trace.workerCostUsd = parsed.costUsd;
+                            if (holdError) {
+                                // held: the route decides whether to try again or to send this error after all
+                            } else if (onError) {
                                 await onError(parsed, res);
                             } else {
                                 safeWrite(`data: ${JSON.stringify({ type: 'error', error: parsed.error })}\n\n`);
@@ -1172,6 +1184,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Async callback path (new app, stream:false) — close SSE now, app polls
         if (!clientWantsStream) {
             console.log(`[generate] Dispatched async build for ${placeholderProjectId}, closing SSE`);
+            const retryCfg = autoRetryConfig();
+            if (retryCfg.enabled && placeholderProjectId && !slidesBuild) buildJobs.remember(placeholderProjectId, { body: workerBody, cfg: retryCfg }); // lib/autoRetry.js
             progressAccepted(placeholderProjectId);
             // The usage row was written at admission when the fair-use cap is on (reserveGeneration); the tier path still records it here.
             if (userId && !admission?.daily) recordUsage(userId, ACTION_TYPES.generation).catch(() => {});
@@ -1819,6 +1833,7 @@ router.post('/:id/build-complete', async (req, res) => {
         if (!isWorkerKey(secret, WORKER_SECRET)) return res.status(401).json({ error: 'Unauthorized' });
         if (!id) return res.status(400).json({ error: 'Missing id' });
 
+        if (status === 'reply' || status === 'question' || (bundle && status === 'ready')) buildJobs.forget(id);
         if (status === 'reply') {
             const kept = await recordReply(id, req.body.reply, { userId: typeof userId === 'string' ? userId : undefined });
             if (!kept) await markProjectFailed(supabase, id, FAIL_CLASS.NO_RESULT, { phase: 'reply', path: 'callback' });
@@ -1902,8 +1917,40 @@ router.post('/:id/build-complete', async (req, res) => {
                 sendPushToUser(userId, ready.title, ready.body, { projectId: id, kind: 'build_ready' }).catch(() => {});
             }
         } else {
-            // The worker's own message goes to the database only (sanitized), never to the reporter.
-            await markProjectFailed(supabase, id, typeof error === 'string' && error ? FAIL_CLASS.WORKER_ERROR : FAIL_CLASS.NO_RESULT, { phase: 'build_complete', path: 'callback', message: typeof error === 'string' ? error : undefined });
+            // Automatic retry (lib/autoRetry.js, AUTO_RETRY_ENABLED, off by default): a new build the worker reports as failed is sent
+            // again with what was first sent, while the project stays 'building' and the app keeps showing it. The failed try is
+            // recorded (auto_retry event, build:attempt_failed report); the project fails only when no further try is allowed.
+            const pending = buildJobs.get(id);
+            if (pending && typeof error === 'string' && error && status === 'failed') {
+                const failure = { cause: req.body.cause, message: error, costUsd: req.body.costUsd };
+                noteFailure(pending.cfg, pending.job, failure);
+                const decision = decideRetry(pending.cfg, pending.job, failure);
+                const booked = decision.retry ? await costGuard.book('retry', { req }) : null;
+                if (decision.retry && booked.ok) {
+                    reportFailure('build:attempt_failed', new Error(`WORKER_ERROR ${decision.cause}`), { attempt: String(pending.job.tries) });
+                    appEvents.emit('auto_retry', { userId: typeof userId === 'string' ? userId : null, props: { build_kind: 'new', error_code: 'WORKER_ERROR', fail_cause: decision.cause, attempt: pending.job.tries, duration_ms: Date.now() - pending.job.startedAt } });
+                    console.log(`[build-complete] Project ${id}: automatic retry ${pending.job.tries + 1} in ${decision.waitMs} ms (cause ${decision.cause})`);
+                    res.json({ success: true, retrying: true });
+                    setTimeout(async () => {
+                        pending.job.tries += 1;
+                        try {
+                            const again = await fetchWorkerWithRetry(`${WORKER_URL}/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET }, body: JSON.stringify({ ...pending.body, retryAttempt: pending.job.tries - 1 }) }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'generate-autoretry' });
+                            if (again.ok) return;
+                            console.warn(`[build-complete] Automatic retry for ${id} refused: HTTP ${again.status}`);
+                        } catch (e) { console.warn(`[build-complete] Automatic retry for ${id} not sent: ${e?.name || 'error'}`); }
+                        buildJobs.forget(id); // could not be sent: the build fails as it would have
+                        await markProjectFailed(supabase, id, FAIL_CLASS.WORKER_ERROR, { phase: 'build_complete', path: 'callback', message: error, attempt: pending.job.tries }).catch(() => {});
+                        if (userId) sendPushToUser(userId, 'Builders are overloaded 🔥', whenAllFree('Retry failed. Please try again in a few minutes.', 'Retry failed. Pro users get priority — upgrade to skip the queue.'), { kind: 'build_failed' }).catch(() => {});
+                    }, decision.waitMs).unref?.();
+                    return;
+                }
+                if (!decision.retry) console.log(`[build-complete] Project ${id}: no automatic retry (${decision.why}, try ${pending.job.tries}, cause ${decision.cause})`);
+            }
+            buildJobs.forget(id);
+            // The worker's own message goes to the database only (sanitized), never to the reporter. Its cause (timeout, check_failed,
+            // provider_error, ...) goes first: the worker sends "No app files were created" for every cause, which hid why builds fail.
+            const why = typeof req.body.cause === 'string' && /^[a-z_]{2,32}$/.test(req.body.cause) ? `${req.body.cause}: ` : '';
+            await markProjectFailed(supabase, id, typeof error === 'string' && error ? FAIL_CLASS.WORKER_ERROR : FAIL_CLASS.NO_RESULT, { phase: 'build_complete', path: 'callback', message: typeof error === 'string' ? `${why}${error}` : undefined, ...(pending && { attempt: pending.job.tries }) });
             console.log(`[build-complete] Project ${id} failed: ${error}`);
             if (userId) sendPushToUser(userId, 'Builders are overloaded 🔥', whenAllFree('Retry failed. Please try again in a few minutes.', 'Retry failed. Pro users get priority — upgrade to skip the queue.'), { kind: 'build_failed' }).catch(() => {});
         }
@@ -3069,12 +3116,12 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         appEvents.emit('tweak_submitted', { userId, props: { source: tweakSource, via: tweakVia, ...fixVia, ...(tweakImage && { with_picture: true }), fix_request: runtimeErrors.length > 0 || isFixRequest(tweakDescription) } });
         // A change request within 10 minutes of the project's next-step suggestions being handed out: counted, tapped or typed.
         if (nextStepsHandedOut.get(id)) { nextStepsHandedOut.delete(id); appEvents.emit('next_steps_followup', { userId, props: { source: tweakSource, via: tweakVia === 'next_step_chip' ? 'next_step_chip' : 'typed' } }); }
-        const tweakDone = (event, code, status) => {
+        const tweakDone = (event, code, status, extra = {}) => {
             if (tweakOutcome) return;
             tweakOutcome = event;
             if (event === 'tweak_failed') change.failed();
             if (event === 'tweak_failed') reportFailure('tweak_failed', new Error(`TWEAK_FAILED ${code || 'UNKNOWN'}: a change to an app did not complete`), { ...(status && { http_status: String(status) }) });
-            appEvents.emit(event, { userId, props: { duration_ms: Date.now() - tweakStartedAt, source: tweakSource, error_code: code, status, ...fixVia } });
+            appEvents.emit(event, { userId, props: { duration_ms: Date.now() - tweakStartedAt, source: tweakSource, error_code: code, status, ...fixVia, ...extra } });
         };
         tweakDoneRef = tweakDone;
 
@@ -3108,7 +3155,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, id);
         if (wantNextSteps) tailoredSteps.prepare({ projectId: id, bundle: project.bundle }); // chips written while the change runs
         let workerResponse;
-        const dispatch = () => fetch(`${WORKER_URL}/tweak`, {
+        const dispatch = (attempt = 1) => fetch(`${WORKER_URL}/tweak`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -3124,7 +3171,8 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 ...(mayNote(req) && { notes: true }),
             ...(wantNextSteps && { nextSteps: true }),
                 ...(mayAnswerHere && { answer: true }),
-                ...(mayChangeNothing && { nochange: true })
+                ...(mayChangeNothing && { nochange: true }),
+                ...(attempt > 1 && { retryAttempt: attempt - 1 }) // an automatic retry: the worker starts with another model (lib/autoRetry.js)
             }),
             signal: AbortSignal.timeout(600000)
         });
@@ -3177,10 +3225,9 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         });
 
         // Stream SSE from worker to client
-        const tweakTrace = {};
-        const resultReceived = await proxyWorkerSSE(workerResponse, res, {
+        let tweakTrace = {};
+        const tweakSse = {
             label: 'tweak',
-            trace: tweakTrace,
             // A question about the app: answered, nothing changed, and the change it was counted as is given back.
             onReply: mayAnswerHere || mayChangeNothing ? async (parsed, res) => {
                 const text = cleanReply(parsed.reply);
@@ -3209,7 +3256,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     unchangedEvent();
                     givenBack = await giveBackUnchanged();
                 } else {
-                    tweakDone('tweak_ready');
+                    tweakDone('tweak_ready', undefined, undefined, retryJob.tries > 1 ? { attempt: retryJob.tries } : {});
                 }
                 // Update the project's bundle in DB
                 const updateData = {
@@ -3291,10 +3338,41 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 change.applied(result.notes);
                 res.write(`data: ${JSON.stringify(result)}\n\n`);
             }
-        });
+        };
+        // Automatic retry (lib/autoRetry.js, AUTO_RETRY_ENABLED, off by default): a change the worker reports as failed, that did not
+        // reach the app, is sent again quietly while the person keeps seeing it run. Every failed try is recorded (auto_retry event
+        // and the worker_error report); the error reaches the person only when no further try is allowed.
+        const retryCfg = autoRetryConfig();
+        const retryJob = newJob(tweakStartedAt);
+        const progress = { max: 0 };
+        let resultReceived = await proxyWorkerSSE(workerResponse, res, { ...tweakSse, trace: tweakTrace, holdError: retryCfg.enabled, progress });
+        while (!resultReceived && retryCfg.enabled && tweakTrace.workerError) {
+            const failure = { cause: tweakTrace.workerCause, message: tweakTrace.workerError, committed: tweakTrace.workerCommitted, costUsd: tweakTrace.workerCostUsd, change: true };
+            noteFailure(retryCfg, retryJob, failure);
+            const decision = decideRetry(retryCfg, retryJob, failure);
+            if (!decision.retry) { console.log(`[tweak] No automatic retry for ${id}: ${decision.why} (try ${retryJob.tries}, cause ${decision.cause})`); break; }
+            const booked = await costGuard.book('retry', { req }); // the platform's daily budget; nothing is booked against the person
+            if (!booked.ok) { console.log(`[tweak] No automatic retry for ${id}: budget`); break; }
+            appEvents.emit('auto_retry', { userId, props: { build_kind: 'tweak', error_code: 'WORKER_ERROR', fail_cause: decision.cause, attempt: retryJob.tries, duration_ms: Date.now() - tweakStartedAt, source: tweakSource } });
+            console.log(`[tweak] Automatic retry ${retryJob.tries + 1} for ${id} in ${decision.waitMs} ms (cause ${decision.cause})`);
+            await new Promise((r) => setTimeout(r, decision.waitMs));
+            retryJob.tries += 1;
+            let again;
+            try { again = await dispatch(retryJob.tries); } catch (e) { console.warn(`[tweak] Automatic retry dispatch failed: ${e?.name || 'error'}`); break; }
+            if (!again.ok) { console.warn(`[tweak] Automatic retry refused by the worker: HTTP ${again.status}`); break; }
+            tweakTrace = {};
+            resultReceived = await proxyWorkerSSE(again, res, { ...tweakSse, trace: tweakTrace, holdError: true, progress });
+            // the retry's stream ended with neither a result nor an error (a dropped connection): it may still be running, so no further
+            // try and no refund, exactly as for a first try that ended this way
+            if (!resultReceived && !tweakTrace.workerError) break;
+        }
+        if (!resultReceived && retryCfg.enabled && tweakTrace.workerError) {
+            // the error that was held for a retry: the same words the person got before this switch existed
+            try { res.write(`data: ${JSON.stringify({ type: 'error', error: tweakTrace.workerError })}\n\n`); } catch {}
+        }
 
         if (!resultReceived) {
-            tweakDone('tweak_failed', tweakTrace.workerError ? 'WORKER_ERROR' : 'NO_RESULT');
+            tweakDone('tweak_failed', tweakTrace.workerError ? 'WORKER_ERROR' : 'NO_RESULT', undefined, { attempt: retryJob.tries, ...(tweakTrace.workerError && { fail_cause: failCause({ cause: tweakTrace.workerCause, message: tweakTrace.workerError }) }) });
             // Owner, 19 Dec (#483): a change that failed and committed nothing does not count against the person's changes.
             // Only the allowance is given back: the money the attempt cost stays booked in the cost guard.
             if (refundsFailedChange(tweakTrace)) await uncount();

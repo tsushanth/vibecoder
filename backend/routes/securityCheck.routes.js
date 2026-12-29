@@ -12,7 +12,8 @@ import { countTodayUsage, nextUtcMidnight } from '../services/fairUse.js';
 //
 //   GET /api/projects/:id/security-check   creator only (same rule as /api/projects/:id/usage)
 //     200 { findings: [{ kind: 'public_admin'|'secret_in_code'|'anyone_can_delete', file: string|null }], checked: true }
-//     401 unauthorized, 404 not_found, 403 forbidden, 503 check_unavailable (the bundle cannot be read)
+//     401 unauthorized, 404 not_found | no_files (no code at all), 403 forbidden, 409 not_ready (still building), 503 check_unavailable
+//     (the bundle cannot be read, or the build server is busy)
 //     From the project's current stored bundle (lib/securityCheck.js), no model call.
 //     With SECURITY_SCAN_ENABLED=true (lib/securityScan.js, scan v2) each finding also has severity 'serious'|'warning', and may have
 //     tables, columns, detail, and (serious only) fix: { words }, the fixed English change request a "Fix it" button sends as a normal change
@@ -45,11 +46,15 @@ export function createSecurityCheckRouter({ supabase = defaultSupabase, verifyUs
         if (!uid) return res.status(401).json({ error: 'unauthorized' });
         const id = req.params.id;
         if (!PROJECT_ID.test(id)) return res.status(404).json({ error: 'not_found' });
-        const { data: project, error } = await supabase.from('projects').select('id, creator_id, github_repo, updated_at').eq('id', id).single();
+        const { data: project, error } = await supabase.from('projects').select('id, creator_id, github_repo, updated_at, status').eq('id', id).single();
         if (error || !project) return res.status(404).json({ error: 'not_found' });
         if (project.creator_id !== uid) return res.status(403).json({ error: 'forbidden' });
+        // Still building: there is no code to check yet. The app asks from the "leave while it builds" dialog, and this used to answer
+        // 503 check_unavailable, read as a server fault (29 Dec: every 503 on this route came seconds before that build was ready).
+        if (project.status === 'building') return res.status(409).json({ error: 'not_ready' });
         try {
             const b = await loadBundle(project);
+            if (b?.error === 404) return res.status(404).json({ error: 'no_files' }); // a project with no files (a build that never finished): nothing to check
             if (scanOn()) {
                 const r = b && typeof b.bundle === 'string' ? scan(b.bundle) : null;
                 if (!r) return res.status(503).json({ error: 'check_unavailable' });
