@@ -77,6 +77,10 @@ class VibeBuildApplication : Application() {
             FirebaseAnalyticsHelper.logEnjoyEvent(name, params)
             com.kreativekoala.vibecoder.lifecycle.RatingCounters.onEnjoy(name, params)
         }
+        // What the person just did (build, change, export, publish, quick edit), on enjoy_prompt_shown / enjoy_yes / enjoy_no and the
+        // Yes/No answer row (install_hash, last_action, last_outcome, last_error_code...). Built after the card shows, off the main thread.
+        com.kreativekoala.enjoy.SessionTrail.init(this)
+        com.kreativekoala.enjoy.Enjoy.setContextProvider { com.kreativekoala.enjoy.SessionTrail.snapshot() }
 
         // Initialize RevenueCat
         Purchases.logLevel = if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.WARN

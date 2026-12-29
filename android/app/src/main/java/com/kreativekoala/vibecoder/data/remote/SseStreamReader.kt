@@ -82,6 +82,7 @@ class SseStreamReader @Inject constructor(
             .addHeader("Accept", "text/event-stream")
             .addHeader("x-platform", "android")
             .addHeader("x-app-version", BuildConfig.VERSION_NAME)
+        com.kreativekoala.enjoy.SessionTrail.installHash()?.let { requestBuilder.addHeader("x-install-hash", it) }
 
         if (authToken != null) {
             requestBuilder.addHeader("Authorization", "Bearer $authToken")

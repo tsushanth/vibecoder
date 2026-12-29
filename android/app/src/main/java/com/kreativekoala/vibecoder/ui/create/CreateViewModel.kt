@@ -551,6 +551,7 @@ class CreateViewModel @Inject constructor(
                 bundleBase64 = bundle ?: it.bundleBase64
             )
         }
+        com.kreativekoala.vibecoder.util.Trail.ok(com.kreativekoala.vibecoder.util.Trail.CHANGE, lastTweakSentAt())
         if (news.notes?.unchanged != true) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_CHANGE)
         saveTurns()
         refreshVersionCount(projectId, atLeast = _uiState.value.versionNumber)
@@ -1167,6 +1168,16 @@ class CreateViewModel @Inject constructor(
         }
     }
 
+    /** When the change in progress was sent (its turn's sentAtMs), for SessionTrail's wait; 0 when unknown. */
+    private fun lastTweakSentAt(): Long = _uiState.value.tweakTurns.lastOrNull()?.sentAtMs ?: 0L
+
+    /** A fixed code for a failed change stream, never its message. */
+    private fun changeErrorCode(event: SseEvent.Error): String = when {
+        event.systemBusy -> "system_busy"
+        event.connectionLost -> "connection_lost"
+        else -> "change_error"
+    }
+
     /**
      * [moment]: which failure this is for the install record and the optional question (a build that ran out of patience is [Moment.BUILD_SLOW]).
      * [category] is a short fixed label for analytics; the message itself is never logged.
@@ -1181,6 +1192,7 @@ class CreateViewModel @Inject constructor(
             else {
                 com.kreativekoala.ratingkit.RatingKit.reportError() // stay quiet for a while after a failed build
                 FirebaseAnalyticsHelper.logGenerationFailed(category)
+                com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.BUILD, it.buildStartedAtMs, category)
                 it.copy(chatStage = ChatStage.Failed, buildFailure = message, buildFinishedAtMs = System.currentTimeMillis())
             }
         }
@@ -1340,6 +1352,7 @@ class CreateViewModel @Inject constructor(
         saveChatSnapshot(ChatStage.Ready, projectId)
         refreshVersionCount(projectId)
         FirebaseAnalyticsHelper.logGenerationCompleted()
+        com.kreativekoala.vibecoder.util.Trail.ok(com.kreativekoala.vibecoder.util.Trail.BUILD, _uiState.value.buildStartedAtMs)
         // Activation: shown once the person opens this build's preview, never over the completion card (only if there is something to preview).
         if (dir != null || previewUrl != null) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_BUILD)
         // A person's first app (they have one): remember it so the app can remind them the next day to change it once (NextStepPrefs).
@@ -1635,12 +1648,14 @@ class CreateViewModel @Inject constructor(
                                 )
                             }
                             saveTurns()
+                            com.kreativekoala.vibecoder.util.Trail.ok(com.kreativekoala.vibecoder.util.Trail.CHANGE, lastTweakSentAt())
                             if (notes?.unchanged != true) refreshVersionCount(projectId, atLeast = _uiState.value.versionNumber)
                             if (notes?.unchanged != true) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_CHANGE)
                         }
                         is SseEvent.Reply -> {
                             // A question about the app: answered in words, nothing changed.
                             UnsentTweak.forget(appContext, projectId)
+                            com.kreativekoala.vibecoder.util.Trail.outcome(com.kreativekoala.vibecoder.util.Trail.CHANGE, com.kreativekoala.vibecoder.util.Trail.REPLY, lastTweakSentAt())
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false, tweakPhase = "",
@@ -1653,6 +1668,7 @@ class CreateViewModel @Inject constructor(
                         is SseEvent.Error -> {
                             // a dropped connection may be a change still building: it stays open, to be asked about on the next start
                             if (!event.connectionLost) UnsentTweak.settled(appContext, projectId)
+                            com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.CHANGE, lastTweakSentAt(), changeErrorCode(event))
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = draft,
@@ -1668,6 +1684,7 @@ class CreateViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 UnsentTweak.settled(appContext, projectId)
+                com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.CHANGE, lastTweakSentAt(), com.kreativekoala.vibecoder.util.Trail.code(e))
                 _uiState.update {
                     it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_tweak_failed, e.message ?: ""), tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = draft).let(reopen)
                 }
@@ -1806,6 +1823,7 @@ class CreateViewModel @Inject constructor(
 
     /** [autoNameFrom] set means the name was chosen for the person: if it is taken (HTTP 409) another is tried, up to three more times. */
     fun publishProject(subdomain: String, via: String? = NextStep.VIA_MANUAL, autoNameFrom: String? = null) {
+        val publishStartedAt = System.currentTimeMillis()
         val currentState = _uiState.value
         val userId = authRepository.currentUser?.uid ?: return
         val userName = authRepository.currentUser?.displayName ?: "VibeBuild User"
@@ -1845,6 +1863,7 @@ class CreateViewModel @Inject constructor(
                         deployedUrl = response.url
                     )
                 }
+                if (response.url != null) com.kreativekoala.vibecoder.util.Trail.ok(com.kreativekoala.vibecoder.util.Trail.PUBLISH, publishStartedAt) else com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.PUBLISH, publishStartedAt, "no_url")
                 if (response.url != null) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_PUBLISH)
                 // The link that opens the app without counting its creator as a visitor.
                 val live = response.url
@@ -1860,6 +1879,7 @@ class CreateViewModel @Inject constructor(
                         errorMessage = appContext.getString(R.string.create_error_publish_failed, e.message ?: "")
                     )
                 }
+                com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.PUBLISH, publishStartedAt, com.kreativekoala.vibecoder.util.Trail.code(e))
                 RiskPrompts.onMoment(appContext, Moment.PUBLISH_FAILED)
             }
         }

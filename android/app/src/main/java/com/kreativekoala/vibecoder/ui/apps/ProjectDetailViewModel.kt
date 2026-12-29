@@ -284,6 +284,7 @@ class ProjectDetailViewModel @Inject constructor(
         val project = _uiState.value.project ?: return
         val userId = authRepository.currentUser?.uid ?: return
 
+        val publishStartedAt = System.currentTimeMillis()
         viewModelScope.launch {
             _uiState.update { it.copy(isDeploying = true, showDeployDialog = false) }
 
@@ -297,6 +298,7 @@ class ProjectDetailViewModel @Inject constructor(
                             deployedUrl = response.url
                         )
                     }
+                    com.kreativekoala.vibecoder.util.Trail.ok(com.kreativekoala.vibecoder.util.Trail.PUBLISH, publishStartedAt)
                     if (response.url != null) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_PUBLISH)
                     // Reload project to get updated publishedUrl
                     loadProject(project.id)
@@ -307,6 +309,7 @@ class ProjectDetailViewModel @Inject constructor(
                             errorMessage = appContext.appString(R.string.err_deploy_retry)
                         )
                     }
+                    com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.PUBLISH, publishStartedAt, "not_published")
                     RiskPrompts.onMoment(appContext, Moment.PUBLISH_FAILED)
                 }
             } catch (e: Exception) {
@@ -317,6 +320,7 @@ class ProjectDetailViewModel @Inject constructor(
                         errorMessage = appContext.appString(R.string.err_deploy_failed, e.message ?: "")
                     )
                 }
+                com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.PUBLISH, publishStartedAt, com.kreativekoala.vibecoder.util.Trail.code(e))
                 RiskPrompts.onMoment(appContext, Moment.PUBLISH_FAILED)
             }
         }
@@ -391,6 +395,7 @@ class ProjectDetailViewModel @Inject constructor(
                 tweakOutcome = TweakOutcome(notes = news.notes) // without notes the card says the preview was updated
             )
         }
+        com.kreativekoala.vibecoder.util.Trail.ok(com.kreativekoala.vibecoder.util.Trail.CHANGE, 0L) // a change that finished while away: its start time is not known here
         if (news.notes?.unchanged != true) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_CHANGE)
     }
 
@@ -423,6 +428,7 @@ class ProjectDetailViewModel @Inject constructor(
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         followJob?.cancel()
         if (runtimeErrors.isNotEmpty()) com.kreativekoala.ratingkit.RatingKit.reportError() // a broken app: no rating prompt now
+        val changeStartedAt = System.currentTimeMillis()
         viewModelScope.launch {
             _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null, tweakOutcome = null) }
             UnsentTweak.keep(appContext, projectId, desc)
@@ -458,12 +464,14 @@ class ProjectDetailViewModel @Inject constructor(
                                     versionNumber = if (notes?.unchanged == true || it.versionNumber == 0) it.versionNumber else it.versionNumber + 1
                                 )
                             }
+                            com.kreativekoala.vibecoder.util.Trail.ok(com.kreativekoala.vibecoder.util.Trail.CHANGE, changeStartedAt)
                             if (notes?.unchanged != true) loadVersionNumber(atLeast = _uiState.value.versionNumber)
                             if (notes?.unchanged != true) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_CHANGE)
                         }
                         is SseEvent.Reply -> {
                             // A question about the app: answered in words, nothing changed.
                             UnsentTweak.forget(appContext, projectId)
+                            com.kreativekoala.vibecoder.util.Trail.outcome(com.kreativekoala.vibecoder.util.Trail.CHANGE, com.kreativekoala.vibecoder.util.Trail.REPLY, changeStartedAt)
                             _uiState.update { it.copy(isTweaking = false, tweakPhase = "", tweakOutcome = TweakOutcome(reply = event.reply)) }
                         }
                         is SseEvent.Error -> {
@@ -476,6 +484,7 @@ class ProjectDetailViewModel @Inject constructor(
                             }
                             // a dropped connection may be a change still building: leave it to be asked about on return
                             if (!event.connectionLost) UnsentTweak.settled(appContext, projectId)
+                            com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.CHANGE, changeStartedAt, when { event.systemBusy -> "system_busy"; event.connectionLost -> "connection_lost"; else -> "change_error" })
                             val busy = if (Monetization.ALL_FREE) R.string.create_busy_body_free else R.string.create_busy_body_pro
                             val message = if (event.systemBusy) appContext.appString(busy) else event.error
                             _uiState.update {
@@ -488,6 +497,7 @@ class ProjectDetailViewModel @Inject constructor(
                 throw e // the screen is closing: the change is still to be asked about
             } catch (e: Exception) {
                 UnsentTweak.settled(appContext, projectId)
+                com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.CHANGE, changeStartedAt, com.kreativekoala.vibecoder.util.Trail.code(e))
                 _uiState.update {
                     it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_failed_reason, e.message ?: ""), tweakDraft = desc)
                 }
@@ -645,6 +655,7 @@ class ProjectDetailViewModel @Inject constructor(
             return
         }
 
+        val exportStartedAt = System.currentTimeMillis()
         viewModelScope.launch {
             _uiState.update { it.copy(isExportingApk = true, apkExportProgress = appContext.appString(R.string.progress_building_android)) }
 
@@ -663,13 +674,16 @@ class ProjectDetailViewModel @Inject constructor(
                                 ?: appContext.appString(R.string.err_export_failed, "")
                         )
                     }
+                    com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.EXPORT, exportStartedAt, "no_link")
                     return@launch
                 }
                 _uiState.update { it.copy(isExportingApk = false, apkExportProgress = "", errorMessage = null) }
+                com.kreativekoala.vibecoder.util.Trail.ok(com.kreativekoala.vibecoder.util.Trail.EXPORT, exportStartedAt)
                 // The export is done once the browser has the link; the moment waits until the person is back on this screen.
                 if (openInBrowser(link)) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_EXPORT, awaitingReturn = true)
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "APK export failed: ${e.message}", e)
+                com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.EXPORT, exportStartedAt, com.kreativekoala.vibecoder.util.Trail.code(e))
                 _uiState.update {
                     it.copy(
                         isExportingApk = false,
