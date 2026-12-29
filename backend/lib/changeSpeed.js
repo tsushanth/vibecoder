@@ -42,7 +42,8 @@ export async function changeSpeedFields({ env = process.env, isInternal = async 
     return { ...(effort && { effort }), ...(editRepairs && { editRepairs: true }) };
 }
 
-const EDIT_MODES = new Set(['applied', 'fallback', 'whole']);
+const EDIT_WHY = new Set(['not_found', 'ambiguous', 'unreadable', 'no_file', 'too_many', 'too_big', 'other']);
+const EDIT_MODES = new Set(['applied', 'patched', 'fallback', 'whole']);
 const int = (v) => (Number.isFinite(v) && v >= 0 ? Math.round(v) : undefined);
 
 export function speedProps(speed) {
@@ -60,6 +61,8 @@ export function speedProps(speed) {
         edit_mode: EDIT_MODES.has(speed.edits) ? speed.edits : undefined,
         effort: EFFORTS.has(speed.effort) ? speed.effort : undefined,
         edit_repairs: speed.editRepairs === true ? true : undefined,
+        edit_why: EDIT_WHY.has(speed.editWhy) ? speed.editWhy : undefined,
+        missed_edits: int(speed.missedEdits),
     };
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
 }

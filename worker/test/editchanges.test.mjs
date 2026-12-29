@@ -116,3 +116,33 @@ test('editRepairs off: the repair prompt is what it was', async () => {
     const { calls } = await run([edit('index.html', 'background:#fff', 'background:#111'), '<file path="style.css">\nh1{}\n</file>'], { check });
     assert.match(calls[1].messages.at(-1).content, /every file that still needs to change/);
 });
+
+// ---- editRepairs: only the edit blocks that missed are asked for again
+test('editRepairs: blocks that apply are kept, only the missed one is asked again, and it is delivered as patched', async () => {
+    const first = `${edit('index.html', 'background:#fff', 'background:#111')}\n${edit('style.css', 'h1 { color: green }', 'h1 { color: blue }')}`;
+    const fix = edit('style.css', 'h1 { color: red }', 'h1 { color: blue }');
+    const { r, calls } = await run([first, fix], { editRepairs: true });
+    assert.equal(r.ok, true, JSON.stringify(r.attempts)); assert.equal(calls.length, 2); assert.equal(r.edits, 'patched');
+    const asked = calls[1].messages.at(-1).content;
+    assert.match(asked, /Some of your edit blocks could not be applied\. The others were applied/);
+    assert.match(asked, /In style\.css, the quoted text is not in the file/); assert.ok(!asked.includes('background:#fff'), 'the applied block is not sent back');
+    assert.ok(r.files['index.html'].includes('#111')); assert.ok(r.files['style.css'].includes('blue'));
+    assert.equal(r.attempts[0].missedEdits, 1);
+});
+
+test('editRepairs: when the second try at the missed blocks also misses, one whole-file repair over the applied draft', async () => {
+    const first = `${edit('index.html', 'background:#fff', 'background:#111')}\n${edit('style.css', 'nope', 'x')}`;
+    const whole = '<file path="style.css">\np { margin: 0 }\nh1 { color: blue }\n</file>';
+    const { r, calls } = await run([first, edit('style.css', 'still nope', 'x'), whole], { editRepairs: true });
+    assert.equal(r.ok, true, JSON.stringify(r.attempts)); assert.equal(calls.length, 3);
+    assert.match(calls[2].messages.at(-1).content, /Return every file you change in full/);
+    assert.ok(r.files['index.html'].includes('#111'), 'the block that applied is kept');
+    assert.ok(r.files['style.css'].includes('blue'));
+});
+
+test('editRepairs: when no block applies, the whole-file retry is as before', async () => {
+    const whole = `<file path="index.html">\n${HTML.replace('#fff', '#111')}\n</file>`;
+    const { r, calls } = await run([edit('index.html', 'not in the file', 'x'), whole], { editRepairs: true });
+    assert.equal(r.ok, true); assert.equal(calls.length, 2); assert.equal(r.edits, 'fallback');
+    assert.match(calls[1].messages.at(-1).content, /could not be applied \(quoted text is not in the file\)/);
+});

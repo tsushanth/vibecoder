@@ -31,3 +31,13 @@ test('refused whole: text that is missing or repeated, another file, nothing quo
     const good = { path: 'index.html', find: '<h1>Title</h1>', replace: '<h1>T</h1>' };
     assert.equal(applyEdits(FILES, [good, { path: 'index.html', find: 'nowhere', replace: '' }]).ok, false);
 });
+
+test('applySomeEdits: applies what it can, lists quotes that missed, refuses other problems', async () => {
+    const { applySomeEdits } = await import('../lib/edits.js');
+    const files = { 'a.html': 'one\ntwo\nthree\ntwo\n' };
+    const r = applySomeEdits(files, [{ path: 'a.html', find: 'one', replace: 'ONE' }, { path: 'a.html', find: 'zzz', replace: 'x' }, { path: 'a.html', find: 'two', replace: 'TWO' }]);
+    assert.equal(r.applied, 1); assert.equal(r.files['a.html'], 'ONE\ntwo\nthree\ntwo\n');
+    assert.deepEqual(r.failed.map((f) => f.problem), ['quoted text is not in the file', 'quoted text occurs more than once']);
+    assert.equal(applySomeEdits(files, [{ path: 'b.html', find: 'one', replace: 'x' }]), null, 'no such file: the whole set again');
+    assert.equal(applySomeEdits(files, [{ path: 'a.html', find: 'zzz', replace: 'x' }]).applied, 0);
+});

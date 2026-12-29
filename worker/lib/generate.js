@@ -2,7 +2,7 @@
 import { parseFiles } from './files.js';
 import { staticChecks } from './checks.js';
 import { ASK_FIX_PROMPT, parseAsk, withAskRules } from './ask.js';
-import { EDIT_FORMAT, applyEdits, editProblemCode, parseEdits } from './edits.js';
+import { EDIT_FORMAT, applyEdits, applySomeEdits, editProblemCode, parseEdits } from './edits.js';
 import { autoFix, forCheck, whereItIs } from './autofix.js';
 import { ANSWER_RULES, BEST_DEFAULT_DIAGNOSE_RULE, BEST_DEFAULT_NOTES_RULE, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOTES_AGAIN, NOTES_EDIT_RULE, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNotes, parseReply, NOCHANGE_AGAIN, NOCHANGE_RULES, onlyNotes, parseNoChange } from './collab.js';
 
@@ -67,6 +67,9 @@ export function buildMessages({ rules, kind = 'generate', prompt, existing = nul
 
 // Changes asked for as edit blocks (EDIT_CHANGES_ENABLED). A new file, or a file that is better sent whole, still goes in a <file> block.
 const EDIT_ASK = 'Make the change with edit blocks, as the output format says, keeping everything that already works. A new file goes in a <file> block, complete. Do not return files you did not change.';
+// editRepairs: when only some edit blocks missed (a quote not in the file, or in it more than once), the others are applied and only the
+// missed ones are asked for again, instead of every changed file in full.
+const EDIT_MISSED = (failed) => `Some of your edit blocks could not be applied. The others were applied. These missed:\n\n${failed.map((f) => `In ${f.path}, the quoted text ${/more than once/.test(f.problem) ? 'occurs more than once' : 'is not in the file'}:\n<find>\n${String(f.find).slice(0, 600)}\n</find>`).join('\n\n')}\n\nSend edit blocks again for only these places, with <find> copied exactly from the files as they stand now (your other edits applied), long enough to occur exactly once. Do not send again the edits that were applied.`;
 const EDIT_AGAIN = (problem) => `Your edit blocks could not be applied (${problem}). Return every file you change in full instead, each as a complete <file> block, keeping everything that already works.`;
 
 const fixPromptEdits = (problems) => `Automated checks found these problems:\n- ${problems.join('\n- ')}\n\nReturn every file that still needs to change, each as a complete <file> block (the files as they stand after your edits, corrected). Do not return files that are right as they are.`;
@@ -79,7 +82,7 @@ const fixPrompt = (problems) => `Automated checks found these problems:\n- ${pro
 const EXTRA_REPAIR = { timeoutMs: 90000, leaveMs: 200000 };
 const withPlaces = (text, places) => (places ? `${text}\n\nThe lines to look at (line numbers are not part of the files):\n${places}` : text);
 
-async function evaluate({ text, kind, original = null, existing, check, scan, ask = false, answer = false, nochange = false, said = null, pass = 0, edits = false }) {
+async function evaluate({ text, kind, original = null, existing, check, scan, ask = false, answer = false, nochange = false, said = null, pass = 0, edits = false, some = false }) {
     const reply = answer ? parseReply(text) : null;
     if (reply) return { ok: true, reply };
     const block = nochange ? parseNoChange(text) : null;
@@ -96,7 +99,10 @@ async function evaluate({ text, kind, original = null, existing, check, scan, as
     if (edits && kind !== 'generate' && /<edit\s+path=/.test(text || '')) {
         const parsed = parseEdits(text);
         const done = parsed ? applyEdits(existing || {}, parsed) : { ok: false, problem: 'an edit block could not be read' };
-        if (!done.ok) return { ok: false, cause: 'edit_failed', problems: [done.problem], files: {}, editProblem: done.problem };
+        if (!done.ok) {
+            const part = some && parsed ? applySomeEdits(existing || {}, parsed) : null; // editRepairs: which blocks applied, which missed
+            return { ok: false, cause: 'edit_failed', problems: [done.problem], files: {}, editProblem: done.problem, ...(part?.applied && part.failed.length && part.failed.length <= 5 && { someApplied: part }) };
+        }
         loose = done.loose || 0;
         edited = { ...done.files, ...files }; // a <file> block in the same reply replaces or adds a whole file
         files = Object.fromEntries(Object.entries(edited).filter(([p, c]) => c !== (existing || {})[p]));
@@ -225,7 +231,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             continue;
         }
         costUsd += res.costUsd || 0;
-        let outcome = await evaluate({ text: res.text, kind, original: existing, existing, check, scan, ask: mayAsk, answer, nochange: maySayNoChange, edits });
+        let outcome = await evaluate({ text: res.text, kind, original: existing, existing, check, scan, ask: mayAsk, answer, nochange: maySayNoChange, edits, some: editRepairs });
         let draft = existing; // the project a repair's files or edits are laid over: the last draft that could be checked (edit mode only)
         let fixes = 0;
         const editWhy = outcome.cause === 'edit_failed' ? editProblemCode(outcome.editProblem) : null;
@@ -235,6 +241,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         const extraRepair = () => !extra && fixes > 0 && outcome.cause === 'check_failed' && deadline - now() >= EXTRA_REPAIR.leaveMs + EXTRA_REPAIR.timeoutMs && !!whereItIs(outcome.merged, outcome.problems);
         let editsFailed = outcome.cause === 'edit_failed'; // an edit reply that could not be applied (measured; no text kept)
         let repairByEdits = false; // the last repair was asked for as edit blocks (editRepairs)
+        let missedEdits = 0; // editRepairs: how many edit blocks missed and were asked for again (the rest were applied)
         let wholeAfterEdits = false; // a repair by edit blocks did not apply: one more repair, for whole files, is allowed (once)
         let written = notes ? parseNotes(res.text) : null; // goes with the draft that is handed over
         let usable = outcome.soft ? { ...outcome, notes: written } : null; // the latest draft that can be handed over if no repair does better
@@ -250,8 +257,10 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             const sayings = again ? parseNotes(res.text)?.changed ?? null : null;
             if (edits && outcome.merged) draft = outcome.merged;
             if (outcome.cause === 'edit_failed') editsFailed = true;
-            repairByEdits = editRepairs && edits && kind !== 'generate' && outcome.cause !== 'edit_failed' && !badAsk && !again;
-            const fixText = outcome.cause === 'edit_failed' ? EDIT_AGAIN(outcome.editProblem) : withPlaces(repairByEdits ? fixPromptEditBlocks(outcome.problems) : edits && kind !== 'generate' ? fixPromptEdits(outcome.problems) : fixPrompt(outcome.problems), whereItIs(outcome.merged, outcome.problems));
+            const missed = editRepairs && outcome.cause === 'edit_failed' && outcome.someApplied && !wholeAfterEdits ? outcome.someApplied : null;
+            if (missed) { draft = missed.files; missedEdits = missed.failed.length; }
+            repairByEdits = editRepairs && edits && kind !== 'generate' && (outcome.cause !== 'edit_failed' || !!missed) && !badAsk && !again;
+            const fixText = missed ? EDIT_MISSED(missed.failed) : outcome.cause === 'edit_failed' ? EDIT_AGAIN(outcome.editProblem) : withPlaces(repairByEdits ? fixPromptEditBlocks(outcome.problems) : edits && kind !== 'generate' ? fixPromptEdits(outcome.problems) : fixPrompt(outcome.problems), whereItIs(outcome.merged, outcome.problems));
             messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: badAsk ? ASK_FIX_PROMPT : again ? NOCHANGE_AGAIN : `${fixText}${notes ? NOTES_AGAIN : ''}` });
             const asked = now();
             try {
@@ -264,13 +273,13 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 break;
             }
             costUsd += res.costUsd || 0;
-            outcome = await evaluate({ text: res.text, kind, original: existing, existing: draft, check, scan, ask: badAsk, answer: again && answer, nochange: again, said: again ? sayings : null, pass: fixes, edits });
+            outcome = await evaluate({ text: res.text, kind, original: existing, existing: draft, check, scan, ask: badAsk, answer: again && answer, nochange: again, said: again ? sayings : null, pass: fixes, edits, some: false });
             if (repairByEdits && outcome.cause === 'edit_failed' && !wholeAfterEdits) wholeAfterEdits = 'due';
             for (const d of outcome.auto || []) auto.add(d);
             if (notes) written = parseNotes(res.text) || written;
             if (outcome.soft) usable = { ...outcome, notes: written };
         }
-        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes, ...(auto.size && { auto: [...auto] }), ...(loose && { loose }), ...(editWhy && { editWhy }), ...(repairMs.length && { repairMs }), ...(extraHere && { extraRepair: true }), ...(wholeAfterEdits && { wholeAfterEdits: wholeAfterEdits === 'used' }), ms: now() - startedAt });
+        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes, ...(auto.size && { auto: [...auto] }), ...(loose && { loose }), ...(editWhy && { editWhy }), ...(repairMs.length && { repairMs }), ...(extraHere && { extraRepair: true }), ...(wholeAfterEdits && { wholeAfterEdits: wholeAfterEdits === 'used' }), ...(missedEdits && { missedEdits }), ms: now() - startedAt });
         if (!outcome.ok && usable) { outcome = { ok: true, files: usable.files, merged: usable.merged, unresolved: usable.problems }; written = usable.notes; }
         if (outcome.reply) return { ok: true, reply: outcome.reply, model, attempts, costUsd, fixes, ...(outcome.nothingChanged && { nothingChanged: true }) };
         if (outcome.question) return { ok: true, question: outcome.question, model, attempts, costUsd, fixes, ...(image ? { imageUsed: !!sentImage } : {}) };
@@ -279,7 +288,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             // an edit that left every file as it was must not be described as a change
             const unchanged = kind !== 'generate' && Object.entries(built).every(([p, c]) => String(existing?.[p] ?? '').trim() === String(c).trim());
             const told = written && (unchanged ? { unchecked: written.unchecked, next: written.next, unchanged: true } : written);
-            return { ok: true, files: built, model, attempts, costUsd, fixes, ...(unchanged && { unchanged: true }), ...(edits && kind !== 'generate' && { edits: outcome.viaEdits && !editsFailed ? 'applied' : editsFailed ? 'fallback' : 'whole' }), ...(told && { notes: told }), ...(outcome.unresolved && { unresolved: outcome.unresolved }), ...(image ? { imageUsed: !!sentImage } : {}) };
+            return { ok: true, files: built, model, attempts, costUsd, fixes, ...(unchanged && { unchanged: true }), ...(edits && kind !== 'generate' && { edits: outcome.viaEdits && !editsFailed ? 'applied' : outcome.viaEdits && missedEdits ? 'patched' : editsFailed ? 'fallback' : 'whole' }), ...(told && { notes: told }), ...(outcome.unresolved && { unresolved: outcome.unresolved }), ...(image ? { imageUsed: !!sentImage } : {}) };
         }
     }
     const causes = attempts.map((a) => a.cause);

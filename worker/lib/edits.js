@@ -98,6 +98,30 @@ export function applyEdits(files, edits, { maxReplacedShare = 0.35, minKeptShare
     return { ok: true, files: out, ...(loose && { loose }) };
 }
 
+/**
+ * Like applyEdits, but the edits that can be applied are, and the ones that cannot are listed: { files, applied, failed: [{ path, find,
+ * problem }] }. Only a quote that is not in the file, or is in it more than once, is skipped this way; any other problem (no such file,
+ * too many edits, too much replaced) gives null, as the whole set is then better sent again. Used to ask the model again for only the
+ * blocks that missed (lib/generate.js editRepairs) instead of every changed file in full.
+ */
+export function applySomeEdits(files, edits, opts = {}) {
+    if (!edits?.length || edits.length > MAX_EDITS) return null;
+    let current = { ...files };
+    const failed = [];
+    let applied = 0;
+    for (const e of edits) {
+        const one = applyEdits(current, [e], { ...opts, maxReplacedShare: 1, minKeptShare: 0, allowance: Infinity });
+        if (one.ok) { current = one.files; applied += 1; continue; }
+        if (!/not in the file|more than once/.test(one.problem)) return null;
+        failed.push({ path: e.path, find: e.find, problem: one.problem });
+    }
+    if (!applied) return { files, applied, failed };
+    // the bounds of the whole set still hold for what was applied
+    const check = applyEdits(files, edits.filter((e) => !failed.some((f) => f.path === e.path && f.find === e.find)), opts);
+    if (!check.ok) return null;
+    return { files: check.files, applied, failed };
+}
+
 /** A fixed code for why edits did not apply, for the outcome log (the problem itself may name a file). */
 export function editProblemCode(problem) {
     const p = String(problem || '');
