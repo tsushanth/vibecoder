@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Feedback for taps that cannot do what they say (util/TapFeedback.kt, owner rule 2026-12-29). -->
+<resources>
+    <string name="tap_no_browser">No app on this phone can open this link. Turn on or install a web browser, then try again.</string>
+    <string name="tap_no_share">No app on this phone can share this. Use Copy instead.</string>
+    <string name="tap_no_email">No email app found. You can write to us at %1$s</string>
+    <string name="tap_no_play_store">Couldn\'t open Google Play. Check that the Play Store app is turned on, then try again.</string>
+    <string name="tap_no_file_picker">No app on this phone can pick or save files.</string>
+    <string name="tap_no_settings">Couldn\'t open Settings. Turn on notifications for VibeBuild in your phone\'s Settings app.</string>
+    <string name="tap_project_load_failed">Couldn\'t load this app. Check your connection and try again.</string>
+    <string name="tap_project_gone">This app isn\'t available any more. It may have been deleted.</string>
+    <string name="tap_preview_load_failed">The preview didn\'t load. Check your connection, then tap Reload.</string>
+    <string name="tap_refresh_failed">Couldn\'t refresh. Check your connection and try again.</string>
+</resources>

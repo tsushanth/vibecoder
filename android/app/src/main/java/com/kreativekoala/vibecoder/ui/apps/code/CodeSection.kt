@@ -40,7 +40,8 @@ fun CodeSection(projectId: String, projectTitle: String?, modifier: Modifier = M
     LaunchedEffect(projectId) { c.bind(projectId) }
     val s by c.state.collectAsState()
     if (!s.visible) return
-    val resolver = LocalContext.current.contentResolver
+    val context = LocalContext.current
+    val resolver = context.contentResolver
     val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) viewModel.saveTo(projectId, resolver, uri)
     }
@@ -56,7 +57,7 @@ fun CodeSection(projectId: String, projectTitle: String?, modifier: Modifier = M
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { c.openViewer() }, shape = RoundedCornerShape(10.dp)) { Text(stringResource(R.string.code_show)) }
                 OutlinedButton(
-                    onClick = { saver.launch(CodeRepository.zipFileName(projectTitle)) },
+                    onClick = { com.kreativekoala.vibecoder.util.TapFeedback.launchPicker(context, "code_zip") { saver.launch(CodeRepository.zipFileName(projectTitle)) } },
                     enabled = !s.downloading,
                     shape = RoundedCornerShape(10.dp)
                 ) { Text(stringResource(if (s.downloading) R.string.code_downloading else R.string.code_download)) }

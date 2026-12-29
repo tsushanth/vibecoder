@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Nessuna app su questo telefono può aprire questo link. Attiva o installa un browser web, poi riprova.</string>
+    <string name="tap_no_share">Nessuna app su questo telefono può condividerlo. Usa invece Copia.</string>
+    <string name="tap_no_email">Nessuna app email trovata. Puoi scriverci a %1$s</string>
+    <string name="tap_no_play_store">Impossibile aprire Google Play. Controlla che l\'app Play Store sia attiva, poi riprova.</string>
+    <string name="tap_no_file_picker">Nessuna app su questo telefono può scegliere o salvare file.</string>
+    <string name="tap_no_settings">Impossibile aprire Impostazioni. Attiva le notifiche per VibeBuild nell\'app Impostazioni del telefono.</string>
+    <string name="tap_project_load_failed">Impossibile caricare questa app. Controlla la connessione e riprova.</string>
+    <string name="tap_project_gone">Questa app non è più disponibile. Potrebbe essere stata eliminata.</string>
+    <string name="tap_preview_load_failed">L\'anteprima non si è caricata. Controlla la connessione, poi tocca Ricarica.</string>
+    <string name="tap_refresh_failed">Impossibile aggiornare. Controlla la connessione e riprova.</string>
+</resources>

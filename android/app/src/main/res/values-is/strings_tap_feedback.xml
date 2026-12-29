@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Ekkert forrit í þessum síma getur opnað þennan tengil. Kveiktu á vafra eða settu hann upp og reyndu aftur.</string>
+    <string name="tap_no_share">Ekkert forrit í þessum síma getur deilt þessu. Notaðu frekar Afrita.</string>
+    <string name="tap_no_email">Ekkert tölvupóstforrit fannst. Þú getur skrifað okkur á %1$s</string>
+    <string name="tap_no_play_store">Ekki tókst að opna Google Play. Athugaðu hvort kveikt sé á Play Store forritinu og reyndu aftur.</string>
+    <string name="tap_no_file_picker">Ekkert forrit í þessum síma getur valið eða vistað skrár.</string>
+    <string name="tap_no_settings">Ekki tókst að opna Stillingar. Kveiktu á tilkynningum fyrir VibeBuild í Stillingar forritinu í símanum þínum.</string>
+    <string name="tap_project_load_failed">Ekki tókst að hlaða þessu forriti. Athugaðu tenginguna og reyndu aftur.</string>
+    <string name="tap_project_gone">Þetta forrit er ekki lengur tiltækt. Það gæti hafa verið eytt.</string>
+    <string name="tap_preview_load_failed">Forskoðunin hlóðst ekki. Athugaðu tenginguna og ýttu svo á Endurhlaða.</string>
+    <string name="tap_refresh_failed">Ekki tókst að endurnýja. Athugaðu tenginguna og reyndu aftur.</string>
+</resources>

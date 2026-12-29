@@ -65,7 +65,13 @@ fun MoreFromUsSection(currentApp: AppId, limit: Int = 4, modifier: Modifier = Mo
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
         items.forEachIndexed { index, app ->
-            PromoRow(app = app, onClick = { PlayStoreLinker.launch(context, app, utmSource = utmSource) })
+            PromoRow(app = app, onClick = {
+                // The kit's last fallback (a plain browser intent) throws when the phone has neither Play nor a browser.
+                try { PlayStoreLinker.launch(context, app, utmSource = utmSource) } catch (e: RuntimeException) {
+                    com.kreativekoala.vibecoder.util.TapFeedback.show(context, R.string.tap_no_play_store)
+                    com.kreativekoala.vibecoder.util.TapFeedback.report(com.kreativekoala.vibecoder.util.TapFeedback.FLOW_NO_APP, "more_from_us")
+                }
+            })
             if (index < items.lastIndex) {
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),

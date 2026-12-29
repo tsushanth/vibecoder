@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">આ ફોનની કોઈ ઍપ આ લિંક ખોલી શકતી નથી. વેબ બ્રાઉઝર ચાલુ કરો અથવા ઇન્સ્ટૉલ કરો, પછી ફરી પ્રયાસ કરો.</string>
+    <string name="tap_no_share">આ ફોનની કોઈ ઍપ આને શેર કરી શકતી નથી. તેના બદલે કૉપિ કરો નો ઉપયોગ કરો.</string>
+    <string name="tap_no_email">કોઈ ઇમેઇલ ઍપ મળી નથી. તમે અમને %1$s પર લખી શકો છો</string>
+    <string name="tap_no_play_store">Google Play ખોલી શક્યા નથી. Play Store ઍપ ચાલુ છે કે નહીં તે તપાસો, પછી ફરી પ્રયાસ કરો.</string>
+    <string name="tap_no_file_picker">આ ફોનની કોઈ ઍપ ફાઇલો પસંદ કે સાચવી શકતી નથી.</string>
+    <string name="tap_no_settings">સેટિંગ ખોલી શક્યા નથી. તમારા ફોનની સેટિંગ ઍપમાં VibeBuild માટે નોટિફિકેશન ચાલુ કરો.</string>
+    <string name="tap_project_load_failed">આ ઍપ લોડ કરી શક્યા નથી. તમારું કનેક્શન તપાસો અને ફરી પ્રયાસ કરો.</string>
+    <string name="tap_project_gone">આ ઍપ હવે ઉપલબ્ધ નથી. કદાચ તે ડિલીટ કરવામાં આવી હશે.</string>
+    <string name="tap_preview_load_failed">પ્રીવ્યૂ લોડ થયો નથી. તમારું કનેક્શન તપાસો, પછી ફરીથી લોડ કરો પર ટૅપ કરો.</string>
+    <string name="tap_refresh_failed">રિફ્રેશ કરી શક્યા નથી. તમારું કનેક્શન તપાસો અને ફરી પ્રયાસ કરો.</string>
+</resources>

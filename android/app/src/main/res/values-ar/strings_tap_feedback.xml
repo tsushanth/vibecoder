@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">لا يوجد تطبيق على هذا الهاتف يمكنه فتح هذا الرابط. فعّل متصفّح ويب أو ثبّته، ثم حاول مرة أخرى.</string>
+    <string name="tap_no_share">لا يوجد تطبيق على هذا الهاتف يمكنه مشاركة هذا. استخدم \"نسخ\" بدلاً من ذلك.</string>
+    <string name="tap_no_email">لم يتم العثور على تطبيق بريد إلكتروني. يمكنك مراسلتنا على %1$s</string>
+    <string name="tap_no_play_store">تعذّر فتح Google Play. تأكد من تفعيل تطبيق Play Store، ثم حاول مرة أخرى.</string>
+    <string name="tap_no_file_picker">لا يوجد تطبيق على هذا الهاتف يمكنه اختيار الملفات أو حفظها.</string>
+    <string name="tap_no_settings">تعذّر فتح الإعدادات. فعّل الإشعارات لتطبيق VibeBuild من تطبيق الإعدادات في هاتفك.</string>
+    <string name="tap_project_load_failed">تعذّر تحميل هذا التطبيق. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="tap_project_gone">هذا التطبيق لم يعد متاحًا. ربما تم حذفه.</string>
+    <string name="tap_preview_load_failed">لم يتم تحميل المعاينة. تحقق من اتصالك، ثم انقر على \"إعادة التحميل\".</string>
+    <string name="tap_refresh_failed">تعذّر التحديث. تحقق من اتصالك وحاول مرة أخرى.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Bu telefondagi hech bir ilova bu havolani ocha olmaydi. Veb-brauzerni yoqing yoki o‘rnating, so‘ng qayta urinib ko‘ring.</string>
+    <string name="tap_no_share">Bu telefondagi hech bir ilova buni ulasha olmaydi. Buning o‘rniga Nusxa olish funksiyasidan foydalaning.</string>
+    <string name="tap_no_email">Elektron pochta ilovasi topilmadi. Bizga %1$s manziliga yozishingiz mumkin</string>
+    <string name="tap_no_play_store">Google Play ochilmadi. Play Store ilovasi yoqilganini tekshiring, so‘ng qayta urinib ko‘ring.</string>
+    <string name="tap_no_file_picker">Bu telefondagi hech bir ilova fayllarni tanlay yoki saqlay olmaydi.</string>
+    <string name="tap_no_settings">Sozlamalar ochilmadi. VibeBuild uchun bildirishnomalarni telefoningizdagi Sozlamalar ilovasida yoqing.</string>
+    <string name="tap_project_load_failed">Bu ilova yuklanmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.</string>
+    <string name="tap_project_gone">Bu ilova endi mavjud emas. U o‘chirib tashlangan bo‘lishi mumkin.</string>
+    <string name="tap_preview_load_failed">Oldindan ko‘rish yuklanmadi. Internet aloqasini tekshiring, so‘ng Qayta yuklash tugmasini bosing.</string>
+    <string name="tap_refresh_failed">Yangilanmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.</string>
+</resources>

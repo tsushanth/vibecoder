@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Bu telefonda bu linki aça bilən tətbiq yoxdur. Veb brauzeri aktiv edin və ya quraşdırın, sonra yenidən cəhd edin.</string>
+    <string name="tap_no_share">Bu telefonda bunu paylaşa bilən tətbiq yoxdur. Əvəzinə Kopyala seçin.</string>
+    <string name="tap_no_email">E-poçt tətbiqi tapılmadı. Bizə %1$s ünvanına yaza bilərsiniz</string>
+    <string name="tap_no_play_store">Google Play açılmadı. Play Store tətbiqinin aktiv olduğunu yoxlayın, sonra yenidən cəhd edin.</string>
+    <string name="tap_no_file_picker">Bu telefonda faylları seçə və ya saxlaya bilən tətbiq yoxdur.</string>
+    <string name="tap_no_settings">Parametrlər açılmadı. Telefonunuzun Parametrlər tətbiqində VibeBuild üçün bildirişləri aktiv edin.</string>
+    <string name="tap_project_load_failed">Bu tətbiq yüklənmədi. Bağlantınızı yoxlayın və yenidən cəhd edin.</string>
+    <string name="tap_project_gone">Bu tətbiq artıq əlçatan deyil. Silinmiş ola bilər.</string>
+    <string name="tap_preview_load_failed">Önizləmə yüklənmədi. Bağlantınızı yoxlayın, sonra Yenidən yüklə seçiminə toxunun.</string>
+    <string name="tap_refresh_failed">Yenilənmədi. Bağlantınızı yoxlayın və yenidən cəhd edin.</string>
+</resources>

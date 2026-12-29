@@ -26,7 +26,8 @@ fun SlidesSection(projectId: String, projectTitle: String?, onPresent: () -> Uni
     val c = viewModel.controller
     LaunchedEffect(projectId) { c.bind(projectId) }
     val s by c.state.collectAsState()
-    val resolver = LocalContext.current.contentResolver
+    val context = LocalContext.current
+    val resolver = context.contentResolver
     // registered before the deck check, so a file picked after Android closed the app behind the save dialog still arrives
     val pptxSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(SlidesFormat.PPTX.mime)) { uri ->
         if (uri != null) viewModel.saveTo(projectId, SlidesFormat.PPTX, resolver, uri)
@@ -43,11 +44,11 @@ fun SlidesSection(projectId: String, projectTitle: String?, onPresent: () -> Uni
         ) { Text(stringResource(R.string.slides_present)) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
-                onClick = { pptxSaver.launch(SlidesRepository.fileName(projectTitle, SlidesFormat.PPTX)) },
+                onClick = { com.kreativekoala.vibecoder.util.TapFeedback.launchPicker(context, "slides_pptx") { pptxSaver.launch(SlidesRepository.fileName(projectTitle, SlidesFormat.PPTX)) } },
                 enabled = s.saving == null, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)
             ) { Text(stringResource(if (s.saving == SlidesFormat.PPTX) R.string.code_downloading else R.string.slides_download_pptx), color = VibePurple) }
             OutlinedButton(
-                onClick = { pdfSaver.launch(SlidesRepository.fileName(projectTitle, SlidesFormat.PDF)) },
+                onClick = { com.kreativekoala.vibecoder.util.TapFeedback.launchPicker(context, "slides_pdf") { pdfSaver.launch(SlidesRepository.fileName(projectTitle, SlidesFormat.PDF)) } },
                 enabled = s.saving == null, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)
             ) { Text(stringResource(if (s.saving == SlidesFormat.PDF) R.string.code_downloading else R.string.slides_download_pdf), color = VibePurple) }
         }

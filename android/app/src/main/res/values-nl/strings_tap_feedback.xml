@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Geen enkele app op deze telefoon kan deze link openen. Zet een webbrowser aan of installeer er een en probeer het opnieuw.</string>
+    <string name="tap_no_share">Geen enkele app op deze telefoon kan dit delen. Gebruik in plaats daarvan Kopiëren.</string>
+    <string name="tap_no_email">Geen e-mailapp gevonden. Je kunt ons mailen op %1$s</string>
+    <string name="tap_no_play_store">Kan Google Play niet openen. Controleer of de Play Store-app aanstaat en probeer het opnieuw.</string>
+    <string name="tap_no_file_picker">Geen enkele app op deze telefoon kan bestanden kiezen of opslaan.</string>
+    <string name="tap_no_settings">Kan Instellingen niet openen. Zet meldingen voor VibeBuild aan in de app Instellingen van je telefoon.</string>
+    <string name="tap_project_load_failed">Kan deze app niet laden. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="tap_project_gone">Deze app is niet meer beschikbaar. Mogelijk is hij verwijderd.</string>
+    <string name="tap_preview_load_failed">De voorvertoning is niet geladen. Controleer je verbinding en tik op Opnieuw laden.</string>
+    <string name="tap_refresh_failed">Vernieuwen is mislukt. Controleer je verbinding en probeer het opnieuw.</string>
+</resources>

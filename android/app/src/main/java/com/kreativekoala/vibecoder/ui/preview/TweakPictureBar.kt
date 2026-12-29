@@ -36,7 +36,7 @@ fun rememberTweakPicturePicker(onProblem: (TweakPicture.Problem?) -> Unit): () -
             if (problem == null && bytes != null) TweakPicture.set(Base64.encodeToString(bytes, Base64.NO_WRAP))
         } catch (_: Exception) { onProblem(TweakPicture.Problem.TYPE) } catch (_: OutOfMemoryError) { onProblem(TweakPicture.Problem.SIZE) }
     }
-    return { launcher.launch("image/*") }
+    return { com.kreativekoala.vibecoder.util.TapFeedback.launchPicker(context, "tweak_picture") { launcher.launch("image/*") } }
 }
 
 @Composable

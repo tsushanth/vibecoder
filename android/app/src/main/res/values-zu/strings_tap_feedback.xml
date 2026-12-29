@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Alukho uhlelo lokusebenza kule foni olungavula lesi sixhumanisi. Vula noma faka isiphequluli sewebhu, bese uzama futhi.</string>
+    <string name="tap_no_share">Alukho uhlelo lokusebenza kule foni olungabelana ngalokhu. Sebenzisa Kopisha esikhundleni.</string>
+    <string name="tap_no_email">Ayikho i-imeyili app etholakele. Ungasibhalela ku-%1$s</string>
+    <string name="tap_no_play_store">Ayikwazanga ukuvula i-Google Play. Hlola ukuthi uhlelo lokusebenza le-Play Store livuliwe, bese uzama futhi.</string>
+    <string name="tap_no_file_picker">Alukho uhlelo lokusebenza kule foni olungakhetha noma olugcine amafayela.</string>
+    <string name="tap_no_settings">Ayikwazanga ukuvula Amasethingi. Vula izaziso ze-VibeBuild kuhlelo lokusebenza lwe-Amasethingi efonini yakho.</string>
+    <string name="tap_project_load_failed">Ayikwazanga ukulayisha lolu hlelo lokusebenza. Hlola uxhumo lwakho bese uzama futhi.</string>
+    <string name="tap_project_gone">Lolu hlelo lokusebenza alusatholakali. Kungenzeka lususiwe.</string>
+    <string name="tap_preview_load_failed">Ukubuka kuqala akulayishekanga. Hlola uxhumo lwakho, bese uthinta Layisha kabusha.</string>
+    <string name="tap_refresh_failed">Ayikwazanga ukuvuselela. Hlola uxhumo lwakho bese uzama futhi.</string>
+</resources>

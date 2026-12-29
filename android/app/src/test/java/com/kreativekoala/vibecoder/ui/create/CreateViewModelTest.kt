@@ -1136,4 +1136,34 @@ class CreateViewModelTest {
         assertFalse(vm.uiState.value.slidesMode)
         assertNull(vm.uiState.value.sourceDoc)
     }
+
+    // ---------- taps that cannot go through say so (owner rule 2026-12-29) ----------
+
+    @Test fun publish_answered_without_a_link_says_it_did_not_publish() = runTest {
+        val vm = readyVm()
+        coEvery { deploy.deploy(any(), any(), any(), any()) } returns com.kreativekoala.vibecoder.data.model.DeployResponse(success = false, url = null)
+        vm.showDeployDialog()
+        vm.publishProject("my-app"); advanceUntilIdle()
+        assertFalse(vm.uiState.value.isDeploying)
+        assertNull(vm.uiState.value.deployedUrl)
+        assertEquals("res:${com.kreativekoala.vibecoder.R.string.err_deploy_retry}", vm.uiState.value.errorMessage)
+    }
+
+    @Test fun publish_after_the_session_ended_says_sign_in_instead_of_nothing() = runTest {
+        val vm = readyVm()
+        vm.showDeployDialog()
+        every { auth.currentUser } returns null
+        vm.publishProject("my-app"); advanceUntilIdle()
+        assertFalse(vm.uiState.value.showDeployDialog)
+        assertFalse(vm.uiState.value.isDeploying)
+        assertEquals("res:${com.kreativekoala.vibecoder.R.string.err_sign_in_changes}", vm.uiState.value.errorMessage)
+    }
+
+    @Test fun save_with_nothing_to_save_says_so() = runTest {
+        val vm = vm()
+        advanceUntilIdle()
+        vm.saveProject()
+        assertEquals("res:${com.kreativekoala.vibecoder.R.string.err_save_project}", vm.uiState.value.errorMessage)
+        assertFalse(vm.uiState.value.isSaving)
+    }
 }

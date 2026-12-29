@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Nicio aplicație de pe acest telefon nu poate deschide acest link. Activează sau instalează un browser web, apoi încearcă din nou.</string>
+    <string name="tap_no_share">Nicio aplicație de pe acest telefon nu poate trimite asta. Folosește Copiază în schimb.</string>
+    <string name="tap_no_email">Nu s-a găsit nicio aplicație de e-mail. Ne poți scrie la %1$s</string>
+    <string name="tap_no_play_store">Nu am putut deschide Google Play. Verifică dacă aplicația Play Store este activată, apoi încearcă din nou.</string>
+    <string name="tap_no_file_picker">Nicio aplicație de pe acest telefon nu poate alege sau salva fișiere.</string>
+    <string name="tap_no_settings">Nu am putut deschide Setările. Activează notificările pentru VibeBuild în aplicația Setări a telefonului.</string>
+    <string name="tap_project_load_failed">Nu am putut încărca această aplicație. Verifică conexiunea și încearcă din nou.</string>
+    <string name="tap_project_gone">Această aplicație nu mai este disponibilă. Este posibil să fi fost ștearsă.</string>
+    <string name="tap_preview_load_failed">Previzualizarea nu s-a încărcat. Verifică conexiunea, apoi atinge Reîncarcă.</string>
+    <string name="tap_refresh_failed">Nu am putut actualiza. Verifică conexiunea și încearcă din nou.</string>
+</resources>

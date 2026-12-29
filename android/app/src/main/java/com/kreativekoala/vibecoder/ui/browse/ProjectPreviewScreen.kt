@@ -185,6 +185,23 @@ fun ProjectPreviewScreen(
                         )
                     }
                 }
+
+                // The server answered with no app (deleted, or an example that only exists offline): say so instead of a blank page.
+                uiState.loadFinished -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.tap_project_gone),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = TextSecondary
+                        )
+                    }
+                }
             }
         }
     }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Bu telefondaki hiçbir uygulama bu bağlantıyı açamıyor. Bir web tarayıcısını açın veya yükleyin, sonra tekrar deneyin.</string>
+    <string name="tap_no_share">Bu telefondaki hiçbir uygulama bunu paylaşamıyor. Bunun yerine Kopyala\'yı kullanın.</string>
+    <string name="tap_no_email">E-posta uygulaması bulunamadı. Bize şu adresten yazabilirsiniz: %1$s</string>
+    <string name="tap_no_play_store">Google Play açılamadı. Play Store uygulamasının açık olduğunu kontrol edin, sonra tekrar deneyin.</string>
+    <string name="tap_no_file_picker">Bu telefondaki hiçbir uygulama dosya seçemiyor veya kaydedemiyor.</string>
+    <string name="tap_no_settings">Ayarlar açılamadı. VibeBuild bildirimlerini telefonunuzun Ayarlar uygulamasından açın.</string>
+    <string name="tap_project_load_failed">Bu uygulama yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="tap_project_gone">Bu uygulama artık mevcut değil. Silinmiş olabilir.</string>
+    <string name="tap_preview_load_failed">Önizleme yüklenmedi. Bağlantınızı kontrol edin, sonra Yeniden yükle\'ye dokunun.</string>
+    <string name="tap_refresh_failed">Yenilenemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+</resources>

@@ -88,7 +88,11 @@ fun PaywallHost(
             val act = activity
             // Never the win-back offer here: PlayOffers leaves the option tagged winback14 out of the normal purchase.
             val params = if (pkg != null && act != null) PlayOffers.standardPurchaseParams(act, pkg) else null
-            if (pkg != null && act != null && params == null && !busy) message = purchaseFailed
+            // nothing to buy with (no plan picked, no Activity behind the screen, no purchase option): say so instead of nothing
+            if (params == null && !busy) {
+                message = purchaseFailed
+                com.kreativekoala.vibecoder.util.TapFeedback.report("paywall_purchase_not_started", if (pkg == null) "no_package" else if (act == null) "no_activity" else "no_params")
+            }
             if (pkg != null && act != null && params != null && !busy) {
                 busy = true; message = null
                 Purchases.sharedInstance.purchaseWith(
@@ -147,8 +151,8 @@ private fun trackPurchase(activity: Activity, pkg: Package) {
 }
 
 private fun Context.openUrl(url: String) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    try { startActivity(intent) } catch (_: Exception) { /* no browser installed */ }
+    // no browser installed: a message instead of nothing
+    com.kreativekoala.vibecoder.util.TapFeedback.openUrl(this, url, "paywall_link")
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

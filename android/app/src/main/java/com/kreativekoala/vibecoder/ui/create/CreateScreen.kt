@@ -156,6 +156,35 @@ fun CreateScreen(
         )
     }
 
+    // Error dialog. Drawn before the preview branch below (which returns early), so a save, publish or change that fails while
+    // the preview is open is shown there too, not only after the preview closes.
+    if (uiState.errorMessage != null) {
+        AlertDialog(
+            onDismissRequest = { viewModel.clearError() },
+            title = { Text(stringResource(R.string.error)) },
+            text = { Text(uiState.errorMessage ?: "") },
+            confirmButton = {
+                if (uiState.urlBlocked) {
+                    TextButton(onClick = { viewModel.stripUrlsAndStart() }) {
+                        Text(stringResource(R.string.create_remove_links_and_build), color = VibePurple)
+                    }
+                } else {
+                    TextButton(onClick = { viewModel.clearError() }) {
+                        Text(stringResource(R.string.ok), color = VibePurple)
+                    }
+                }
+            },
+            dismissButton = if (uiState.urlBlocked) {
+                {
+                    TextButton(onClick = { viewModel.clearError() }) {
+                        Text(stringResource(R.string.ok))
+                    }
+                }
+            } else null,
+            containerColor = DarkSurfaceVariant
+        )
+    }
+
     // Show preview overlay
     var showClosePublishPrompt by remember { mutableStateOf(false) }
 
@@ -285,34 +314,6 @@ fun CreateScreen(
             }
         }
         return
-    }
-
-    // Error snackbar
-    if (uiState.errorMessage != null) {
-        AlertDialog(
-            onDismissRequest = { viewModel.clearError() },
-            title = { Text(stringResource(R.string.error)) },
-            text = { Text(uiState.errorMessage ?: "") },
-            confirmButton = {
-                if (uiState.urlBlocked) {
-                    TextButton(onClick = { viewModel.stripUrlsAndStart() }) {
-                        Text(stringResource(R.string.create_remove_links_and_build), color = VibePurple)
-                    }
-                } else {
-                    TextButton(onClick = { viewModel.clearError() }) {
-                        Text(stringResource(R.string.ok), color = VibePurple)
-                    }
-                }
-            },
-            dismissButton = if (uiState.urlBlocked) {
-                {
-                    TextButton(onClick = { viewModel.clearError() }) {
-                        Text(stringResource(R.string.ok))
-                    }
-                }
-            } else null,
-            containerColor = DarkSurfaceVariant
-        )
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -471,7 +472,7 @@ fun CreateScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row {
-                            IconButton(onClick = { imagePickerLauncher.launch("image/*") }) {
+                            IconButton(onClick = { com.kreativekoala.vibecoder.util.TapFeedback.launchPicker(context, "create_image") { imagePickerLauncher.launch("image/*") } }) {
                                 Icon(
                                     Icons.Default.AttachFile,
                                     contentDescription = stringResource(R.string.create_cd_attach_image),
@@ -510,7 +511,7 @@ fun CreateScreen(
                 if (uiState.modes.sourceDoc) {
                     Spacer(modifier = Modifier.height(8.dp))
                     TextButton(
-                        onClick = { documentPickerLauncher.launch(com.kreativekoala.vibecoder.data.repository.SourceDocRules.PICKER_TYPES) },
+                        onClick = { com.kreativekoala.vibecoder.util.TapFeedback.launchPicker(context, "create_document") { documentPickerLauncher.launch(com.kreativekoala.vibecoder.data.repository.SourceDocRules.PICKER_TYPES) } },
                         contentPadding = PaddingValues(horizontal = 4.dp)
                     ) {
                         Icon(Icons.Default.Description, contentDescription = null, tint = VibePurple, modifier = Modifier.size(18.dp))

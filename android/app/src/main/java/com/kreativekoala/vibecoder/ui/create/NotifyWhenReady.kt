@@ -97,8 +97,11 @@ fun NotifyWhenReady(onAllowed: () -> Unit) {
                     val activity = context as? Activity
                     val canExplain = activity?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == true
                     if (NotificationPromptPolicy.mustUseSettings(prefs.getBoolean(KEY_ASKED, false), canExplain)) {
-                        context.startActivity(
-                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        com.kreativekoala.vibecoder.util.TapFeedback.open(
+                            context,
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                            "notification_settings",
+                            com.kreativekoala.vibecoder.R.string.tap_no_settings
                         )
                     } else {
                         ask()

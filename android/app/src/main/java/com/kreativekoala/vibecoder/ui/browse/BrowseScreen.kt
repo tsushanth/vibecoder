@@ -31,6 +31,14 @@ fun BrowseScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showSortMenu by remember { mutableStateOf(false) }
+    // A refresh the person asked for that failed: said once (the examples stay on screen as before).
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(uiState.refreshFailed) {
+        if (uiState.refreshFailed) {
+            com.kreativekoala.vibecoder.util.TapFeedback.show(context, R.string.tap_refresh_failed)
+            viewModel.refreshFailureShown()
+        }
+    }
     var reportingId by remember { mutableStateOf<String?>(null) }
     reportingId?.let { id ->
         com.kreativekoala.vibecoder.ui.report.ReportContentDialog(
@@ -58,7 +66,7 @@ fun BrowseScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.loadProjects() }) {
+                    IconButton(onClick = { viewModel.loadProjects(userAsked = true) }) {
                         Icon(
                             Icons.Default.Refresh,
                             contentDescription = stringResource(R.string.refresh),
@@ -123,6 +131,8 @@ fun BrowseContent(
     onReport: ((String) -> Unit)? = null
 ) {
         Column(modifier = modifier.fillMaxSize()) {
+        // Refresh with apps already on screen: a thin bar while it runs, so the tap visibly did something
+        if (uiState.isRefreshing) LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = VibePurple)
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)

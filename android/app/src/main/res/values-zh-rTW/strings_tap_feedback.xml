@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">這支手機上沒有可以開啟此連結的應用程式。請開啟或安裝網路瀏覽器,然後再試一次。</string>
+    <string name="tap_no_share">這支手機上沒有可以分享此內容的應用程式。請改用「複製」。</string>
+    <string name="tap_no_email">找不到電子郵件應用程式。你可以寄信到 %1$s 聯絡我們</string>
+    <string name="tap_no_play_store">無法開啟 Google Play。請確認 Play Store 應用程式已啟用,然後再試一次。</string>
+    <string name="tap_no_file_picker">這支手機上沒有可以選取或儲存檔案的應用程式。</string>
+    <string name="tap_no_settings">無法開啟「設定」。請在手機的「設定」應用程式中開啟 VibeBuild 的通知。</string>
+    <string name="tap_project_load_failed">無法載入這個應用程式。請檢查網路連線,然後再試一次。</string>
+    <string name="tap_project_gone">這個應用程式已無法使用,可能已被刪除。</string>
+    <string name="tap_preview_load_failed">預覽無法載入。請檢查網路連線,然後點選「重新載入」。</string>
+    <string name="tap_refresh_failed">無法重新整理。請檢查網路連線,然後再試一次。</string>
+</resources>

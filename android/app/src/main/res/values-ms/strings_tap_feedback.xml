@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Tiada apl pada telefon ini yang boleh membuka pautan ini. Hidupkan atau pasang pelayar web, kemudian cuba lagi.</string>
+    <string name="tap_no_share">Tiada apl pada telefon ini yang boleh berkongsi ini. Gunakan Salin sebaliknya.</string>
+    <string name="tap_no_email">Tiada apl e-mel ditemui. Anda boleh menulis kepada kami di %1$s</string>
+    <string name="tap_no_play_store">Tidak dapat membuka Google Play. Semak sama ada apl Play Store dihidupkan, kemudian cuba lagi.</string>
+    <string name="tap_no_file_picker">Tiada apl pada telefon ini yang boleh memilih atau menyimpan fail.</string>
+    <string name="tap_no_settings">Tidak dapat membuka Tetapan. Hidupkan pemberitahuan untuk VibeBuild dalam apl Tetapan telefon anda.</string>
+    <string name="tap_project_load_failed">Tidak dapat memuatkan apl ini. Semak sambungan anda dan cuba lagi.</string>
+    <string name="tap_project_gone">Apl ini tidak tersedia lagi. Mungkin ia telah dipadam.</string>
+    <string name="tap_preview_load_failed">Pratonton tidak dimuatkan. Semak sambungan anda, kemudian ketik Muat semula.</string>
+    <string name="tap_refresh_failed">Tidak dapat menyegarkan. Semak sambungan anda dan cuba lagi.</string>
+</resources>

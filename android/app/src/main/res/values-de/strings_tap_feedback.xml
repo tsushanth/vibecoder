@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Keine App auf diesem Smartphone kann diesen Link öffnen. Aktiviere oder installiere einen Webbrowser und versuche es dann noch einmal.</string>
+    <string name="tap_no_share">Keine App auf diesem Smartphone kann das teilen. Verwende stattdessen Kopieren.</string>
+    <string name="tap_no_email">Keine E-Mail-App gefunden. Du kannst uns unter %1$s schreiben</string>
+    <string name="tap_no_play_store">Google Play konnte nicht geöffnet werden. Prüfe, ob die Play Store App aktiviert ist, und versuche es dann noch einmal.</string>
+    <string name="tap_no_file_picker">Keine App auf diesem Smartphone kann Dateien auswählen oder speichern.</string>
+    <string name="tap_no_settings">Die Einstellungen konnten nicht geöffnet werden. Aktiviere Benachrichtigungen für VibeBuild in der App Einstellungen deines Smartphones.</string>
+    <string name="tap_project_load_failed">Diese App konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="tap_project_gone">Diese App ist nicht mehr verfügbar. Sie wurde möglicherweise gelöscht.</string>
+    <string name="tap_preview_load_failed">Die Vorschau wurde nicht geladen. Prüfe deine Verbindung und tippe auf Neu laden.</string>
+    <string name="tap_refresh_failed">Aktualisieren fehlgeschlagen. Prüfe deine Verbindung und versuche es noch einmal.</string>
+</resources>

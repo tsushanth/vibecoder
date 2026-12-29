@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Ingen app på den här telefonen kan öppna den här länken. Aktivera eller installera en webbläsare och försök igen.</string>
+    <string name="tap_no_share">Ingen app på den här telefonen kan dela detta. Använd Kopiera i stället.</string>
+    <string name="tap_no_email">Ingen e-postapp hittades. Du kan skriva till oss på %1$s</string>
+    <string name="tap_no_play_store">Det gick inte att öppna Google Play. Kontrollera att appen Play Store är aktiverad och försök igen.</string>
+    <string name="tap_no_file_picker">Ingen app på den här telefonen kan välja eller spara filer.</string>
+    <string name="tap_no_settings">Det gick inte att öppna Inställningar. Aktivera aviseringar för VibeBuild i appen Inställningar på telefonen.</string>
+    <string name="tap_project_load_failed">Det gick inte att läsa in appen. Kontrollera anslutningen och försök igen.</string>
+    <string name="tap_project_gone">Den här appen är inte tillgänglig längre. Den kan ha raderats.</string>
+    <string name="tap_preview_load_failed">Förhandsgranskningen lästes inte in. Kontrollera anslutningen och tryck på Läs in igen.</string>
+    <string name="tap_refresh_failed">Det gick inte att uppdatera. Kontrollera anslutningen och försök igen.</string>
+</resources>

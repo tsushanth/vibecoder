@@ -1447,8 +1447,9 @@ class CreateViewModel @Inject constructor(
     fun saveProject() {
         val currentState = _uiState.value
         if (currentState.savedProjectId != null) return // already saved (server auto-saves builds)
-        val bundleBase64 = currentState.bundleBase64 ?: return
-        val userId = authRepository.currentUser?.uid ?: return
+        // nothing to save from here, or no session: say so instead of a Save button that does nothing
+        val bundleBase64 = currentState.bundleBase64 ?: run { _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_project)) }; return }
+        val userId = authRepository.currentUser?.uid ?: run { _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_changes)) }; return }
         val userName = authRepository.currentUser?.displayName ?: "VibeBuild User"
 
         // Auto-derive title from first 6 words of prompt (matching iOS)
@@ -1825,7 +1826,10 @@ class CreateViewModel @Inject constructor(
     fun publishProject(subdomain: String, via: String? = NextStep.VIA_MANUAL, autoNameFrom: String? = null) {
         val publishStartedAt = System.currentTimeMillis()
         val currentState = _uiState.value
-        val userId = authRepository.currentUser?.uid ?: return
+        val userId = authRepository.currentUser?.uid ?: run {
+            _uiState.update { it.copy(showDeployDialog = false, errorMessage = appContext.appString(R.string.err_sign_in_changes)) }
+            return
+        }
         val userName = authRepository.currentUser?.displayName ?: "VibeBuild User"
 
         _uiState.update { it.copy(showDeployDialog = false, isDeploying = true) }
@@ -1860,7 +1864,9 @@ class CreateViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isDeploying = false,
-                        deployedUrl = response.url
+                        deployedUrl = response.url,
+                        // an answer without a link published nothing: say so (the Publish button just came back before)
+                        errorMessage = if (response.url == null) appContext.appString(R.string.err_deploy_retry) else it.errorMessage
                     )
                 }
                 if (response.url != null) com.kreativekoala.vibecoder.util.Trail.ok(com.kreativekoala.vibecoder.util.Trail.PUBLISH, publishStartedAt) else com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.PUBLISH, publishStartedAt, "no_url")

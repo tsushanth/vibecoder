@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Tidak ada aplikasi di ponsel ini yang dapat membuka tautan ini. Aktifkan atau instal browser web, lalu coba lagi.</string>
+    <string name="tap_no_share">Tidak ada aplikasi di ponsel ini yang dapat membagikan ini. Gunakan Salin saja.</string>
+    <string name="tap_no_email">Aplikasi email tidak ditemukan. Anda bisa menulis kepada kami di %1$s</string>
+    <string name="tap_no_play_store">Tidak dapat membuka Google Play. Pastikan aplikasi Play Store aktif, lalu coba lagi.</string>
+    <string name="tap_no_file_picker">Tidak ada aplikasi di ponsel ini yang dapat memilih atau menyimpan file.</string>
+    <string name="tap_no_settings">Tidak dapat membuka Setelan. Aktifkan notifikasi untuk VibeBuild di aplikasi Setelan ponsel Anda.</string>
+    <string name="tap_project_load_failed">Tidak dapat memuat aplikasi ini. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="tap_project_gone">Aplikasi ini tidak tersedia lagi. Mungkin sudah dihapus.</string>
+    <string name="tap_preview_load_failed">Pratinjau tidak dimuat. Periksa koneksi Anda, lalu ketuk Muat ulang.</string>
+    <string name="tap_refresh_failed">Tidak dapat memuat ulang. Periksa koneksi Anda dan coba lagi.</string>
+</resources>

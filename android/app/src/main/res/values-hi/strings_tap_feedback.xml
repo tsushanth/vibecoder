@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">इस फ़ोन का कोई भी ऐप्लिकेशन यह लिंक नहीं खोल सकता. वेब ब्राउज़र चालू करें या इंस्टॉल करें, फिर दोबारा कोशिश करें.</string>
+    <string name="tap_no_share">इस फ़ोन का कोई भी ऐप्लिकेशन इसे शेयर नहीं कर सकता. इसके बजाय कॉपी करें का इस्तेमाल करें.</string>
+    <string name="tap_no_email">कोई ईमेल ऐप्लिकेशन नहीं मिला. आप हमें %1$s पर लिख सकते हैं</string>
+    <string name="tap_no_play_store">Google Play नहीं खुल सका. देखें कि Play Store ऐप्लिकेशन चालू है या नहीं, फिर दोबारा कोशिश करें.</string>
+    <string name="tap_no_file_picker">इस फ़ोन का कोई भी ऐप्लिकेशन फ़ाइलें चुन या सेव नहीं कर सकता.</string>
+    <string name="tap_no_settings">सेटिंग नहीं खुल सकी. अपने फ़ोन के सेटिंग ऐप्लिकेशन में VibeBuild के लिए सूचनाएं चालू करें.</string>
+    <string name="tap_project_load_failed">यह ऐप्लिकेशन लोड नहीं हो सका. अपना कनेक्शन देखें और दोबारा कोशिश करें.</string>
+    <string name="tap_project_gone">यह ऐप्लिकेशन अब उपलब्ध नहीं है. हो सकता है इसे मिटा दिया गया हो.</string>
+    <string name="tap_preview_load_failed">झलक लोड नहीं हुई. अपना कनेक्शन देखें, फिर फिर से लोड करें पर टैप करें.</string>
+    <string name="tap_refresh_failed">रीफ़्रेश नहीं हो सका. अपना कनेक्शन देखें और दोबारा कोशिश करें.</string>
+</resources>

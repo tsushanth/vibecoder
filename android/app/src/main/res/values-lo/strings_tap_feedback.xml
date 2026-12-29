@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">ບໍ່ມີແອັບໃນໂທລະສັບນີ້ທີ່ສາມາດເປີດລິ້ງນີ້ໄດ້. ກະລຸນາເປີດໃຊ້ ຫຼື ຕິດຕັ້ງເວັບບຣາວເຊີ ແລ້ວລອງໃໝ່ອີກຄັ້ງ.</string>
+    <string name="tap_no_share">ບໍ່ມີແອັບໃນໂທລະສັບນີ້ທີ່ສາມາດແບ່ງປັນສິ່ງນີ້ໄດ້. ໃຊ້ສຳເນົາແທນ.</string>
+    <string name="tap_no_email">ບໍ່ພົບແອັບອີເມລ. ທ່ານສາມາດຂຽນຫາພວກເຮົາໄດ້ທີ່ %1$s</string>
+    <string name="tap_no_play_store">ບໍ່ສາມາດເປີດ Google Play ໄດ້. ກວດເບິ່ງວ່າແອັບ Play Store ເປີດໃຊ້ຢູ່ ແລ້ວລອງໃໝ່ອີກຄັ້ງ.</string>
+    <string name="tap_no_file_picker">ບໍ່ມີແອັບໃນໂທລະສັບນີ້ທີ່ສາມາດເລືອກ ຫຼື ບັນທຶກໄຟລ໌ໄດ້.</string>
+    <string name="tap_no_settings">ບໍ່ສາມາດເປີດການຕັ້ງຄ່າໄດ້. ກະລຸນາເປີດການແຈ້ງເຕືອນສຳລັບ VibeBuild ໃນແອັບການຕັ້ງຄ່າຂອງໂທລະສັບທ່ານ.</string>
+    <string name="tap_project_load_failed">ບໍ່ສາມາດໂຫຼດແອັບນີ້ໄດ້. ກວດເບິ່ງການເຊື່ອມຕໍ່ຂອງທ່ານ ແລ້ວລອງໃໝ່ອີກຄັ້ງ.</string>
+    <string name="tap_project_gone">ແອັບນີ້ບໍ່ມີອີກຕໍ່ໄປແລ້ວ. ມັນອາດຖືກລຶບໄປແລ້ວ.</string>
+    <string name="tap_preview_load_failed">ໂຫຼດຕົວຢ່າງບໍ່ໄດ້. ກວດເບິ່ງການເຊື່ອມຕໍ່ຂອງທ່ານ ແລ້ວແຕະ ໂຫຼດຄືນໃໝ່.</string>
+    <string name="tap_refresh_failed">ບໍ່ສາມາດໂຫຼດຄືນໃໝ່ໄດ້. ກວດເບິ່ງການເຊື່ອມຕໍ່ຂອງທ່ານ ແລ້ວລອງໃໝ່ອີກຄັ້ງ.</string>
+</resources>

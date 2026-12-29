@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">ไม่มีแอปในโทรศัพท์เครื่องนี้ที่เปิดลิงก์นี้ได้ โปรดเปิดใช้หรือติดตั้งเว็บเบราว์เซอร์ แล้วลองอีกครั้ง</string>
+    <string name="tap_no_share">ไม่มีแอปในโทรศัพท์เครื่องนี้ที่แชร์สิ่งนี้ได้ ใช้คัดลอกแทนได้เลย</string>
+    <string name="tap_no_email">ไม่พบแอปอีเมล คุณเขียนถึงเราได้ที่ %1$s</string>
+    <string name="tap_no_play_store">เปิด Google Play ไม่ได้ โปรดตรวจสอบว่าเปิดใช้แอป Play Store อยู่ แล้วลองอีกครั้ง</string>
+    <string name="tap_no_file_picker">ไม่มีแอปในโทรศัพท์เครื่องนี้ที่เลือกหรือบันทึกไฟล์ได้</string>
+    <string name="tap_no_settings">เปิดการตั้งค่าไม่ได้ โปรดเปิดการแจ้งเตือนสำหรับ VibeBuild ในแอปการตั้งค่าของโทรศัพท์</string>
+    <string name="tap_project_load_failed">โหลดแอปนี้ไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="tap_project_gone">แอปนี้ไม่พร้อมใช้งานอีกต่อไป อาจถูกลบไปแล้ว</string>
+    <string name="tap_preview_load_failed">ไม่สามารถโหลดตัวอย่างได้ โปรดตรวจสอบการเชื่อมต่อ แล้วแตะโหลดซ้ำ</string>
+    <string name="tap_refresh_failed">รีเฟรชไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+</resources>

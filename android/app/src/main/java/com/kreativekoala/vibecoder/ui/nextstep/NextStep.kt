@@ -291,9 +291,7 @@ fun NextStepCard(
                 val shareLabel = stringResource(R.string.share)
                 OutlinedButton(
                     onClick = {
-                        val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, shareText) }
-                        context.startActivity(Intent.createChooser(intent, shareLabel))
-                        FirebaseAnalyticsHelper.logProjectShared()
+                        if (com.kreativekoala.vibecoder.util.TapFeedback.shareText(context, shareText, shareLabel, "next_step_share")) FirebaseAnalyticsHelper.logProjectShared()
                     },
                     modifier = Modifier.fillMaxWidth(),
                     border = BorderStroke(1.dp, VibePurple)

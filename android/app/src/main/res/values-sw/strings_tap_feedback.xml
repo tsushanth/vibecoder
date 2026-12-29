@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Hakuna programu kwenye simu hii inayoweza kufungua kiungo hiki. Washa au sakinisha kivinjari cha wavuti, kisha ujaribu tena.</string>
+    <string name="tap_no_share">Hakuna programu kwenye simu hii inayoweza kushiriki hiki. Tumia Nakili badala yake.</string>
+    <string name="tap_no_email">Hakuna programu ya barua pepe iliyopatikana. Unaweza kutuandikia kupitia %1$s</string>
+    <string name="tap_no_play_store">Imeshindwa kufungua Google Play. Hakikisha programu ya Play Store imewashwa, kisha ujaribu tena.</string>
+    <string name="tap_no_file_picker">Hakuna programu kwenye simu hii inayoweza kuchagua au kuhifadhi faili.</string>
+    <string name="tap_no_settings">Imeshindwa kufungua Mipangilio. Washa arifa za VibeBuild katika programu ya Mipangilio ya simu yako.</string>
+    <string name="tap_project_load_failed">Imeshindwa kupakia programu hii. Angalia muunganisho wako kisha ujaribu tena.</string>
+    <string name="tap_project_gone">Programu hii haipatikani tena. Huenda ilifutwa.</string>
+    <string name="tap_preview_load_failed">Onyesho la kukagua halikupakiwa. Angalia muunganisho wako, kisha uguse Pakia upya.</string>
+    <string name="tap_refresh_failed">Imeshindwa kuonyesha upya. Angalia muunganisho wako kisha ujaribu tena.</string>
+</resources>

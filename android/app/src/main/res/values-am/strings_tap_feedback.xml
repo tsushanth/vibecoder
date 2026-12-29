@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">በዚህ ስልክ ላይ ይህን አገናኝ መክፈት የሚችል መተግበሪያ የለም። የድር አሳሽ ያብሩ ወይም ይጫኑ፣ ከዚያ እንደገና ይሞክሩ።</string>
+    <string name="tap_no_share">በዚህ ስልክ ላይ ይህን ማጋራት የሚችል መተግበሪያ የለም። በምትኩ ቅዳ የሚለውን ይጠቀሙ።</string>
+    <string name="tap_no_email">ምንም የኢሜይል መተግበሪያ አልተገኘም። በ%1$s ሊጽፉልን ይችላሉ</string>
+    <string name="tap_no_play_store">Google Play መክፈት አልተቻለም። የPlay Store መተግበሪያ መብራቱን ያረጋግጡ፣ ከዚያ እንደገና ይሞክሩ።</string>
+    <string name="tap_no_file_picker">በዚህ ስልክ ላይ ፋይሎችን መምረጥ ወይም ማስቀመጥ የሚችል መተግበሪያ የለም።</string>
+    <string name="tap_no_settings">ቅንብሮችን መክፈት አልተቻለም። በስልክዎ የቅንብሮች መተግበሪያ ውስጥ ለVibeBuild ማሳወቂያዎችን ያብሩ።</string>
+    <string name="tap_project_load_failed">ይህን መተግበሪያ መጫን አልተቻለም። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።</string>
+    <string name="tap_project_gone">ይህ መተግበሪያ ከዚህ በኋላ አይገኝም። ተሰርዞ ሊሆን ይችላል።</string>
+    <string name="tap_preview_load_failed">ቅድመ እይታው አልተጫነም። ግንኙነትዎን ያረጋግጡ፣ ከዚያ ዳግም ጫን የሚለውን መታ ያድርጉ።</string>
+    <string name="tap_refresh_failed">ማደስ አልተቻለም። ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።</string>
+</resources>

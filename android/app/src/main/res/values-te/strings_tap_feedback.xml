@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">ఈ ఫోన్‌లోని ఏ యాప్ కూడా ఈ లింక్‌ను తెరవలేదు. వెబ్ బ్రౌజర్‌ను ఆన్ చేయండి లేదా ఇన్‌స్టాల్ చేయండి, ఆపై మళ్లీ ప్రయత్నించండి.</string>
+    <string name="tap_no_share">ఈ ఫోన్‌లోని ఏ యాప్ కూడా దీన్ని షేర్ చేయలేదు. బదులుగా కాపీ చేయి ఉపయోగించండి.</string>
+    <string name="tap_no_email">ఇమెయిల్ యాప్ కనుగొనబడలేదు. మీరు మాకు %1$s కు రాయవచ్చు</string>
+    <string name="tap_no_play_store">Google Play తెరవడం సాధ్యం కాలేదు. Play Store యాప్ ఆన్‌లో ఉందో లేదో తనిఖీ చేసి, మళ్లీ ప్రయత్నించండి.</string>
+    <string name="tap_no_file_picker">ఈ ఫోన్‌లోని ఏ యాప్ కూడా ఫైల్‌లను ఎంచుకోలేదు లేదా సేవ్ చేయలేదు.</string>
+    <string name="tap_no_settings">సెట్టింగ్‌లను తెరవడం సాధ్యం కాలేదు. మీ ఫోన్‌లోని సెట్టింగ్‌లు యాప్‌లో VibeBuild కోసం నోటిఫికేషన్‌లను ఆన్ చేయండి.</string>
+    <string name="tap_project_load_failed">ఈ యాప్‌ను లోడ్ చేయడం సాధ్యం కాలేదు. మీ కనెక్షన్‌ను తనిఖీ చేసి, మళ్లీ ప్రయత్నించండి.</string>
+    <string name="tap_project_gone">ఈ యాప్ ఇకపై అందుబాటులో లేదు. ఇది తొలగించబడి ఉండవచ్చు.</string>
+    <string name="tap_preview_load_failed">ప్రివ్యూ లోడ్ కాలేదు. మీ కనెక్షన్‌ను తనిఖీ చేసి, మళ్లీ లోడ్ చేయి నొక్కండి.</string>
+    <string name="tap_refresh_failed">రిఫ్రెష్ చేయడం సాధ్యం కాలేదు. మీ కనెక్షన్‌ను తనిఖీ చేసి, మళ్లీ ప్రయత్నించండి.</string>
+</resources>

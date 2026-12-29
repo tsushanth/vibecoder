@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Энэ утасны ямар ч апп энэ холбоосыг нээж чадахгүй байна. Вэб хөтчийг асаах эсвэл суулгаад дахин оролдоно уу.</string>
+    <string name="tap_no_share">Энэ утасны ямар ч апп үүнийг хуваалцаж чадахгүй. Оронд нь Хуулах-ыг ашиглаарай.</string>
+    <string name="tap_no_email">И-мэйл апп олдсонгүй. Бидэнд %1$s хаягаар бичиж болно</string>
+    <string name="tap_no_play_store">Google Play-г нээж чадсангүй. Play Store апп асаалттай эсэхийг шалгаад дахин оролдоно уу.</string>
+    <string name="tap_no_file_picker">Энэ утасны ямар ч апп файл сонгох эсвэл хадгалах боломжгүй.</string>
+    <string name="tap_no_settings">Тохиргоог нээж чадсангүй. Утасныхаа Тохиргоо апп дотор VibeBuild-ийн мэдэгдлийг асаана уу.</string>
+    <string name="tap_project_load_failed">Энэ аппыг ачаалж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.</string>
+    <string name="tap_project_gone">Энэ апп байхгүй болсон байна. Устгагдсан байж магадгүй.</string>
+    <string name="tap_preview_load_failed">Урьдчилан харалт ачаалагдсангүй. Холболтоо шалгаад Дахин ачаалах дээр дарна уу.</string>
+    <string name="tap_refresh_failed">Шинэчилж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Walang app sa teleponong ito na makakapagbukas ng link na ito. I-on o mag-install ng web browser, pagkatapos ay subukan ulit.</string>
+    <string name="tap_no_share">Walang app sa teleponong ito na makakapag-share nito. Gamitin na lang ang Kopyahin.</string>
+    <string name="tap_no_email">Walang nahanap na email app. Maaari kang sumulat sa amin sa %1$s</string>
+    <string name="tap_no_play_store">Hindi mabuksan ang Google Play. Tiyaking naka-on ang Play Store app, pagkatapos ay subukan ulit.</string>
+    <string name="tap_no_file_picker">Walang app sa teleponong ito na makakapili o makakapag-save ng mga file.</string>
+    <string name="tap_no_settings">Hindi mabuksan ang Mga Setting. I-on ang mga notification para sa VibeBuild sa Mga Setting app ng iyong telepono.</string>
+    <string name="tap_project_load_failed">Hindi ma-load ang app na ito. Suriin ang iyong koneksyon at subukan ulit.</string>
+    <string name="tap_project_gone">Hindi na available ang app na ito. Maaaring na-delete ito.</string>
+    <string name="tap_preview_load_failed">Hindi na-load ang preview. Suriin ang iyong koneksyon, pagkatapos ay i-tap ang I-reload.</string>
+    <string name="tap_refresh_failed">Hindi ma-refresh. Suriin ang iyong koneksyon at subukan ulit.</string>
+</resources>

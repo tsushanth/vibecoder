@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Այս հեռախոսի ոչ մի հավելված չի կարող բացել այս հղումը։ Միացրեք կամ տեղադրեք վեբ դիտարկիչ և նորից փորձեք։</string>
+    <string name="tap_no_share">Այս հեռախոսի ոչ մի հավելված չի կարող կիսվել սրանով։ Փոխարենը օգտագործեք «Պատճենել»։</string>
+    <string name="tap_no_email">Էլ. փոստի հավելված չի գտնվել։ Կարող եք գրել մեզ՝ %1$s</string>
+    <string name="tap_no_play_store">Չհաջողվեց բացել Google Play-ը։ Ստուգեք, որ Play Store հավելվածը միացված է, և նորից փորձեք։</string>
+    <string name="tap_no_file_picker">Այս հեռախոսի ոչ մի հավելված չի կարող ընտրել կամ պահել ֆայլեր։</string>
+    <string name="tap_no_settings">Չհաջողվեց բացել Կարգավորումները։ Միացրեք VibeBuild-ի ծանուցումները հեռախոսի Կարգավորումներ հավելվածում։</string>
+    <string name="tap_project_load_failed">Չհաջողվեց բեռնել այս հավելվածը։ Ստուգեք կապը և նորից փորձեք։</string>
+    <string name="tap_project_gone">Այս հավելվածն այլևս հասանելի չէ։ Հնարավոր է՝ այն ջնջվել է։</string>
+    <string name="tap_preview_load_failed">Նախադիտումը չբեռնվեց։ Ստուգեք կապը, ապա հպեք «Վերաբեռնել»։</string>
+    <string name="tap_refresh_failed">Չհաջողվեց թարմացնել։ Ստուգեք կապը և նորից փորձեք։</string>
+</resources>
