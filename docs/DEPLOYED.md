@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## 2026-12-29 ~17:24 UTC vibebuild-web v80: quick edit in the visual edit card, hidden until the API turns it on (PR #713, main `5b58352b`)
+- **vibebuild-web** v79 -> **v80**, image `registry.fly.io/vibebuild-web:deployment-01MB1D9Q481VA0KZ5VGQ1BCXG1`, `flyctl deploy -a vibebuild-web --remote-only` from a clean detached worktree of origin/main `5b58352b` (`web/` tree cd2a5ed3 = origin/main; only web change since v79 is #713; #712 touched no `web/` files).
+- Quick edit shows only when `GET /api/projects/modes` returns `quickEdit: true` (server #711, not merged yet, so the card is unchanged for everyone; golden render test enforces the off markup). New English copy in `parity.visual.quickEdit` awaits owner approval.
+- vibebuild.cc answers 200 after the deploy. claudevin deploy-notes: nothing waiting.
+- Rollback: `flyctl releases rollback v79 -a vibebuild-web`.
+
 ## 2026-12-29 ~17:10 UTC vibebuild-web v79 from main `aebd610e` (#707 privacy) + kreativekoala.llc/privacy (#394)
 - **vibebuild-web** v78 -> **v79**, image `registry.fly.io/vibebuild-web:deployment-01MB1BY8ZV67C48FYF2W7G9JQD`, `flyctl deploy --remote-only` from a clean detached worktree of main `aebd610e`. Only #707 in `web/` since v78. vibebuild.cc/privacy (Last updated December 29, 2026) now has: the approved attached-document sentence; photo questions go "to an AI model from OpenAI, through OpenRouter or directly to OpenAI, or, if that model is unavailable, through OpenRouter to a model from Anthropic (Claude)"; in-app AI text "goes to AI model providers, through OpenRouter or directly to OpenAI" (matches platform/vibe-proxy/upstream.js since 12-25). Checked live with curl.
 - **kreative-koala-legal** #394 (Workers Builds auto-deploy): section 29 AI providers item gains the attached-document sentence. Checked live on kreativekoala.llc/privacy.
