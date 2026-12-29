@@ -65,15 +65,36 @@ object QuickEdit {
         return "#%02x%02x%02x".format(r, g, b)
     }
 
-    /** One quick edit through [call]; every outcome is mapped, nothing is thrown but cancellation. */
-    suspend fun send(call: suspend () -> QuickEditResponse): QuickEditResult = try {
-        map(call())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: HttpException) {
-        mapError(e.code(), runCatching { e.response()?.errorBody()?.string() }.getOrNull())
-    } catch (e: Exception) {
-        QuickEditResult.Failed(null)
+    /**
+     * One quick edit through [call]; every outcome is mapped, nothing is thrown but cancellation. The outcome and wait go to
+     * SessionTrail ("quick_edit": ok / not_editable / failed with the server's code) for the "Enjoying VibeBuild?" answer.
+     */
+    suspend fun send(call: suspend () -> QuickEditResponse): QuickEditResult {
+        val startedAt = System.currentTimeMillis()
+        var thrown: String? = null
+        val r = try {
+            map(call())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: HttpException) {
+            mapError(e.code(), runCatching { e.response()?.errorBody()?.string() }.getOrNull())
+        } catch (e: Exception) {
+            thrown = com.kreativekoala.vibecoder.util.Trail.code(e)
+            QuickEditResult.Failed(null)
+        }
+        trail(r, System.currentTimeMillis() - startedAt, thrown)
+        return r
+    }
+
+    private fun trail(r: QuickEditResult, waitedMs: Long, thrown: String?) {
+        try {
+            when (r) {
+                is QuickEditResult.Saved -> com.kreativekoala.vibecoder.util.Trail.quickEdit("ok", waitedMs)
+                QuickEditResult.NotEditable -> com.kreativekoala.vibecoder.util.Trail.quickEdit(NOT_EDITABLE, waitedMs)
+                is QuickEditResult.Failed -> com.kreativekoala.vibecoder.util.Trail.quickEdit("failed", waitedMs, r.code ?: thrown ?: "quick_edit_failed")
+            }
+        } catch (_: Throwable) {
+        }
     }
 
     fun map(r: QuickEditResponse?): QuickEditResult = when {
