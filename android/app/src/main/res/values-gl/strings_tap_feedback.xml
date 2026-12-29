@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Ningunha aplicación deste teléfono pode abrir esta ligazón. Activa ou instala un navegador web e téntao de novo.</string>
+    <string name="tap_no_share">Ningunha aplicación deste teléfono pode compartir isto. Usa Copiar.</string>
+    <string name="tap_no_email">Non se atopou ningunha aplicación de correo electrónico. Podes escribirnos a %1$s</string>
+    <string name="tap_no_play_store">Non se puido abrir Google Play. Comproba que a aplicación Play Store estea activada e téntao de novo.</string>
+    <string name="tap_no_file_picker">Ningunha aplicación deste teléfono pode escoller nin gardar ficheiros.</string>
+    <string name="tap_no_settings">Non se puido abrir Axustes. Activa as notificacións de VibeBuild na aplicación Axustes do teléfono.</string>
+    <string name="tap_project_load_failed">Non se puido cargar esta aplicación. Comproba a conexión e téntao de novo.</string>
+    <string name="tap_project_gone">Esta aplicación xa non está dispoñible. Pode que se eliminase.</string>
+    <string name="tap_preview_load_failed">A vista previa non se cargou. Comproba a conexión e toca Volver cargar.</string>
+    <string name="tap_refresh_failed">Non se puido actualizar. Comproba a conexión e téntao de novo.</string>
+</resources>

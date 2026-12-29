@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">אין אפליקציה בטלפון הזה שיכולה לפתוח את הקישור הזה. הפעילו או התקינו דפדפן אינטרנט ונסו שוב.</string>
+    <string name="tap_no_share">אין אפליקציה בטלפון הזה שיכולה לשתף את זה. השתמשו ב\"העתקה\" במקום.</string>
+    <string name="tap_no_email">לא נמצאה אפליקציית אימייל. אפשר לכתוב לנו ל-%1$s</string>
+    <string name="tap_no_play_store">לא ניתן לפתוח את Google Play. ודאו שאפליקציית Play Store מופעלת ונסו שוב.</string>
+    <string name="tap_no_file_picker">אין אפליקציה בטלפון הזה שיכולה לבחור או לשמור קבצים.</string>
+    <string name="tap_no_settings">לא ניתן לפתוח את הגדרות. הפעילו התראות עבור VibeBuild באפליקציית ההגדרות בטלפון.</string>
+    <string name="tap_project_load_failed">לא ניתן לטעון את האפליקציה הזו. בדקו את החיבור ונסו שוב.</string>
+    <string name="tap_project_gone">האפליקציה הזו כבר לא זמינה. ייתכן שהיא נמחקה.</string>
+    <string name="tap_preview_load_failed">התצוגה המקדימה לא נטענה. בדקו את החיבור ואז הקישו על \"טעינה מחדש\".</string>
+    <string name="tap_refresh_failed">לא ניתן לרענן. בדקו את החיבור ונסו שוב.</string>
+</resources>

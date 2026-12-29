@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">ഈ ഫോണിലെ ഒരു ആപ്പിനും ഈ ലിങ്ക് തുറക്കാൻ കഴിയില്ല. ഒരു വെബ് ബ്രൗസർ ഓണാക്കുകയോ ഇൻസ്റ്റാൾ ചെയ്യുകയോ ചെയ്ത ശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="tap_no_share">ഈ ഫോണിലെ ഒരു ആപ്പിനും ഇത് പങ്കിടാൻ കഴിയില്ല. പകരം പകർത്തുക ഉപയോഗിക്കുക.</string>
+    <string name="tap_no_email">ഇമെയിൽ ആപ്പ് കണ്ടെത്തിയില്ല. നിങ്ങൾക്ക് ഞങ്ങൾക്ക് %1$s എന്ന വിലാസത്തിൽ എഴുതാം</string>
+    <string name="tap_no_play_store">Google Play തുറക്കാനായില്ല. Play Store ആപ്പ് ഓണാണെന്ന് ഉറപ്പാക്കിയ ശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="tap_no_file_picker">ഫയലുകൾ തിരഞ്ഞെടുക്കാനോ സംരക്ഷിക്കാനോ ഈ ഫോണിലെ ഒരു ആപ്പിനും കഴിയില്ല.</string>
+    <string name="tap_no_settings">ക്രമീകരണം തുറക്കാനായില്ല. നിങ്ങളുടെ ഫോണിലെ ക്രമീകരണം ആപ്പിൽ VibeBuild-നുള്ള അറിയിപ്പുകൾ ഓണാക്കുക.</string>
+    <string name="tap_project_load_failed">ഈ ആപ്പ് ലോഡ് ചെയ്യാനായില്ല. നിങ്ങളുടെ കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="tap_project_gone">ഈ ആപ്പ് ഇനി ലഭ്യമല്ല. ഇത് ഇല്ലാതാക്കിയിരിക്കാം.</string>
+    <string name="tap_preview_load_failed">പ്രിവ്യൂ ലോഡ് ആയില്ല. നിങ്ങളുടെ കണക്ഷൻ പരിശോധിച്ച ശേഷം റീലോഡ് ടാപ്പ് ചെയ്യുക.</string>
+    <string name="tap_refresh_failed">പുതുക്കാനായില്ല. നിങ്ങളുടെ കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
+</resources>

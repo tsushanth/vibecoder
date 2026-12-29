@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Šajā tālrunī nav lietotnes, kas varētu atvērt šo saiti. Iespējojiet vai instalējiet tīmekļa pārlūku un mēģiniet vēlreiz.</string>
+    <string name="tap_no_share">Šajā tālrunī nav lietotnes, kas varētu kopīgot šo saturu. Tā vietā izmantojiet Kopēt.</string>
+    <string name="tap_no_email">Nav atrasta e-pasta lietotne. Varat rakstīt mums uz %1$s</string>
+    <string name="tap_no_play_store">Nevarēja atvērt Google Play. Pārbaudiet, vai lietotne Play Store ir iespējota, un mēģiniet vēlreiz.</string>
+    <string name="tap_no_file_picker">Šajā tālrunī nav lietotnes, kas varētu izvēlēties vai saglabāt failus.</string>
+    <string name="tap_no_settings">Nevarēja atvērt iestatījumus. Ieslēdziet VibeBuild paziņojumus sava tālruņa lietotnē Iestatījumi.</string>
+    <string name="tap_project_load_failed">Nevarēja ielādēt šo lietotni. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
+    <string name="tap_project_gone">Šī lietotne vairs nav pieejama. Iespējams, tā ir dzēsta.</string>
+    <string name="tap_preview_load_failed">Priekšskatījums netika ielādēts. Pārbaudiet savienojumu un pieskarieties Pārlādēt.</string>
+    <string name="tap_refresh_failed">Nevarēja atsvaidzēt. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
+</resources>

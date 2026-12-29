@@ -239,6 +239,16 @@ fun ProjectDetailScreen(
                 }
             }
 
+            // No app after a load (offline, server error, or deleted): say which, with Retry or Back, instead of a blank page.
+            uiState.project == null && uiState.loadProblem != null -> {
+                ProjectLoadProblemView(
+                    problem = uiState.loadProblem!!,
+                    onRetry = { viewModel.loadProject(projectId) },
+                    onBack = onBack,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+
             uiState.project != null -> {
                 val project = uiState.project!!
                 Column(
@@ -405,9 +415,7 @@ fun ProjectDetailScreen(
                                 ) {
                                     OutlinedButton(
                                         onClick = {
-                                            context.startActivity(
-                                                Intent(Intent.ACTION_VIEW, Uri.parse(OwnerLink.forUrl(liveUrl, uiState.visits)))
-                                            )
+                                            com.kreativekoala.vibecoder.util.TapFeedback.openUrl(context, OwnerLink.forUrl(liveUrl, uiState.visits), "project_open_live")
                                         },
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(12.dp),
@@ -432,13 +440,7 @@ fun ProjectDetailScreen(
                                     }
                                     OutlinedButton(
                                         onClick = {
-                                            val sendIntent = Intent().apply {
-                                                action = Intent.ACTION_SEND
-                                                putExtra(Intent.EXTRA_TEXT, shareText)
-                                                type = "text/plain"
-                                            }
-                                            context.startActivity(Intent.createChooser(sendIntent, shareTitle))
-                                            FirebaseAnalyticsHelper.logProjectShared()
+                                            if (com.kreativekoala.vibecoder.util.TapFeedback.shareText(context, shareText, shareTitle, "project_share")) FirebaseAnalyticsHelper.logProjectShared()
                                         },
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(12.dp),
@@ -656,5 +658,28 @@ private fun StatItem(label: String, value: String) {
             style = MaterialTheme.typography.bodySmall,
             color = TextTertiary
         )
+    }
+}
+
+/** The project page's "no app" state: [ProjectLoadProblem.FAILED] offers Retry, [ProjectLoadProblem.MISSING] only Back. */
+@Composable
+internal fun ProjectLoadProblemView(problem: ProjectLoadProblem, onRetry: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = stringResource(if (problem == ProjectLoadProblem.MISSING) R.string.tap_project_gone else R.string.tap_project_load_failed),
+            style = MaterialTheme.typography.bodyLarge,
+            color = TextSecondary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        if (problem == ProjectLoadProblem.FAILED) {
+            Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = VibePurple)) { Text(stringResource(R.string.retry)) }
+        } else {
+            OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back), color = VibePurple) }
+        }
     }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Бул телефондогу эч бир колдонмо бул шилтемени ача албайт. Веб-браузерди күйгүзүңүз же орнотуңуз, анан кайра аракет кылыңыз.</string>
+    <string name="tap_no_share">Бул телефондогу эч бир колдонмо муну бөлүшө албайт. Анын ордуна Көчүрүү функциясын колдонуңуз.</string>
+    <string name="tap_no_email">Электрондук почта колдонмосу табылган жок. Бизге төмөнкү дарекке жаза аласыз: %1$s</string>
+    <string name="tap_no_play_store">Google Play ачылган жок. Play Store колдонмосу күйгүзүлгөнүн текшерип, кайра аракет кылыңыз.</string>
+    <string name="tap_no_file_picker">Бул телефондогу эч бир колдонмо файлдарды тандай же сактай албайт.</string>
+    <string name="tap_no_settings">Жөндөөлөр ачылган жок. VibeBuild билдирмелерин телефонуңуздун Жөндөөлөр колдонмосунан күйгүзүңүз.</string>
+    <string name="tap_project_load_failed">Бул колдонмо жүктөлгөн жок. Байланышыңызды текшерип, кайра аракет кылыңыз.</string>
+    <string name="tap_project_gone">Бул колдонмо мындан ары жеткиликсиз. Ал өчүрүлгөн болушу мүмкүн.</string>
+    <string name="tap_preview_load_failed">Алдын ала көрүү жүктөлгөн жок. Байланышыңызды текшерип, Кайра жүктөө баскычын таптаңыз.</string>
+    <string name="tap_refresh_failed">Жаңыртылган жок. Байланышыңызды текшерип, кайра аракет кылыңыз.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">මෙම දුරකථනයේ කිසිදු යෙදුමකට මෙම සබැඳිය විවෘත කළ නොහැක. වෙබ් බ්‍රවුසරයක් ක්‍රියාත්මක කරන්න හෝ ස්ථාපනය කර, නැවත උත්සාහ කරන්න.</string>
+    <string name="tap_no_share">මෙම දුරකථනයේ කිසිදු යෙදුමකට මෙය බෙදා ගත නොහැක. ඒ වෙනුවට පිටපත් කරන්න භාවිත කරන්න.</string>
+    <string name="tap_no_email">ඊමේල් යෙදුමක් හමු නොවීය. ඔබට අපට %1$s වෙත ලියන්න පුළුවන්</string>
+    <string name="tap_no_play_store">Google Play විවෘත කළ නොහැකි විය. Play Store යෙදුම ක්‍රියාත්මක දැයි පරීක්ෂා කර, නැවත උත්සාහ කරන්න.</string>
+    <string name="tap_no_file_picker">මෙම දුරකථනයේ කිසිදු යෙදුමකට ගොනු තෝරා ගැනීමට හෝ සුරැකීමට නොහැක.</string>
+    <string name="tap_no_settings">සැකසීම් විවෘත කළ නොහැකි විය. ඔබේ දුරකථනයේ සැකසීම් යෙදුමේ VibeBuild සඳහා දැනුම්දීම් ක්‍රියාත්මක කරන්න.</string>
+    <string name="tap_project_load_failed">මෙම යෙදුම පූරණය කළ නොහැකි විය. ඔබේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+    <string name="tap_project_gone">මෙම යෙදුම තවදුරටත් ලබා ගත නොහැක. එය මකා දමා තිබිය හැක.</string>
+    <string name="tap_preview_load_failed">පෙරදසුන පූරණය වූයේ නැත. ඔබේ සම්බන්ධතාවය පරීක්ෂා කර, නැවත පූරණය කරන්න ඔබන්න.</string>
+    <string name="tap_refresh_failed">නැවුම් කළ නොහැකි විය. ඔබේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+</resources>

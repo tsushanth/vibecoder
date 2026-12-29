@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">ამ ტელეფონზე არც ერთ აპს არ შეუძლია ამ ბმულის გახსნა. ჩართეთ ან დააინსტალირეთ ვებ-ბრაუზერი და სცადეთ ხელახლა.</string>
+    <string name="tap_no_share">ამ ტელეფონზე არც ერთ აპს არ შეუძლია ამის გაზიარება. სანაცვლოდ გამოიყენეთ კოპირება.</string>
+    <string name="tap_no_email">ელფოსტის აპი ვერ მოიძებნა. შეგიძლიათ მოგვწეროთ აქ: %1$s</string>
+    <string name="tap_no_play_store">Google Play ვერ გაიხსნა. შეამოწმეთ, ჩართულია თუ არა Play Store აპი და სცადეთ ხელახლა.</string>
+    <string name="tap_no_file_picker">ამ ტელეფონზე არც ერთ აპს არ შეუძლია ფაილების არჩევა ან შენახვა.</string>
+    <string name="tap_no_settings">პარამეტრები ვერ გაიხსნა. ჩართეთ VibeBuild-ის შეტყობინებები ტელეფონის პარამეტრების აპში.</string>
+    <string name="tap_project_load_failed">ამ აპის ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.</string>
+    <string name="tap_project_gone">ეს აპი აღარ არის ხელმისაწვდომი. შესაძლოა, ის წაშლილია.</string>
+    <string name="tap_preview_load_failed">გადახედვა ვერ ჩაიტვირთა. შეამოწმეთ კავშირი და შეეხეთ ხელახლა ჩატვირთვას.</string>
+    <string name="tap_refresh_failed">განახლება ვერ მოხერხდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.</string>
+</resources>

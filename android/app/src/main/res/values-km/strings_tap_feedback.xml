@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">គ្មានកម្មវិធីណាមួយនៅលើទូរសព្ទនេះអាចបើកតំណនេះបានទេ។ សូមបើក ឬដំឡើងកម្មវិធីរុករកតាមអ៊ីនធឺណិត រួចព្យាយាមម្តងទៀត។</string>
+    <string name="tap_no_share">គ្មានកម្មវិធីណាមួយនៅលើទូរសព្ទនេះអាចចែករំលែកវាបានទេ។ សូមប្រើ ចម្លង ជំនួសវិញ។</string>
+    <string name="tap_no_email">រកមិនឃើញកម្មវិធីអ៊ីមែលទេ។ អ្នកអាចសរសេរមកយើងខ្ញុំតាមរយៈ %1$s</string>
+    <string name="tap_no_play_store">មិនអាចបើក Google Play បានទេ។ សូមពិនិត្យថាកម្មវិធី Play Store ត្រូវបានបើក រួចព្យាយាមម្តងទៀត។</string>
+    <string name="tap_no_file_picker">គ្មានកម្មវិធីណាមួយនៅលើទូរសព្ទនេះអាចជ្រើសរើស ឬរក្សាទុកឯកសារបានទេ។</string>
+    <string name="tap_no_settings">មិនអាចបើកការកំណត់បានទេ។ សូមបើកការជូនដំណឹងសម្រាប់ VibeBuild នៅក្នុងកម្មវិធីការកំណត់នៃទូរសព្ទរបស់អ្នក។</string>
+    <string name="tap_project_load_failed">មិនអាចផ្ទុកកម្មវិធីនេះបានទេ។ សូមពិនិត្យការតភ្ជាប់របស់អ្នក រួចព្យាយាមម្តងទៀត។</string>
+    <string name="tap_project_gone">កម្មវិធីនេះលែងមានទៀតហើយ។ វាប្រហែលជាត្រូវបានលុប។</string>
+    <string name="tap_preview_load_failed">ការមើលជាមុនមិនបានផ្ទុកទេ។ សូមពិនិត្យការតភ្ជាប់របស់អ្នក រួចចុច ផ្ទុកឡើងវិញ។</string>
+    <string name="tap_refresh_failed">មិនអាចផ្ទុកឡើងវិញបានទេ។ សូមពិនិត្យការតភ្ជាប់របស់អ្នក រួចព្យាយាមម្តងទៀត។</string>
+</resources>

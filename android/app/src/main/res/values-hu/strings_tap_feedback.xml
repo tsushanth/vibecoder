@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Ezen a telefonon egyetlen alkalmazás sem tudja megnyitni ezt a linket. Kapcsolj be vagy telepíts egy webböngészőt, majd próbáld újra.</string>
+    <string name="tap_no_share">Ezen a telefonon egyetlen alkalmazás sem tudja megosztani ezt. Használd inkább a Másolás lehetőséget.</string>
+    <string name="tap_no_email">Nem található e-mail-alkalmazás. Írhatsz nekünk ide: %1$s</string>
+    <string name="tap_no_play_store">Nem sikerült megnyitni a Google Play-t. Ellenőrizd, hogy a Play Store alkalmazás be van-e kapcsolva, majd próbáld újra.</string>
+    <string name="tap_no_file_picker">Ezen a telefonon egyetlen alkalmazás sem tud fájlokat kiválasztani vagy menteni.</string>
+    <string name="tap_no_settings">Nem sikerült megnyitni a Beállításokat. Kapcsold be a VibeBuild értesítéseit a telefon Beállítások alkalmazásában.</string>
+    <string name="tap_project_load_failed">Nem sikerült betölteni ezt az alkalmazást. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
+    <string name="tap_project_gone">Ez az alkalmazás már nem érhető el. Lehet, hogy törölték.</string>
+    <string name="tap_preview_load_failed">Az előnézet nem töltött be. Ellenőrizd a kapcsolatot, majd koppints az Újratöltés gombra.</string>
+    <string name="tap_refresh_failed">Nem sikerült frissíteni. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Telefono honetako ezein aplikaziok ezin du esteka hau ireki. Aktibatu edo instalatu web-nabigatzaile bat eta saiatu berriro.</string>
+    <string name="tap_no_share">Telefono honetako ezein aplikaziok ezin du hau partekatu. Erabili Kopiatu horren ordez.</string>
+    <string name="tap_no_email">Ez da posta elektronikoko aplikaziorik aurkitu. Idatz diezaguzu hemen: %1$s</string>
+    <string name="tap_no_play_store">Ezin izan da Google Play ireki. Egiaztatu Play Store aplikazioa aktibatuta dagoela eta saiatu berriro.</string>
+    <string name="tap_no_file_picker">Telefono honetako ezein aplikaziok ezin ditu fitxategiak aukeratu edo gorde.</string>
+    <string name="tap_no_settings">Ezin izan dira Ezarpenak ireki. Aktibatu VibeBuild aplikazioaren jakinarazpenak telefonoko Ezarpenak aplikazioan.</string>
+    <string name="tap_project_load_failed">Ezin izan da aplikazio hau kargatu. Egiaztatu konexioa eta saiatu berriro.</string>
+    <string name="tap_project_gone">Aplikazio hau ez dago eskuragarri jada. Agian ezabatu egin dute.</string>
+    <string name="tap_preview_load_failed">Aurrebista ez da kargatu. Egiaztatu konexioa eta sakatu Birkargatu.</string>
+    <string name="tap_refresh_failed">Ezin izan da eguneratu. Egiaztatu konexioa eta saiatu berriro.</string>
+</resources>

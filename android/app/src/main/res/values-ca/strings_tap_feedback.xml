@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Cap aplicació d\'aquest telèfon no pot obrir aquest enllaç. Activa o instal·la un navegador web i torna-ho a provar.</string>
+    <string name="tap_no_share">Cap aplicació d\'aquest telèfon no ho pot compartir. Utilitza Copia en lloc d\'això.</string>
+    <string name="tap_no_email">No s\'ha trobat cap aplicació de correu. Ens pots escriure a %1$s</string>
+    <string name="tap_no_play_store">No s\'ha pogut obrir Google Play. Comprova que l\'aplicació Play Store estigui activada i torna-ho a provar.</string>
+    <string name="tap_no_file_picker">Cap aplicació d\'aquest telèfon no pot triar ni desar fitxers.</string>
+    <string name="tap_no_settings">No s\'ha pogut obrir Configuració. Activa les notificacions de VibeBuild a l\'aplicació Configuració del telèfon.</string>
+    <string name="tap_project_load_failed">No s\'ha pogut carregar aquesta aplicació. Comprova la connexió i torna-ho a provar.</string>
+    <string name="tap_project_gone">Aquesta aplicació ja no està disponible. Potser s\'ha eliminat.</string>
+    <string name="tap_preview_load_failed">La previsualització no s\'ha carregat. Comprova la connexió i toca Torna a carregar.</string>
+    <string name="tap_refresh_failed">No s\'ha pogut actualitzar. Comprova la connexió i torna-ho a provar.</string>
+</resources>

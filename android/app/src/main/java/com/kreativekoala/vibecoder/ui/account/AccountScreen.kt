@@ -525,10 +525,7 @@ private val UI_ONLY_LANGUAGES = setOf("he", "da", "nb", "bg", "hr", "sk", "sl", 
     "af", "az", "be", "bs", "et", "eu", "gl", "hy", "is", "ka", "kk", "mk", "mn", "ne", "pa", "si", "sq", "ur",
     "zu", "my", "km", "lo", "am", "ky", "uz")
 
-/** Fallback for the Send feedback row when the question cannot be shown: a mail to support (nothing happens if no mail app). */
+/** Fallback for the Send feedback row when the question cannot be shown: a mail to support (no mail app: the address is shown). */
 private fun openFeedbackEmail(context: android.content.Context) {
-    val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:support@kreativekoala.llc"))
-        .putExtra(android.content.Intent.EXTRA_SUBJECT, context.getString(R.string.app_name))
-        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-    try { context.startActivity(intent) } catch (_: android.content.ActivityNotFoundException) {}
+    com.kreativekoala.vibecoder.util.TapFeedback.emailSupport(context, context.getString(R.string.app_name))
 }

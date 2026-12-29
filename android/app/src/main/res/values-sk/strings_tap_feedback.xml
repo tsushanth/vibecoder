@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Žiadna aplikácia v tomto telefóne nedokáže otvoriť tento odkaz. Zapnite alebo nainštalujte webový prehliadač a skúste to znova.</string>
+    <string name="tap_no_share">Žiadna aplikácia v tomto telefóne to nedokáže zdieľať. Použite radšej Kopírovať.</string>
+    <string name="tap_no_email">Nenašla sa žiadna e-mailová aplikácia. Môžete nám napísať na %1$s</string>
+    <string name="tap_no_play_store">Google Play sa nepodarilo otvoriť. Skontrolujte, či je aplikácia Play Store zapnutá, a skúste to znova.</string>
+    <string name="tap_no_file_picker">Žiadna aplikácia v tomto telefóne nedokáže vybrať ani uložiť súbory.</string>
+    <string name="tap_no_settings">Nastavenia sa nepodarilo otvoriť. Zapnite upozornenia pre VibeBuild v aplikácii Nastavenia vo svojom telefóne.</string>
+    <string name="tap_project_load_failed">Túto aplikáciu sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.</string>
+    <string name="tap_project_gone">Táto aplikácia už nie je dostupná. Možno bola odstránená.</string>
+    <string name="tap_preview_load_failed">Ukážka sa nenačítala. Skontrolujte pripojenie a klepnite na Znova načítať.</string>
+    <string name="tap_refresh_failed">Obnovenie sa nepodarilo. Skontrolujte pripojenie a skúste to znova.</string>
+</resources>

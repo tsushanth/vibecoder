@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">このスマートフォンには、このリンクを開けるアプリがありません。ウェブブラウザを有効にするかインストールしてから、もう一度お試しください。</string>
+    <string name="tap_no_share">このスマートフォンには、これを共有できるアプリがありません。代わりに「コピー」を使ってください。</string>
+    <string name="tap_no_email">メールアプリが見つかりません。%1$s までご連絡ください。</string>
+    <string name="tap_no_play_store">Google Play を開けませんでした。Play Store アプリが有効になっているか確認して、もう一度お試しください。</string>
+    <string name="tap_no_file_picker">このスマートフォンには、ファイルを選択または保存できるアプリがありません。</string>
+    <string name="tap_no_settings">設定を開けませんでした。スマートフォンの設定アプリで VibeBuild の通知をオンにしてください。</string>
+    <string name="tap_project_load_failed">このアプリを読み込めませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="tap_project_gone">このアプリは利用できなくなりました。削除された可能性があります。</string>
+    <string name="tap_preview_load_failed">プレビューを読み込めませんでした。接続を確認して、「再読み込み」をタップしてください。</string>
+    <string name="tap_refresh_failed">更新できませんでした。接続を確認して、もう一度お試しください。</string>
+</resources>

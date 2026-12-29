@@ -31,7 +31,9 @@ data class ProjectPreviewUiState(
     val isForkingProject: Boolean = false,
     val forkedProjectId: String? = null,
     val canRemix: Boolean = false, // false for your own app: the server refuses to fork it
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    /** A load has finished: with no app and no error the screen says the app is not available instead of staying blank. */
+    val loadFinished: Boolean = false
 )
 
 @HiltViewModel
@@ -51,7 +53,7 @@ class ProjectPreviewViewModel @Inject constructor(
             try {
                 val project = projectRepository.getProject(projectId)
                 val canRemix = project != null && project.creatorId != authRepository.currentUser?.uid
-                _uiState.update { it.copy(project = project, isLoading = false, canRemix = canRemix) }
+                _uiState.update { it.copy(project = project, isLoading = false, canRemix = canRemix, loadFinished = true) }
 
                 // Auto-extract bundle for preview
                 if (project?.bundle != null) {
@@ -62,7 +64,7 @@ class ProjectPreviewViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(isLoading = false, errorMessage = e.message)
+                    it.copy(isLoading = false, errorMessage = e.message?.takeIf { m -> m.isNotBlank() } ?: appContext.appString(R.string.tap_project_load_failed), loadFinished = true)
                 }
             }
         }
@@ -71,7 +73,10 @@ class ProjectPreviewViewModel @Inject constructor(
     fun forkProject() {
         if (!_uiState.value.canRemix) return
         val project = _uiState.value.project ?: return
-        val userId = authRepository.currentUser?.uid ?: return
+        val userId = authRepository.currentUser?.uid ?: run {
+            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_changes)) }
+            return
+        }
         val userName = authRepository.currentUser?.displayName
 
         viewModelScope.launch {

@@ -146,6 +146,15 @@ fun LivePreviewScreen(
 
     LaunchedEffect(Unit) { FirebaseAnalyticsHelper.logLivePreviewOpened() }
 
+    // A page that did not load is counted as before, and now also said (the web view's own error page, or a blank one for a
+    // certificate error, gave no next step).
+    val onLoadOutcome: (String?) -> Unit = remember(context) {
+        { kind ->
+            PreviewLoadReport.report(kind)
+            if (kind != null) com.kreativekoala.vibecoder.util.TapFeedback.show(context, R.string.tap_preview_load_failed)
+        }
+    }
+
     // Voice input
     val (_, launchSpeech) = rememberSpeechRecognizer { spokenText ->
         val limited = PromptLimit.apply("", spokenText)
@@ -242,7 +251,7 @@ fun LivePreviewScreen(
                 // Open in Browser
                 Button(
                     onClick = {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(openUrl ?: deployedUrl)))
+                        com.kreativekoala.vibecoder.util.TapFeedback.openUrl(context, openUrl ?: deployedUrl, "publish_sheet_open")
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
@@ -261,12 +270,7 @@ fun LivePreviewScreen(
                 val shareLabel = stringResource(R.string.share)
                 OutlinedButton(
                     onClick = {
-                        val intent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                        }
-                        context.startActivity(Intent.createChooser(intent, shareLabel))
-                        FirebaseAnalyticsHelper.logProjectShared()
+                        if (com.kreativekoala.vibecoder.util.TapFeedback.shareText(context, shareText, shareLabel, "publish_sheet_share")) FirebaseAnalyticsHelper.logProjectShared()
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
@@ -542,7 +546,7 @@ fun LivePreviewScreen(
                         }
                         IconButton(
                             onClick = {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(openUrl ?: deployedUrl)))
+                                com.kreativekoala.vibecoder.util.TapFeedback.openUrl(context, openUrl ?: deployedUrl, "preview_banner_open")
                             },
                             modifier = Modifier.size(32.dp)
                         ) {
@@ -552,12 +556,7 @@ fun LivePreviewScreen(
                         val shareLabel = stringResource(R.string.share)
                         IconButton(
                             onClick = {
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareText)
-                                }
-                                context.startActivity(Intent.createChooser(intent, shareLabel))
-                                FirebaseAnalyticsHelper.logProjectShared()
+                                if (com.kreativekoala.vibecoder.util.TapFeedback.shareText(context, shareText, shareLabel, "preview_banner_share")) FirebaseAnalyticsHelper.logProjectShared()
                             },
                             modifier = Modifier.size(32.dp)
                         ) {
@@ -630,7 +629,7 @@ fun LivePreviewScreen(
                 onRuntimeError = onRuntimeError,
                 picking = picking,
                 onPick = onPick,
-                onLoadOutcome = PreviewLoadReport::report
+                onLoadOutcome = onLoadOutcome
             )
         } else if (bundleDir != null) {
             WebViewComposable(
@@ -643,7 +642,7 @@ fun LivePreviewScreen(
                 onRuntimeError = onRuntimeError,
                 picking = picking,
                 onPick = onPick,
-                onLoadOutcome = PreviewLoadReport::report
+                onLoadOutcome = onLoadOutcome
             )
         }
 

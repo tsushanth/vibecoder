@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">هیچ برنامه‌ای در این تلفن نمی‌تواند این پیوند را باز کند. یک مرورگر وب را روشن یا نصب کنید و دوباره امتحان کنید.</string>
+    <string name="tap_no_share">هیچ برنامه‌ای در این تلفن نمی‌تواند این را هم‌رسانی کند. به‌جای آن از «کپی» استفاده کنید.</string>
+    <string name="tap_no_email">برنامه ایمیلی پیدا نشد. می‌توانید به این نشانی برای ما بنویسید: %1$s</string>
+    <string name="tap_no_play_store">Google Play باز نشد. بررسی کنید برنامه Play Store روشن باشد و دوباره امتحان کنید.</string>
+    <string name="tap_no_file_picker">هیچ برنامه‌ای در این تلفن نمی‌تواند فایل انتخاب یا ذخیره کند.</string>
+    <string name="tap_no_settings">«تنظیمات» باز نشد. اعلان‌های VibeBuild را در برنامه «تنظیمات» تلفن خود روشن کنید.</string>
+    <string name="tap_project_load_failed">این برنامه بارگیری نشد. اتصال خود را بررسی کنید و دوباره امتحان کنید.</string>
+    <string name="tap_project_gone">این برنامه دیگر در دسترس نیست. ممکن است حذف شده باشد.</string>
+    <string name="tap_preview_load_failed">پیش‌نمایش بارگیری نشد. اتصال خود را بررسی کنید و سپس «بارگیری مجدد» را بزنید.</string>
+    <string name="tap_refresh_failed">نوسازی انجام نشد. اتصال خود را بررسی کنید و دوباره امتحان کنید.</string>
+</resources>

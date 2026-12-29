@@ -30,7 +30,9 @@ data class BrowseUiState(
     val sortOption: SortOption = SortOption.NEWEST,
     val errorMessage: String? = null,
     val isForkingId: String? = null,
-    val category: ProjectCategory = ProjectCategory.ALL
+    val category: ProjectCategory = ProjectCategory.ALL,
+    /** A refresh the person asked for (Refresh, a new sort) failed: the screen says so once, then calls [BrowseViewModel.refreshFailureShown]. */
+    val refreshFailed: Boolean = false
 ) {
     val visibleProjects: List<Project>
         get() = if (category == ProjectCategory.ALL) projects
@@ -51,7 +53,8 @@ class BrowseViewModel @Inject constructor(
         loadProjects()
     }
 
-    fun loadProjects() {
+    /** [userAsked]: Refresh or a sort change, which says when it fails (the first load falls back to the examples quietly). */
+    fun loadProjects(userAsked: Boolean = false) {
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
@@ -79,7 +82,8 @@ class BrowseViewModel @Inject constructor(
                         projects = sampleProjects(),
                         isLoading = false,
                         isRefreshing = false,
-                        errorMessage = null
+                        errorMessage = null,
+                        refreshFailed = userAsked
                     )
                 }
             }
@@ -104,7 +108,11 @@ class BrowseViewModel @Inject constructor(
 
     fun changeSortOption(option: SortOption) {
         _uiState.update { it.copy(sortOption = option) }
-        loadProjects()
+        loadProjects(userAsked = true)
+    }
+
+    fun refreshFailureShown() {
+        _uiState.update { it.copy(refreshFailed = false) }
     }
 
     fun selectCategory(category: ProjectCategory) {

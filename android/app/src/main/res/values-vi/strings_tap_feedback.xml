@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Không có ứng dụng nào trên điện thoại này mở được liên kết này. Hãy bật hoặc cài đặt một trình duyệt web, rồi thử lại.</string>
+    <string name="tap_no_share">Không có ứng dụng nào trên điện thoại này chia sẻ được nội dung này. Hãy dùng Sao chép.</string>
+    <string name="tap_no_email">Không tìm thấy ứng dụng email. Bạn có thể viết thư cho chúng tôi tại %1$s</string>
+    <string name="tap_no_play_store">Không mở được Google Play. Hãy kiểm tra xem ứng dụng Play Store đã được bật chưa, rồi thử lại.</string>
+    <string name="tap_no_file_picker">Không có ứng dụng nào trên điện thoại này chọn hoặc lưu được tệp.</string>
+    <string name="tap_no_settings">Không mở được Cài đặt. Hãy bật thông báo cho VibeBuild trong ứng dụng Cài đặt của điện thoại.</string>
+    <string name="tap_project_load_failed">Không tải được ứng dụng này. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="tap_project_gone">Ứng dụng này không còn nữa. Có thể nó đã bị xóa.</string>
+    <string name="tap_preview_load_failed">Bản xem trước không tải được. Hãy kiểm tra kết nối, rồi nhấn Tải lại.</string>
+    <string name="tap_refresh_failed">Không làm mới được. Hãy kiểm tra kết nối và thử lại.</string>
+</resources>

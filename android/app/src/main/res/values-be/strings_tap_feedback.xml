@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">На гэтым тэлефоне няма праграмы, якая можа адкрыць гэту спасылку. Уключыце або ўсталюйце вэб-браўзер і паспрабуйце яшчэ раз.</string>
+    <string name="tap_no_share">На гэтым тэлефоне няма праграмы, якая можа падзяліцца гэтым. Скарыстайце замест гэтага Капіраваць.</string>
+    <string name="tap_no_email">Праграму электроннай пошты не знойдзена. Вы можаце напісаць нам на %1$s</string>
+    <string name="tap_no_play_store">Не ўдалося адкрыць Google Play. Праверце, ці ўключана праграма Play Store, і паспрабуйце яшчэ раз.</string>
+    <string name="tap_no_file_picker">На гэтым тэлефоне няма праграмы, якая можа выбраць або захаваць файлы.</string>
+    <string name="tap_no_settings">Не ўдалося адкрыць Налады. Уключыце апавяшчэнні для VibeBuild у праграме Налады на вашым тэлефоне.</string>
+    <string name="tap_project_load_failed">Не ўдалося загрузіць гэту праграму. Праверце злучэнне і паспрабуйце яшчэ раз.</string>
+    <string name="tap_project_gone">Гэта праграма больш недаступная. Магчыма, яе выдалілі.</string>
+    <string name="tap_preview_load_failed">Перадпрагляд не загрузіўся. Праверце злучэнне, потым націсніце Перазагрузіць.</string>
+    <string name="tap_refresh_failed">Не ўдалося абнавіць. Праверце злучэнне і паспрабуйце яшчэ раз.</string>
+</resources>

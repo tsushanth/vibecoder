@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">На этом телефоне нет приложения, которое может открыть эту ссылку. Включите или установите веб-браузер и повторите попытку.</string>
+    <string name="tap_no_share">На этом телефоне нет приложения, которое может этим поделиться. Используйте Копировать.</string>
+    <string name="tap_no_email">Приложение для почты не найдено. Вы можете написать нам на %1$s</string>
+    <string name="tap_no_play_store">Не удалось открыть Google Play. Убедитесь, что приложение Play Store включено, и повторите попытку.</string>
+    <string name="tap_no_file_picker">На этом телефоне нет приложения, которое может выбирать или сохранять файлы.</string>
+    <string name="tap_no_settings">Не удалось открыть Настройки. Включите уведомления для VibeBuild в приложении «Настройки» на телефоне.</string>
+    <string name="tap_project_load_failed">Не удалось загрузить это приложение. Проверьте подключение и повторите попытку.</string>
+    <string name="tap_project_gone">Это приложение больше недоступно. Возможно, оно было удалено.</string>
+    <string name="tap_preview_load_failed">Предпросмотр не загрузился. Проверьте подключение и нажмите «Обновить».</string>
+    <string name="tap_refresh_failed">Не удалось обновить. Проверьте подключение и повторите попытку.</string>
+</resources>

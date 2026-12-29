@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Ниту една апликација на овој телефон не може да ја отвори оваа врска. Вклучете или инсталирајте веб-прелистувач и обидете се повторно.</string>
+    <string name="tap_no_share">Ниту една апликација на овој телефон не може да го сподели ова. Користете Копирај.</string>
+    <string name="tap_no_email">Не е пронајдена апликација за е-пошта. Можете да ни пишете на %1$s</string>
+    <string name="tap_no_play_store">Не можеше да се отвори Google Play. Проверете дали апликацијата Play Store е вклучена и обидете се повторно.</string>
+    <string name="tap_no_file_picker">Ниту една апликација на овој телефон не може да избира или зачувува датотеки.</string>
+    <string name="tap_no_settings">Не можеше да се отворат Поставките. Вклучете ги известувањата за VibeBuild во апликацијата Поставки на телефонот.</string>
+    <string name="tap_project_load_failed">Не можеше да се вчита оваа апликација. Проверете ја врската и обидете се повторно.</string>
+    <string name="tap_project_gone">Оваа апликација повеќе не е достапна. Можеби е избришана.</string>
+    <string name="tap_preview_load_failed">Прегледот не се вчита. Проверете ја врската, па допрете Освежи.</string>
+    <string name="tap_refresh_failed">Не можеше да се освежи. Проверете ја врската и обидете се повторно.</string>
+</resources>

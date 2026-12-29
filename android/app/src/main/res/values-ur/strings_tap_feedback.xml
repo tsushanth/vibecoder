@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">اس فون پر کوئی ایپ یہ لنک نہیں کھول سکتی۔ ویب براؤزر آن کریں یا انسٹال کریں، پھر دوبارہ کوشش کریں۔</string>
+    <string name="tap_no_share">اس فون پر کوئی ایپ اسے شیئر نہیں کر سکتی۔ اس کے بجائے کاپی کریں استعمال کریں۔</string>
+    <string name="tap_no_email">کوئی ای میل ایپ نہیں ملی۔ آپ ہمیں %1$s پر لکھ سکتے ہیں</string>
+    <string name="tap_no_play_store">Google Play نہیں کھل سکا۔ دیکھیں کہ Play Store ایپ آن ہے، پھر دوبارہ کوشش کریں۔</string>
+    <string name="tap_no_file_picker">اس فون پر کوئی ایپ فائلیں منتخب یا محفوظ نہیں کر سکتی۔</string>
+    <string name="tap_no_settings">ترتیبات نہیں کھل سکیں۔ اپنے فون کی ترتیبات ایپ میں VibeBuild کے لیے اطلاعات آن کریں۔</string>
+    <string name="tap_project_load_failed">یہ ایپ لوڈ نہیں ہو سکی۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="tap_project_gone">یہ ایپ اب دستیاب نہیں ہے۔ ہو سکتا ہے اسے حذف کر دیا گیا ہو۔</string>
+    <string name="tap_preview_load_failed">پیش منظر لوڈ نہیں ہوا۔ اپنا کنکشن چیک کریں، پھر دوبارہ لوڈ کریں پر تھپتھپائیں۔</string>
+    <string name="tap_refresh_failed">ریفریش نہیں ہو سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Šiame telefone nėra programos, kuri galėtų atidaryti šią nuorodą. Įjunkite arba įdiekite žiniatinklio naršyklę ir bandykite dar kartą.</string>
+    <string name="tap_no_share">Šiame telefone nėra programos, kuri galėtų tai bendrinti. Vietoj to naudokite Kopijuoti.</string>
+    <string name="tap_no_email">El. pašto programos nerasta. Galite parašyti mums adresu %1$s</string>
+    <string name="tap_no_play_store">Nepavyko atidaryti „Google Play“. Patikrinkite, ar programa „Play Store“ įjungta, ir bandykite dar kartą.</string>
+    <string name="tap_no_file_picker">Šiame telefone nėra programos, kuri galėtų pasirinkti ar išsaugoti failus.</string>
+    <string name="tap_no_settings">Nepavyko atidaryti nustatymų. Įjunkite „VibeBuild“ pranešimus telefono programoje „Nustatymai“.</string>
+    <string name="tap_project_load_failed">Nepavyko įkelti šios programos. Patikrinkite ryšį ir bandykite dar kartą.</string>
+    <string name="tap_project_gone">Ši programa nebepasiekiama. Gali būti, kad ji buvo ištrinta.</string>
+    <string name="tap_preview_load_failed">Peržiūra neįkelta. Patikrinkite ryšį ir palieskite Įkelti iš naujo.</string>
+    <string name="tap_refresh_failed">Nepavyko atnaujinti. Patikrinkite ryšį ir bandykite dar kartą.</string>
+</resources>

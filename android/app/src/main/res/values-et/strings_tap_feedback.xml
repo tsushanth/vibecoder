@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Ükski selle telefoni rakendus ei saa seda linki avada. Lülita sisse või installi veebibrauser ja proovi uuesti.</string>
+    <string name="tap_no_share">Ükski selle telefoni rakendus ei saa seda jagada. Kasuta selle asemel valikut Kopeeri.</string>
+    <string name="tap_no_email">E-posti rakendust ei leitud. Võid meile kirjutada aadressil %1$s</string>
+    <string name="tap_no_play_store">Google Plays avamine ebaõnnestus. Veendu, et rakendus Play Store on sisse lülitatud, ja proovi uuesti.</string>
+    <string name="tap_no_file_picker">Ükski selle telefoni rakendus ei saa faile valida ega salvestada.</string>
+    <string name="tap_no_settings">Seadete avamine ebaõnnestus. Lülita VibeBuildi märguanded sisse oma telefoni rakenduses Seaded.</string>
+    <string name="tap_project_load_failed">Selle rakenduse laadimine ebaõnnestus. Kontrolli oma ühendust ja proovi uuesti.</string>
+    <string name="tap_project_gone">See rakendus pole enam saadaval. See võib olla kustutatud.</string>
+    <string name="tap_preview_load_failed">Eelvaadet ei laaditud. Kontrolli oma ühendust ja puuduta valikut Laadi uuesti.</string>
+    <string name="tap_refresh_failed">Värskendamine ebaõnnestus. Kontrolli oma ühendust ja proovi uuesti.</string>
+</resources>

@@ -48,11 +48,9 @@ fun FirstVisitorKit(url: String, visits: AppVisits?, modifier: Modifier = Modifi
     LaunchedEffect(link) { if (qr != null) FirebaseAnalyticsHelper.logShareChannel("qr_shown") }
 
     fun open(target: String, channel: String) {
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(target)))
+        // no browser or app can take the link: a message instead of nothing
+        if (com.kreativekoala.vibecoder.util.TapFeedback.open(context, Intent(Intent.ACTION_VIEW, Uri.parse(target)), "share_kit_$channel")) {
             FirebaseAnalyticsHelper.logShareChannel(channel)
-        } catch (_: ActivityNotFoundException) {
-            // no browser or app can take the link; nothing else to do
         }
     }
 

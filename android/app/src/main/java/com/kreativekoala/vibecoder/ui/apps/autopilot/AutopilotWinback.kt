@@ -86,8 +86,12 @@ internal fun AutopilotWinbackOffer(projectId: String, active: Boolean, winback: 
         Text(stringResource(R.string.winback_terms, terms.freeDays, terms.price), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         Button(
             onClick = {
-                val act = context.findActivity() ?: return@Button
                 if (busy) return@Button
+                val act = context.findActivity() ?: run {
+                    com.kreativekoala.vibecoder.util.TapFeedback.show(context, R.string.paywall_error_purchase)
+                    com.kreativekoala.vibecoder.util.TapFeedback.report("winback_purchase_not_started", "no_activity")
+                    return@Button
+                }
                 busy = true
                 winback.report(WinbackOffer.EVENT_CLICKED, mapOf("where" to "autopilot"))
                 Purchases.sharedInstance.purchaseWith(
@@ -95,7 +99,10 @@ internal fun AutopilotWinbackOffer(projectId: String, active: Boolean, winback: 
                     onError = { error, userCancelled ->
                         busy = false
                         if (userCancelled) winback.report(WinbackOffer.EVENT_DISMISSED, mapOf("where" to "play_sheet"))
-                        else winback.report(WinbackOffer.EVENT_PURCHASE_FAILED, mapOf("code" to error.code.name))
+                        else {
+                            winback.report(WinbackOffer.EVENT_PURCHASE_FAILED, mapOf("code" to error.code.name))
+                            com.kreativekoala.vibecoder.util.TapFeedback.show(context, R.string.paywall_error_purchase)
+                        }
                     },
                     onSuccess = { _, customerInfo ->
                         busy = false

@@ -76,8 +76,13 @@ data class ProjectDetailUiState(
     /** A finished change, publish or APK export waiting to be shown on this screen once it is in front and calm (see EnjoyMoment). */
     val pendingEnjoy: com.kreativekoala.vibecoder.util.EnjoyMoment.Pending? = null,
     /** The server offers quick edit (GET api/projects/modes); off = visual edit as before. */
-    val quickEdit: Boolean = false
+    val quickEdit: Boolean = false,
+    /** Why the screen has no app to show after a load: the screen says so with a way out instead of staying blank. */
+    val loadProblem: ProjectLoadProblem? = null
 )
+
+/** A load that left the screen with no app: [FAILED] (network, server) can be retried; [MISSING] is gone for good. */
+enum class ProjectLoadProblem { FAILED, MISSING }
 
 @HiltViewModel
 class ProjectDetailViewModel @Inject constructor(
@@ -97,14 +102,15 @@ class ProjectDetailViewModel @Inject constructor(
     fun loadProject(projectId: String) {
         viewModelScope.launch { _uiState.update { it.copy(quickEdit = buildModes.refresh().quickEdit) } }
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update { it.copy(isLoading = true, loadProblem = null) }
 
             try {
                 val project = projectRepository.getProject(projectId)
                 Log.d("ProjectDetail", "Loaded project: ${project?.title}, bundle present: ${project?.bundle != null}, bundle length: ${project?.bundle?.length ?: 0}")
                 // A change sent earlier whose end was never seen (the app was closed): ask about it instead of offering the words again.
                 val interrupted = project?.let { p -> UnsentTweak.inFlight(appContext, p.id) }
-                _uiState.update { it.copy(project = project, isLoading = false, tweakDraft = if (interrupted != null) null else project?.let { p -> UnsentTweak.of(appContext, p.id) }) }
+                // no app in the answer: the screen says it is gone instead of showing nothing under the title bar
+                _uiState.update { it.copy(project = project, isLoading = false, loadProblem = if (project == null) ProjectLoadProblem.MISSING else null, tweakDraft = if (interrupted != null) null else project?.let { p -> UnsentTweak.of(appContext, p.id) }) }
                 if (project != null && interrupted != null && !_uiState.value.isTweaking) followInterrupted(project.id, interrupted)
 
                 // Check deploy status now that project is loaded
@@ -125,8 +131,10 @@ class ProjectDetailViewModel @Inject constructor(
                 if (project != null) loadVersionNumber()
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "Failed to load project: ${e.message}", e)
+                // With no app on screen the failure is shown in place, with Retry (the old dialog left a blank page behind it).
                 _uiState.update {
-                    it.copy(isLoading = false, errorMessage = e.message)
+                    if (it.project == null) it.copy(isLoading = false, loadProblem = if ((e as? retrofit2.HttpException)?.code() == 404) ProjectLoadProblem.MISSING else ProjectLoadProblem.FAILED)
+                    else it.copy(isLoading = false, errorMessage = e.message?.takeIf { m -> m.isNotBlank() } ?: appContext.appString(R.string.tap_project_load_failed))
                 }
             }
         }
@@ -167,7 +175,7 @@ class ProjectDetailViewModel @Inject constructor(
         }
 
         // No URL — auto-deploy a temp preview
-        val userId = authRepository.currentUser?.uid ?: return
+        val userId = authRepository.currentUser?.uid ?: run { signedOut(); return }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingPreview = true) }
 
@@ -282,7 +290,7 @@ class ProjectDetailViewModel @Inject constructor(
 
     fun deployProject(subdomain: String, via: String? = NextStep.VIA_MANUAL, autoNameFrom: String? = null) {
         val project = _uiState.value.project ?: return
-        val userId = authRepository.currentUser?.uid ?: return
+        val userId = authRepository.currentUser?.uid ?: run { signedOut(); return }
 
         val publishStartedAt = System.currentTimeMillis()
         viewModelScope.launch {
@@ -343,6 +351,11 @@ class ProjectDetailViewModel @Inject constructor(
 
     fun clearError() {
         _uiState.update { it.copy(errorMessage = null) }
+    }
+
+    /** A tap that needs the account found the session gone: say so instead of doing nothing. */
+    private fun signedOut() {
+        _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_sign_in_changes), showDeployDialog = false) }
     }
 
     // MARK: - Tweak
@@ -566,9 +579,9 @@ class ProjectDetailViewModel @Inject constructor(
     }
 
     fun showVersionHistory() {
-        _uiState.update { it.copy(showVersionHistory = true, isLoadingVersions = true) }
-
+        // no app: nothing to list (the sheet would otherwise spin forever)
         val projectId = _uiState.value.project?.id ?: return
+        _uiState.update { it.copy(showVersionHistory = true, isLoadingVersions = true) }
 
         viewModelScope.launch {
             try {
@@ -594,7 +607,7 @@ class ProjectDetailViewModel @Inject constructor(
 
     fun revertToVersion(sha: String) {
         val projectId = _uiState.value.project?.id ?: return
-        val userId = authRepository.currentUser?.uid ?: return
+        val userId = authRepository.currentUser?.uid ?: run { signedOut(); return }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isReverting = true) }

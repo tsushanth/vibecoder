@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Asnjë aplikacion në këtë telefon nuk mund ta hapë këtë lidhje. Aktivizo ose instalo një shfletues uebi dhe provo përsëri.</string>
+    <string name="tap_no_share">Asnjë aplikacion në këtë telefon nuk mund ta ndajë këtë. Përdor Kopjo.</string>
+    <string name="tap_no_email">Nuk u gjet asnjë aplikacion email-i. Mund të na shkruash te %1$s</string>
+    <string name="tap_no_play_store">Google Play nuk u hap. Kontrollo që aplikacioni Play Store të jetë i aktivizuar dhe provo përsëri.</string>
+    <string name="tap_no_file_picker">Asnjë aplikacion në këtë telefon nuk mund të zgjedhë ose ruajë skedarë.</string>
+    <string name="tap_no_settings">Cilësimet nuk u hapën. Aktivizo njoftimet për VibeBuild te aplikacioni Cilësimet i telefonit.</string>
+    <string name="tap_project_load_failed">Ky aplikacion nuk u ngarkua. Kontrollo lidhjen dhe provo përsëri.</string>
+    <string name="tap_project_gone">Ky aplikacion nuk është më i disponueshëm. Mund të jetë fshirë.</string>
+    <string name="tap_preview_load_failed">Pamja paraprake nuk u ngarkua. Kontrollo lidhjen dhe trokit te Ringarko.</string>
+    <string name="tap_refresh_failed">Rifreskimi nuk u krye. Kontrollo lidhjen dhe provo përsëri.</string>
+</resources>

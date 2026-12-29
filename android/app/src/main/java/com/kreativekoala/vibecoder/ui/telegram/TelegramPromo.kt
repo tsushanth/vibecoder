@@ -53,11 +53,8 @@ object TelegramBot {
     fun open(context: Context, payload: String) {
         PromoEvents.surfaceForPayload(payload)?.let { PromoEvents.tap(it) }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_OPENED, true).apply()
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url(payload))))
-        } catch (e: ActivityNotFoundException) {
-            // no browser and no Telegram: nothing to open
-        }
+        // no browser and no Telegram: a message instead of nothing
+        com.kreativekoala.vibecoder.util.TapFeedback.open(context, Intent(Intent.ACTION_VIEW, Uri.parse(url(payload))), "telegram")
     }
 
     fun hasOpened(context: Context): Boolean =

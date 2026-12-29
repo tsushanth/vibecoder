@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Mikään tämän puhelimen sovellus ei voi avata tätä linkkiä. Ota käyttöön tai asenna verkkoselain ja yritä uudelleen.</string>
+    <string name="tap_no_share">Mikään tämän puhelimen sovellus ei voi jakaa tätä. Käytä sen sijaan Kopioi-toimintoa.</string>
+    <string name="tap_no_email">Sähköpostisovellusta ei löytynyt. Voit kirjoittaa meille osoitteeseen %1$s</string>
+    <string name="tap_no_play_store">Google Playta ei voitu avata. Tarkista, että Play Kauppa -sovellus on käytössä, ja yritä uudelleen.</string>
+    <string name="tap_no_file_picker">Mikään tämän puhelimen sovellus ei voi valita tai tallentaa tiedostoja.</string>
+    <string name="tap_no_settings">Asetuksia ei voitu avata. Ota VibeBuildin ilmoitukset käyttöön puhelimen Asetukset-sovelluksessa.</string>
+    <string name="tap_project_load_failed">Sovelluksen lataaminen epäonnistui. Tarkista yhteytesi ja yritä uudelleen.</string>
+    <string name="tap_project_gone">Tämä sovellus ei ole enää saatavilla. Se on voitu poistaa.</string>
+    <string name="tap_preview_load_failed">Esikatselu ei latautunut. Tarkista yhteytesi ja napauta Lataa uudelleen.</string>
+    <string name="tap_refresh_failed">Päivittäminen epäonnistui. Tarkista yhteytesi ja yritä uudelleen.</string>
+</resources>

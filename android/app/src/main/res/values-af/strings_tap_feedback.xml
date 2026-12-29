@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">Geen program op hierdie foon kan hierdie skakel oopmaak nie. Skakel \'n webblaaier aan of installeer een en probeer dan weer.</string>
+    <string name="tap_no_share">Geen program op hierdie foon kan dit deel nie. Gebruik eerder Kopieer.</string>
+    <string name="tap_no_email">Geen e-posprogram gevind nie. Jy kan vir ons skryf by %1$s</string>
+    <string name="tap_no_play_store">Kon nie Google Play oopmaak nie. Maak seker die Play Store-program is aangeskakel en probeer dan weer.</string>
+    <string name="tap_no_file_picker">Geen program op hierdie foon kan lêers kies of stoor nie.</string>
+    <string name="tap_no_settings">Kon nie Instellings oopmaak nie. Skakel kennisgewings vir VibeBuild aan in jou foon se Instellings-program.</string>
+    <string name="tap_project_load_failed">Kon nie hierdie program laai nie. Gaan jou verbinding na en probeer weer.</string>
+    <string name="tap_project_gone">Hierdie program is nie meer beskikbaar nie. Dit is dalk uitgevee.</string>
+    <string name="tap_preview_load_failed">Die voorskou het nie gelaai nie. Gaan jou verbinding na en tik dan Herlaai.</string>
+    <string name="tap_refresh_failed">Kon nie verfris nie. Gaan jou verbinding na en probeer weer.</string>
+</resources>

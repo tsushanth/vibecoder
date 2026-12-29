@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tap_no_browser">이 휴대전화에서 이 링크를 열 수 있는 앱이 없어요. 웹브라우저를 사용 설정하거나 설치한 후 다시 시도해 주세요.</string>
+    <string name="tap_no_share">이 휴대전화에서 이 내용을 공유할 수 있는 앱이 없어요. 대신 복사를 사용해 보세요.</string>
+    <string name="tap_no_email">이메일 앱을 찾을 수 없어요. 아래 주소로 문의해 주세요: %1$s</string>
+    <string name="tap_no_play_store">Google Play를 열 수 없어요. Play Store 앱이 사용 설정되어 있는지 확인한 후 다시 시도해 주세요.</string>
+    <string name="tap_no_file_picker">이 휴대전화에서 파일을 선택하거나 저장할 수 있는 앱이 없어요.</string>
+    <string name="tap_no_settings">설정을 열 수 없어요. 휴대전화의 설정 앱에서 VibeBuild 알림을 사용 설정해 주세요.</string>
+    <string name="tap_project_load_failed">이 앱을 불러올 수 없어요. 연결 상태를 확인한 후 다시 시도해 주세요.</string>
+    <string name="tap_project_gone">이 앱을 더 이상 사용할 수 없어요. 삭제되었을 수 있어요.</string>
+    <string name="tap_preview_load_failed">미리보기를 불러오지 못했어요. 연결 상태를 확인한 후 새로고침을 탭하세요.</string>
+    <string name="tap_refresh_failed">새로고침할 수 없어요. 연결 상태를 확인한 후 다시 시도해 주세요.</string>
+</resources>

@@ -19,7 +19,7 @@ object PlayStoreLinks {
     /**
      * Opens the Play listing. The market:// link goes to the Play Store app directly: without a target, phones with a second store
      * (Samsung's Galaxy Store) show an "Open with" chooser, and a rating can only be left in Play. Falls back to any market://
-     * handler, then the web listing. Returns false if nothing could be opened.
+     * handler, then the web listing. Returns false, after showing a message, if nothing could be opened.
      */
     fun openListing(context: Context): Boolean {
         for ((url, target) in attempts(context.packageName)) {
@@ -32,6 +32,9 @@ object PlayStoreLinks {
                 // no handler (Play Store missing or disabled): try the next one
             }
         }
+        // nothing could open it: say so (a tap must never do nothing, 2026-12-29)
+        TapFeedback.show(context, com.kreativekoala.vibecoder.R.string.tap_no_play_store)
+        TapFeedback.report(TapFeedback.FLOW_NO_APP, "play_listing")
         return false
     }
 }
