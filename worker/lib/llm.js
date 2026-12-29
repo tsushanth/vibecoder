@@ -204,11 +204,15 @@ export class ModelRouter {
     get spentToday() { return (this.openrouter || this.openai)?.spentToday ?? 0; }
     set spentToday(v) { const c = this.openrouter || this.openai; if (c) c.spentToday = v; }
 
-    async chat(args, fields = {}) {
+    async chat(args, fields = {}, also = null) {
         const r = this.route(args?.model);
         if (!r) throw new ProviderError(`no route for ${args?.model}`, { retryable: false });
         const t0 = this.now();
-        const line = (o) => { try { this.onCall({ route: r.name, model: r.upstream, ...fields, ...o, ms: this.now() - t0 }); } catch { /* logging never breaks a build */ } };
+        const line = (o) => {
+            const rec = { route: r.name, model: r.upstream, ...fields, ...o, ms: this.now() - t0 };
+            try { this.onCall(rec); } catch { /* logging never breaks a build */ }
+            try { also?.(rec); } catch { /* likewise */ }
+        };
         try {
             const res = await r.client.chat({ ...args, model: r.upstream });
             const u = res.usage || {};
@@ -222,13 +226,14 @@ export class ModelRouter {
 
     /**
      * The router for one build: its log lines carry `fields` (e.g. requestId). skip(model) true: the model is treated as open for this
-     * build only (the worker's skip-openrouter test flag); nothing else is changed.
+     * build only (the worker's skip-openrouter test flag); nothing else is changed. onCall(line): also gets this build's call lines
+     * (the same fields as the llm_call log line), so a build can say where its model time went.
      */
-    view({ fields = {}, skip = null } = {}) {
+    view({ fields = {}, skip = null, onCall = null } = {}) {
         const self = this;
         return {
             isOpen: (model) => (skip?.(model) ?? false) || self.isOpen(model),
-            chat: (args) => (skip?.(args?.model) ? Promise.reject(new ProviderError(`${args?.model} skipped for this build`, { retryable: false })) : self.chat(args, fields)),
+            chat: (args) => (skip?.(args?.model) ? Promise.reject(new ProviderError(`${args?.model} skipped for this build`, { retryable: false })) : self.chat(args, fields, onCall)),
             get dailyBudgetUsd() { return self.dailyBudgetUsd; },
             get spentToday() { return self.spentToday; },
         };
