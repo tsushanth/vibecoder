@@ -18,7 +18,8 @@ export async function* streamSSE(
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({ error: 'Server error' }));
-    throw new Error(err.error || `HTTP ${response.status}`);
+    // the refusal's code and status go with the message (a document refusal is shown in the page's language)
+    throw Object.assign(new Error(err.error || `HTTP ${response.status}`), { status: response.status, code: typeof err.code === 'string' ? err.code : undefined });
   }
 
   if (!response.body) {

@@ -1,0 +1,30 @@
+{
+  "slides": {
+    "picker": {
+      "app": "App",
+      "slides": "Diapositivas"
+    },
+    "hint": "¿Para qué es la presentación? ¿Quién la verá?",
+    "outlineTitle": "Tu esquema de diapositivas",
+    "build": "Crear diapositivas",
+    "present": "Presentar",
+    "downloadPptx": "Descargar PowerPoint",
+    "downloadPdf": "Descargar PDF",
+    "errors": {
+      "build": "No se pudieron crear las diapositivas. Inténtalo de nuevo.",
+      "change": "No se pudo aplicar el cambio a las diapositivas. Inténtalo de nuevo.",
+      "pdf": "No se puede crear el PDF en este momento. Inténtalo de nuevo.",
+      "notDeck": "Este proyecto no es una presentación de diapositivas"
+    },
+    "doc": {
+      "attach": "Adjuntar un documento",
+      "hint": "PDF, PowerPoint, Word o texto. Solo usamos su texto para crear; el archivo no se guarda.",
+      "errors": {
+        "type": "Adjunta un archivo PDF, PowerPoint (.pptx), Word (.docx) o de texto.",
+        "tooLarge": "Ese documento es demasiado grande. Adjunta uno de menos de 10 MB.",
+        "unreadable": "No se pudo leer el documento. Prueba con otro archivo.",
+        "empty": "No se encontró texto en ese documento (un PDF escaneado no tiene). Prueba con otro archivo."
+      }
+    }
+  }
+}

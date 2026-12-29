@@ -1,0 +1,30 @@
+{
+  "slides": {
+    "picker": {
+      "app": "Appli",
+      "slides": "Diapositives"
+    },
+    "hint": "À quoi sert la présentation ? Qui la verra ?",
+    "outlineTitle": "Votre plan de diapositives",
+    "build": "Créer les diapositives",
+    "present": "Présenter",
+    "downloadPptx": "Télécharger PowerPoint",
+    "downloadPdf": "Télécharger le PDF",
+    "errors": {
+      "build": "Les diapositives n’ont pas pu être créées. Veuillez réessayer.",
+      "change": "Impossible d’appliquer la modification aux diapositives. Veuillez réessayer.",
+      "pdf": "Le PDF ne peut pas être créé pour le moment. Veuillez réessayer.",
+      "notDeck": "Ce projet n’est pas une présentation"
+    },
+    "doc": {
+      "attach": "Joindre un document",
+      "hint": "PDF, PowerPoint, Word ou texte. Nous n’utilisons que son texte pour créer ; le fichier n’est pas conservé.",
+      "errors": {
+        "type": "Veuillez joindre un fichier PDF, PowerPoint (.pptx), Word (.docx) ou texte.",
+        "tooLarge": "Ce document est trop volumineux. Veuillez en joindre un de moins de 10 Mo.",
+        "unreadable": "Le document n’a pas pu être lu. Veuillez essayer un autre fichier.",
+        "empty": "Aucun texte n’a été trouvé dans ce document (un PDF numérisé n’en contient pas). Veuillez essayer un autre fichier."
+      }
+    }
+  }
+}

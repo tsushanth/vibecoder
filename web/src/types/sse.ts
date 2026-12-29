@@ -51,6 +51,8 @@ export interface SSEResultEvent {
   /** What the build server tried on a new app (read with readSelfTest). Only sent to a client that listed "selfTest". */
   selfTest?: unknown;
   summary?: unknown;
+  /** 'slides' when the build made a slide deck (Slides mode). */
+  outputType?: string;
 }
 
 /** A greeting or a question answered in words: nothing was built or changed. Only sent to a client that asked for answers. */

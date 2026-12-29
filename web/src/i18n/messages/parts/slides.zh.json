@@ -1,0 +1,30 @@
+{
+  "slides": {
+    "picker": {
+      "app": "应用",
+      "slides": "幻灯片"
+    },
+    "hint": "这份演示文稿是做什么用的？谁会看到它？",
+    "outlineTitle": "你的幻灯片大纲",
+    "build": "生成幻灯片",
+    "present": "演示",
+    "downloadPptx": "下载 PowerPoint",
+    "downloadPdf": "下载 PDF",
+    "errors": {
+      "build": "无法生成幻灯片。请重试。",
+      "change": "无法将更改应用到幻灯片。请重试。",
+      "pdf": "现在无法生成 PDF。请重试。",
+      "notDeck": "此项目不是幻灯片演示文稿"
+    },
+    "doc": {
+      "attach": "附加文档",
+      "hint": "支持 PDF、PowerPoint、Word 或文本。我们只使用其中的文字来生成；不会保留文件。",
+      "errors": {
+        "type": "请附加 PDF、PowerPoint (.pptx)、Word (.docx) 或文本文件。",
+        "tooLarge": "该文档太大。请附加小于 10 MB 的文档。",
+        "unreadable": "无法读取该文档。请换一个文件试试。",
+        "empty": "该文档中没有找到文字（扫描的 PDF 没有文字）。请换一个文件试试。"
+      }
+    }
+  }
+}

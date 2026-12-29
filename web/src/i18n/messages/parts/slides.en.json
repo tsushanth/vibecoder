@@ -1,0 +1,30 @@
+{
+  "slides": {
+    "picker": {
+      "app": "App",
+      "slides": "Slides"
+    },
+    "hint": "What is the deck for? Who will see it?",
+    "outlineTitle": "Your slide outline",
+    "build": "Build slides",
+    "present": "Present",
+    "downloadPptx": "Download PowerPoint",
+    "downloadPdf": "Download PDF",
+    "errors": {
+      "build": "The slides could not be made. Please try again.",
+      "change": "Could not apply the change to the slides. Please try again.",
+      "pdf": "The PDF could not be made right now. Please try again.",
+      "notDeck": "This project is not a slide deck"
+    },
+    "doc": {
+      "attach": "Attach a document",
+      "hint": "PDF, PowerPoint, Word or text. We use only its text to build; the file is not kept.",
+      "errors": {
+        "type": "Please attach a PDF, PowerPoint (.pptx), Word (.docx) or text file.",
+        "tooLarge": "That document is too large. Please attach one under 10 MB.",
+        "unreadable": "The document could not be read. Please try another file.",
+        "empty": "No text was found in that document (a scanned PDF has none). Please try another file."
+      }
+    }
+  }
+}

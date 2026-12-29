@@ -1,0 +1,30 @@
+{
+  "slides": {
+    "picker": {
+      "app": "앱",
+      "slides": "슬라이드"
+    },
+    "hint": "이 프레젠테이션은 무엇을 위한 것인가요? 누가 보나요?",
+    "outlineTitle": "슬라이드 개요",
+    "build": "슬라이드 만들기",
+    "present": "발표하기",
+    "downloadPptx": "PowerPoint 다운로드",
+    "downloadPdf": "PDF 다운로드",
+    "errors": {
+      "build": "슬라이드를 만들 수 없습니다. 다시 시도해 주세요.",
+      "change": "슬라이드에 변경 사항을 적용할 수 없습니다. 다시 시도해 주세요.",
+      "pdf": "지금은 PDF를 만들 수 없습니다. 다시 시도해 주세요.",
+      "notDeck": "이 프로젝트는 슬라이드 자료가 아닙니다"
+    },
+    "doc": {
+      "attach": "문서 첨부",
+      "hint": "PDF, PowerPoint, Word 또는 텍스트. 만들 때 텍스트만 사용하며 파일은 보관하지 않습니다.",
+      "errors": {
+        "type": "PDF, PowerPoint(.pptx), Word(.docx) 또는 텍스트 파일을 첨부해 주세요.",
+        "tooLarge": "문서가 너무 큽니다. 10MB 미만의 문서를 첨부해 주세요.",
+        "unreadable": "문서를 읽을 수 없습니다. 다른 파일을 시도해 주세요.",
+        "empty": "이 문서에서 텍스트를 찾을 수 없습니다(스캔한 PDF에는 텍스트가 없습니다). 다른 파일을 시도해 주세요."
+      }
+    }
+  }
+}
