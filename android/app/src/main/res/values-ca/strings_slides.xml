@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">App</string>
+    <string name="create_mode_slides">Diapositives</string>
+    <string name="create_slides_hint">Per a què és la presentació? Qui la veurà?</string>
+    <string name="slides_outline_title">L\'esquema de les diapositives</string>
+    <string name="slides_build">Crea les diapositives</string>
+    <string name="slides_present">Presenta</string>
+    <string name="slides_download_pptx">Baixa el PowerPoint</string>
+    <string name="slides_download_pdf">Baixa el PDF</string>
+    <string name="slides_err_build">No s\'han pogut fer les diapositives. Torna-ho a provar.</string>
+    <string name="slides_err_change">No s\'ha pogut aplicar el canvi a les diapositives. Torna-ho a provar.</string>
+    <string name="slides_err_pdf">Ara mateix no s\'ha pogut fer el PDF. Torna-ho a provar.</string>
+    <string name="slides_err_not_deck">Aquest projecte no és una presentació de diapositives</string>
+    <string name="source_doc_attach">Adjunta un document</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word o text. Només fem servir el seu text per crear; el fitxer no es guarda.</string>
+    <string name="source_doc_err_type">Adjunta un fitxer PDF, PowerPoint (.pptx), Word (.docx) o de text.</string>
+    <string name="source_doc_err_too_large">Aquest document és massa gran. Adjunta\'n un de menys de 10 MB.</string>
+    <string name="source_doc_err_unreadable">No s\'ha pogut llegir el document. Prova-ho amb un altre fitxer.</string>
+    <string name="source_doc_err_empty">No s\'ha trobat cap text en aquest document (un PDF escanejat no en té). Prova-ho amb un altre fitxer.</string>
+</resources>

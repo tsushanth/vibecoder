@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">App</string>
+    <string name="create_mode_slides">Dias</string>
+    <string name="create_slides_hint">Hvad skal præsentationen bruges til? Hvem skal se den?</string>
+    <string name="slides_outline_title">Din disposition for dias</string>
+    <string name="slides_build">Byg dias</string>
+    <string name="slides_present">Præsenter</string>
+    <string name="slides_download_pptx">Download PowerPoint</string>
+    <string name="slides_download_pdf">Download PDF</string>
+    <string name="slides_err_build">Diasene kunne ikke laves. Prøv igen.</string>
+    <string name="slides_err_change">Ændringen kunne ikke anvendes på diasene. Prøv igen.</string>
+    <string name="slides_err_pdf">PDF\'en kunne ikke laves lige nu. Prøv igen.</string>
+    <string name="slides_err_not_deck">Dette projekt er ikke en præsentation</string>
+    <string name="source_doc_attach">Vedhæft et dokument</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word eller tekst. Vi bruger kun teksten til at bygge; filen gemmes ikke.</string>
+    <string name="source_doc_err_type">Vedhæft en PDF-, PowerPoint- (.pptx), Word- (.docx) eller tekstfil.</string>
+    <string name="source_doc_err_too_large">Dokumentet er for stort. Vedhæft et på under 10 MB.</string>
+    <string name="source_doc_err_unreadable">Dokumentet kunne ikke læses. Prøv en anden fil.</string>
+    <string name="source_doc_err_empty">Der blev ikke fundet nogen tekst i dokumentet (en scannet PDF har ingen). Prøv en anden fil.</string>
+</resources>

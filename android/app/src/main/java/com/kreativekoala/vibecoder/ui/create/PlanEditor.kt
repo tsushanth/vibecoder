@@ -17,7 +17,7 @@ import com.kreativekoala.vibecoder.ui.theme.*
 
 /** The outline in editable form: what the app is, its features (change, remove, add), its style. */
 @Composable
-fun PlanEditor(plan: BuildPlan, onBuild: (BuildPlan) -> Unit, onCancel: () -> Unit) {
+fun PlanEditor(plan: BuildPlan, onBuild: (BuildPlan) -> Unit, onCancel: () -> Unit, @androidx.annotation.StringRes buildLabel: Int = R.string.plan_edit_build) {
     var summary by rememberSaveable { mutableStateOf(plan.summary) }
     val features = remember { mutableStateListOf<String>().apply { addAll(plan.features.orEmpty()) } }
     var extra by rememberSaveable { mutableStateOf("") }
@@ -59,7 +59,7 @@ fun PlanEditor(plan: BuildPlan, onBuild: (BuildPlan) -> Unit, onCancel: () -> Un
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { draft?.let(onBuild) }, enabled = draft != null, colors = ButtonDefaults.buttonColors(containerColor = VibePurple)) {
-                Text(stringResource(R.string.plan_edit_build))
+                Text(stringResource(buildLabel))
             }
             OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.plan_edit_cancel), color = TextSecondary) }
         }

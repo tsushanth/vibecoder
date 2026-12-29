@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">កម្មវិធី</string>
+    <string name="create_mode_slides">ស្លាយ</string>
+    <string name="create_slides_hint">បទបង្ហាញនេះសម្រាប់អ្វី? តើអ្នកណានឹងមើលវា?</string>
+    <string name="slides_outline_title">គ្រោងស្លាយរបស់អ្នក</string>
+    <string name="slides_build">បង្កើតស្លាយ</string>
+    <string name="slides_present">បង្ហាញ</string>
+    <string name="slides_download_pptx">ទាញយក PowerPoint</string>
+    <string name="slides_download_pdf">ទាញយក PDF</string>
+    <string name="slides_err_build">មិនអាចបង្កើតស្លាយបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="slides_err_change">មិនអាចអនុវត្តការផ្លាស់ប្តូរលើស្លាយបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="slides_err_pdf">មិនអាចបង្កើត PDF បានទេនៅពេលនេះ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="slides_err_not_deck">គម្រោងនេះមិនមែនជាបទបង្ហាញស្លាយទេ</string>
+    <string name="source_doc_attach">ភ្ជាប់ឯកសារ</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ឬអត្ថបទ។ យើងប្រើតែអត្ថបទរបស់វាដើម្បីបង្កើត ហើយមិនរក្សាទុកឯកសារទេ។</string>
+    <string name="source_doc_err_type">សូមភ្ជាប់ឯកសារ PDF, PowerPoint (.pptx), Word (.docx) ឬឯកសារអត្ថបទ។</string>
+    <string name="source_doc_err_too_large">ឯកសារនោះធំពេក។ សូមភ្ជាប់ឯកសារដែលតូចជាង 10 MB។</string>
+    <string name="source_doc_err_unreadable">មិនអាចអានឯកសារបានទេ។ សូមសាកល្បងឯកសារផ្សេង។</string>
+    <string name="source_doc_err_empty">រកមិនឃើញអត្ថបទក្នុងឯកសារនោះទេ (PDF ដែលស្កេនគ្មានអត្ថបទ)។ សូមសាកល្បងឯកសារផ្សេង។</string>
+</resources>

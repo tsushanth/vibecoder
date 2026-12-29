@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Lietotne</string>
+    <string name="create_mode_slides">Slaidi</string>
+    <string name="create_slides_hint">Kam paredzēta prezentācija? Kas to redzēs?</string>
+    <string name="slides_outline_title">Jūsu slaidu plāns</string>
+    <string name="slides_build">Izveidot slaidus</string>
+    <string name="slides_present">Prezentēt</string>
+    <string name="slides_download_pptx">Lejupielādēt PowerPoint</string>
+    <string name="slides_download_pdf">Lejupielādēt PDF</string>
+    <string name="slides_err_build">Slaidus neizdevās izveidot. Lūdzu, mēģiniet vēlreiz.</string>
+    <string name="slides_err_change">Izmaiņas neizdevās piemērot slaidiem. Lūdzu, mēģiniet vēlreiz.</string>
+    <string name="slides_err_pdf">PDF pašlaik neizdevās izveidot. Lūdzu, mēģiniet vēlreiz.</string>
+    <string name="slides_err_not_deck">Šis projekts nav slaidu prezentācija</string>
+    <string name="source_doc_attach">Pievienot dokumentu</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word vai teksts. Veidošanai izmantojam tikai tā tekstu; fails netiek glabāts.</string>
+    <string name="source_doc_err_type">Lūdzu, pievienojiet PDF, PowerPoint (.pptx), Word (.docx) vai teksta failu.</string>
+    <string name="source_doc_err_too_large">Dokuments ir pārāk liels. Lūdzu, pievienojiet dokumentu, kas mazāks par 10 MB.</string>
+    <string name="source_doc_err_unreadable">Dokumentu neizdevās nolasīt. Lūdzu, izmēģiniet citu failu.</string>
+    <string name="source_doc_err_empty">Šajā dokumentā netika atrasts teksts (skenētam PDF tā nav). Lūdzu, izmēģiniet citu failu.</string>
+</resources>

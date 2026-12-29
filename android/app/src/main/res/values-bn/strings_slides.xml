@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">অ্যাপ</string>
+    <string name="create_mode_slides">স্লাইড</string>
+    <string name="create_slides_hint">এই স্লাইড ডেকটি কীসের জন্য? কারা এটি দেখবে?</string>
+    <string name="slides_outline_title">আপনার স্লাইডের রূপরেখা</string>
+    <string name="slides_build">স্লাইড তৈরি করুন</string>
+    <string name="slides_present">উপস্থাপন করুন</string>
+    <string name="slides_download_pptx">PowerPoint ডাউনলোড করুন</string>
+    <string name="slides_download_pdf">PDF ডাউনলোড করুন</string>
+    <string name="slides_err_build">স্লাইডগুলি তৈরি করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="slides_err_change">স্লাইডে পরিবর্তনটি প্রয়োগ করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="slides_err_pdf">এখন PDF তৈরি করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="slides_err_not_deck">এই প্রজেক্টটি স্লাইড ডেক নয়</string>
+    <string name="source_doc_attach">একটি ডকুমেন্ট সংযুক্ত করুন</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word বা টেক্সট। তৈরি করতে আমরা শুধু এর টেক্সট ব্যবহার করি; ফাইলটি রাখা হয় না।</string>
+    <string name="source_doc_err_type">একটি PDF, PowerPoint (.pptx), Word (.docx) বা টেক্সট ফাইল সংযুক্ত করুন।</string>
+    <string name="source_doc_err_too_large">ডকুমেন্টটি অনেক বড়। 10 MB-এর কম একটি সংযুক্ত করুন।</string>
+    <string name="source_doc_err_unreadable">ডকুমেন্টটি পড়া যায়নি। অন্য একটি ফাইল চেষ্টা করুন।</string>
+    <string name="source_doc_err_empty">ওই ডকুমেন্টে কোনো টেক্সট পাওয়া যায়নি (স্ক্যান করা PDF-এ টেক্সট থাকে না)। অন্য একটি ফাইল চেষ্টা করুন।</string>
+</resources>

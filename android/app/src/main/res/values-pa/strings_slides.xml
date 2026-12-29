@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">ਐਪ</string>
+    <string name="create_mode_slides">ਸਲਾਈਡਾਂ</string>
+    <string name="create_slides_hint">ਇਹ ਡੈੱਕ ਕਿਸ ਲਈ ਹੈ? ਇਸਨੂੰ ਕੌਣ ਦੇਖੇਗਾ?</string>
+    <string name="slides_outline_title">ਤੁਹਾਡੀ ਸਲਾਈਡ ਰੂਪ-ਰੇਖਾ</string>
+    <string name="slides_build">ਸਲਾਈਡਾਂ ਬਣਾਓ</string>
+    <string name="slides_present">ਪੇਸ਼ ਕਰੋ</string>
+    <string name="slides_download_pptx">PowerPoint ਡਾਊਨਲੋਡ ਕਰੋ</string>
+    <string name="slides_download_pdf">PDF ਡਾਊਨਲੋਡ ਕਰੋ</string>
+    <string name="slides_err_build">ਸਲਾਈਡਾਂ ਨਹੀਂ ਬਣਾਈਆਂ ਜਾ ਸਕੀਆਂ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="slides_err_change">ਸਲਾਈਡਾਂ \'ਤੇ ਬਦਲਾਅ ਲਾਗੂ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="slides_err_pdf">ਇਸ ਵੇਲੇ PDF ਨਹੀਂ ਬਣਾਈ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="slides_err_not_deck">ਇਹ ਪ੍ਰੋਜੈਕਟ ਸਲਾਈਡ ਡੈੱਕ ਨਹੀਂ ਹੈ</string>
+    <string name="source_doc_attach">ਦਸਤਾਵੇਜ਼ ਨੱਥੀ ਕਰੋ</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ਜਾਂ ਟੈਕਸਟ। ਬਣਾਉਣ ਲਈ ਅਸੀਂ ਸਿਰਫ਼ ਇਸਦਾ ਟੈਕਸਟ ਵਰਤਦੇ ਹਾਂ; ਫ਼ਾਈਲ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ।</string>
+    <string name="source_doc_err_type">ਕਿਰਪਾ ਕਰਕੇ PDF, PowerPoint (.pptx), Word (.docx) ਜਾਂ ਟੈਕਸਟ ਫ਼ਾਈਲ ਨੱਥੀ ਕਰੋ।</string>
+    <string name="source_doc_err_too_large">ਉਹ ਦਸਤਾਵੇਜ਼ ਬਹੁਤ ਵੱਡਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ 10 MB ਤੋਂ ਛੋਟਾ ਦਸਤਾਵੇਜ਼ ਨੱਥੀ ਕਰੋ।</string>
+    <string name="source_doc_err_unreadable">ਦਸਤਾਵੇਜ਼ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਫ਼ਾਈਲ ਅਜ਼ਮਾਓ।</string>
+    <string name="source_doc_err_empty">ਉਸ ਦਸਤਾਵੇਜ਼ ਵਿੱਚ ਕੋਈ ਟੈਕਸਟ ਨਹੀਂ ਮਿਲਿਆ (ਸਕੈਨ ਕੀਤੀ PDF ਵਿੱਚ ਟੈਕਸਟ ਨਹੀਂ ਹੁੰਦਾ)। ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਫ਼ਾਈਲ ਅਜ਼ਮਾਓ।</string>
+</resources>

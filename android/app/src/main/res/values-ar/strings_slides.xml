@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">تطبيق</string>
+    <string name="create_mode_slides">شرائح</string>
+    <string name="create_slides_hint">ما الغرض من العرض التقديمي؟ ومن سيشاهده؟</string>
+    <string name="slides_outline_title">مخطط الشرائح</string>
+    <string name="slides_build">أنشئ الشرائح</string>
+    <string name="slides_present">اعرض</string>
+    <string name="slides_download_pptx">تنزيل PowerPoint</string>
+    <string name="slides_download_pdf">تنزيل PDF</string>
+    <string name="slides_err_build">تعذّر إنشاء الشرائح. يُرجى المحاولة مرة أخرى.</string>
+    <string name="slides_err_change">تعذّر تطبيق التغيير على الشرائح. يُرجى المحاولة مرة أخرى.</string>
+    <string name="slides_err_pdf">تعذّر إنشاء ملف PDF الآن. يُرجى المحاولة مرة أخرى.</string>
+    <string name="slides_err_not_deck">هذا المشروع ليس عرض شرائح</string>
+    <string name="source_doc_attach">إرفاق مستند</string>
+    <string name="source_doc_hint">PDF أو PowerPoint أو Word أو نص. نستخدم نصه فقط للإنشاء؛ ولا نحتفظ بالملف.</string>
+    <string name="source_doc_err_type">يُرجى إرفاق ملف PDF أو PowerPoint (.pptx) أو Word (.docx) أو ملف نصي.</string>
+    <string name="source_doc_err_too_large">هذا المستند كبير جدًا. يُرجى إرفاق مستند أصغر من 10 MB.</string>
+    <string name="source_doc_err_unreadable">تعذّرت قراءة المستند. يُرجى تجربة ملف آخر.</string>
+    <string name="source_doc_err_empty">لم يُعثر على أي نص في هذا المستند (ملف PDF الممسوح ضوئيًا لا يحتوي على نص). يُرجى تجربة ملف آخر.</string>
+</resources>

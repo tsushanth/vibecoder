@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Ilova</string>
+    <string name="create_mode_slides">Slaydlar</string>
+    <string name="create_slides_hint">Taqdimot nima uchun? Uni kim ko‘radi?</string>
+    <string name="slides_outline_title">Slaydlaringiz rejasi</string>
+    <string name="slides_build">Slaydlarni yaratish</string>
+    <string name="slides_present">Namoyish qilish</string>
+    <string name="slides_download_pptx">PowerPoint yuklab olish</string>
+    <string name="slides_download_pdf">PDF yuklab olish</string>
+    <string name="slides_err_build">Slaydlarni yaratib bo‘lmadi. Qayta urinib ko‘ring.</string>
+    <string name="slides_err_change">O‘zgarishni slaydlarga qo‘llab bo‘lmadi. Qayta urinib ko‘ring.</string>
+    <string name="slides_err_pdf">Hozir PDF yaratib bo‘lmadi. Qayta urinib ko‘ring.</string>
+    <string name="slides_err_not_deck">Bu loyiha slayd taqdimoti emas</string>
+    <string name="source_doc_attach">Hujjat biriktirish</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word yoki matn. Yaratish uchun faqat uning matnidan foydalanamiz; fayl saqlanmaydi.</string>
+    <string name="source_doc_err_type">PDF, PowerPoint (.pptx), Word (.docx) yoki matn faylini biriktiring.</string>
+    <string name="source_doc_err_too_large">Bu hujjat juda katta. 10 MB dan kichik hujjat biriktiring.</string>
+    <string name="source_doc_err_unreadable">Hujjatni o‘qib bo‘lmadi. Boshqa faylni sinab ko‘ring.</string>
+    <string name="source_doc_err_empty">Bu hujjatda matn topilmadi (skanerlangan PDF da matn bo‘lmaydi). Boshqa faylni sinab ko‘ring.</string>
+</resources>

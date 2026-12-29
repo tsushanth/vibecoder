@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Aplikazioa</string>
+    <string name="create_mode_slides">Diapositibak</string>
+    <string name="create_slides_hint">Zertarako da aurkezpena? Nork ikusiko du?</string>
+    <string name="slides_outline_title">Zure diapositiben eskema</string>
+    <string name="slides_build">Sortu diapositibak</string>
+    <string name="slides_present">Aurkeztu</string>
+    <string name="slides_download_pptx">Deskargatu PowerPoint</string>
+    <string name="slides_download_pdf">Deskargatu PDFa</string>
+    <string name="slides_err_build">Ezin izan dira diapositibak egin. Saiatu berriro.</string>
+    <string name="slides_err_change">Ezin izan da aldaketa diapositibetan aplikatu. Saiatu berriro.</string>
+    <string name="slides_err_pdf">Ezin izan da PDFa egin oraintxe. Saiatu berriro.</string>
+    <string name="slides_err_not_deck">Proiektu hau ez da diapositiba-aurkezpen bat</string>
+    <string name="source_doc_attach">Erantsi dokumentu bat</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word edo testua. Haren testua bakarrik erabiltzen dugu sortzeko; fitxategia ez da gordetzen.</string>
+    <string name="source_doc_err_type">Erantsi PDF, PowerPoint (.pptx), Word (.docx) edo testu-fitxategi bat.</string>
+    <string name="source_doc_err_too_large">Dokumentu hori handiegia da. Erantsi 10 MB baino txikiagoa den bat.</string>
+    <string name="source_doc_err_unreadable">Ezin izan da dokumentua irakurri. Saiatu beste fitxategi batekin.</string>
+    <string name="source_doc_err_empty">Ez da testurik aurkitu dokumentu horretan (eskaneatutako PDF batek ez du). Saiatu beste fitxategi batekin.</string>
+</resources>

@@ -78,9 +78,9 @@ class ProjectRepository @Inject constructor(
     suspend fun plan(prompt: String): BuildPlan? = (planAttempt(prompt) as? PlanAttempt.Ready)?.plan
 
     /** One try of the plan step; a 503 the server marks as worth one more try comes back as [PlanAttempt.RetryAfter] (see PlanRetry). */
-    suspend fun planAttempt(prompt: String): PlanAttempt {
+    suspend fun planAttempt(prompt: String, outputType: String? = null): PlanAttempt {
         return try {
-            val r = api.planProject(PlanRequest(prompt))
+            val r = api.planProject(PlanRequest(prompt, outputType))
             val plan = if (r.success) r.plan?.takeIf { it.summary.isNotBlank() || !it.features.isNullOrEmpty() } else null
             if (plan != null) PlanAttempt.Ready(plan) else PlanAttempt.Failed
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -171,7 +171,10 @@ class ProjectRepository @Inject constructor(
         userId: String,
         userName: String? = null,
         referenceImage: String? = null,
-        editedPlan: BuildPlan? = null
+        editedPlan: BuildPlan? = null,
+        /** "slides" for a deck; null = an app (left out of the request). */
+        outputType: String? = null,
+        sourceDoc: SourceDoc? = null
     ): Flow<SseEvent> {
         val request = GenerateRequest(
             prompt = prompt,
@@ -179,7 +182,9 @@ class ProjectRepository @Inject constructor(
             userName = userName,
             referenceImage = referenceImage,
             approvedPlan = editedPlan,
-            planEdited = if (editedPlan != null) true else null
+            planEdited = if (editedPlan != null) true else null,
+            outputType = outputType,
+            sourceDoc = sourceDoc
         )
         val jsonBody = gson.toJson(request)
         return sseStreamReader.stream(

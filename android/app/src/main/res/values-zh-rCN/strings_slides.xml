@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">应用</string>
+    <string name="create_mode_slides">幻灯片</string>
+    <string name="create_slides_hint">这份演示文稿是做什么用的？谁会看到它？</string>
+    <string name="slides_outline_title">你的幻灯片大纲</string>
+    <string name="slides_build">制作幻灯片</string>
+    <string name="slides_present">放映</string>
+    <string name="slides_download_pptx">下载 PowerPoint</string>
+    <string name="slides_download_pdf">下载 PDF</string>
+    <string name="slides_err_build">无法制作幻灯片，请重试。</string>
+    <string name="slides_err_change">无法将更改应用到幻灯片，请重试。</string>
+    <string name="slides_err_pdf">目前无法生成 PDF，请重试。</string>
+    <string name="slides_err_not_deck">此项目不是幻灯片演示文稿</string>
+    <string name="source_doc_attach">附加文档</string>
+    <string name="source_doc_hint">PDF、PowerPoint、Word 或文本。我们只使用其中的文字来制作，不会保留文件。</string>
+    <string name="source_doc_err_type">请附加 PDF、PowerPoint (.pptx)、Word (.docx) 或文本文件。</string>
+    <string name="source_doc_err_too_large">该文档太大，请附加小于 10 MB 的文档。</string>
+    <string name="source_doc_err_unreadable">无法读取该文档，请尝试其他文件。</string>
+    <string name="source_doc_err_empty">该文档中未找到文字（扫描的 PDF 没有文字），请尝试其他文件。</string>
+</resources>

@@ -205,7 +205,11 @@ data class GenerateRequest(
     val capabilities: List<String> = BUILD_CAPABILITIES,
     /** An outline the person changed before Build (sent with planEdited = true); the server checks it like the request. Null = left out. */
     val approvedPlan: BuildPlan? = null,
-    val planEdited: Boolean? = null
+    val planEdited: Boolean? = null,
+    /** "slides" builds a slide deck instead of an app; null (left out) = an app, as before. */
+    val outputType: String? = null,
+    /** A document whose text the build uses (the server keeps only the text, never the file); null = left out. */
+    val sourceDoc: SourceDoc? = null
 )
 
 data class TweakRequest(

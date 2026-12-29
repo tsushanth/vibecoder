@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">යෙදුම</string>
+    <string name="create_mode_slides">ස්ලයිඩ</string>
+    <string name="create_slides_hint">මෙම ඉදිරිපත් කිරීම කුමක් සඳහාද? එය දකින්නේ කවුද?</string>
+    <string name="slides_outline_title">ඔබේ ස්ලයිඩ දළ සටහන</string>
+    <string name="slides_build">ස්ලයිඩ සාදන්න</string>
+    <string name="slides_present">ඉදිරිපත් කරන්න</string>
+    <string name="slides_download_pptx">PowerPoint බාගන්න</string>
+    <string name="slides_download_pdf">PDF බාගන්න</string>
+    <string name="slides_err_build">ස්ලයිඩ සෑදිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="slides_err_change">ස්ලයිඩවලට වෙනස යෙදිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="slides_err_pdf">දැන් PDF සෑදිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="slides_err_not_deck">මෙම ව්‍යාපෘතිය ස්ලයිඩ ඉදිරිපත් කිරීමක් නොවේ</string>
+    <string name="source_doc_attach">ලේඛනයක් අමුණන්න</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word හෝ පෙළ. සෑදීමට අපි එහි පෙළ පමණක් භාවිත කරමු; ගොනුව තබා නොගනී.</string>
+    <string name="source_doc_err_type">කරුණාකර PDF, PowerPoint (.pptx), Word (.docx) හෝ පෙළ ගොනුවක් අමුණන්න.</string>
+    <string name="source_doc_err_too_large">එම ලේඛනය ඉතා විශාලයි. කරුණාකර 10 MB ට අඩු එකක් අමුණන්න.</string>
+    <string name="source_doc_err_unreadable">ලේඛනය කියවිය නොහැකි විය. කරුණාකර වෙනත් ගොනුවක් උත්සාහ කරන්න.</string>
+    <string name="source_doc_err_empty">එම ලේඛනයේ පෙළක් හමු නොවීය (ස්කෑන් කළ PDF එකක පෙළ නැත). කරුණාකර වෙනත් ගොනුවක් උත්සාහ කරන්න.</string>
+</resources>

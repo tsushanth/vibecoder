@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">መተግበሪያ</string>
+    <string name="create_mode_slides">ስላይዶች</string>
+    <string name="create_slides_hint">የስላይድ ስብስቡ ለምንድን ነው? ማን ያየዋል?</string>
+    <string name="slides_outline_title">የስላይድ ዝርዝርዎ</string>
+    <string name="slides_build">ስላይዶችን ገንባ</string>
+    <string name="slides_present">አቅርብ</string>
+    <string name="slides_download_pptx">PowerPoint አውርድ</string>
+    <string name="slides_download_pdf">PDF አውርድ</string>
+    <string name="slides_err_build">ስላይዶቹ ሊሠሩ አልቻሉም። እባክዎ እንደገና ይሞክሩ።</string>
+    <string name="slides_err_change">ለውጡን በስላይዶቹ ላይ መተግበር አልተቻለም። እባክዎ እንደገና ይሞክሩ።</string>
+    <string name="slides_err_pdf">PDF አሁን ሊሠራ አልቻለም። እባክዎ እንደገና ይሞክሩ።</string>
+    <string name="slides_err_not_deck">ይህ ፕሮጀክት የስላይድ ስብስብ አይደለም</string>
+    <string name="source_doc_attach">ሰነድ አያይዝ</string>
+    <string name="source_doc_hint">PDF፣ PowerPoint፣ Word ወይም ጽሑፍ። ለመገንባት ጽሑፉን ብቻ እንጠቀማለን፤ ፋይሉ አይቀመጥም።</string>
+    <string name="source_doc_err_type">እባክዎ PDF፣ PowerPoint (.pptx)፣ Word (.docx) ወይም የጽሑፍ ፋይል ያያይዙ።</string>
+    <string name="source_doc_err_too_large">ያ ሰነድ በጣም ትልቅ ነው። እባክዎ ከ10 MB በታች የሆነ ያያይዙ።</string>
+    <string name="source_doc_err_unreadable">ሰነዱ ሊነበብ አልቻለም። እባክዎ ሌላ ፋይል ይሞክሩ።</string>
+    <string name="source_doc_err_empty">በዚያ ሰነድ ውስጥ ምንም ጽሑፍ አልተገኘም (የተቃኘ PDF ጽሑፍ የለውም)። እባክዎ ሌላ ፋይል ይሞክሩ።</string>
+</resources>

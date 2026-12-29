@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">యాప్</string>
+    <string name="create_mode_slides">స్లయిడ్‌లు</string>
+    <string name="create_slides_hint">ఈ డెక్ దేని కోసం? దీన్ని ఎవరు చూస్తారు?</string>
+    <string name="slides_outline_title">మీ స్లయిడ్ రూపరేఖ</string>
+    <string name="slides_build">స్లయిడ్‌లు రూపొందించండి</string>
+    <string name="slides_present">ప్రెజెంట్ చేయండి</string>
+    <string name="slides_download_pptx">PowerPoint డౌన్‌లోడ్ చేయండి</string>
+    <string name="slides_download_pdf">PDF డౌన్‌లోడ్ చేయండి</string>
+    <string name="slides_err_build">స్లయిడ్‌లను రూపొందించడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="slides_err_change">స్లయిడ్‌లకు మార్పును వర్తింపజేయడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="slides_err_pdf">ప్రస్తుతం PDFను రూపొందించడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="slides_err_not_deck">ఈ ప్రాజెక్ట్ స్లయిడ్ డెక్ కాదు</string>
+    <string name="source_doc_attach">డాక్యుమెంట్‌ను జోడించండి</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word లేదా టెక్స్ట్. రూపొందించడానికి మేము దానిలోని టెక్స్ట్‌ను మాత్రమే ఉపయోగిస్తాము; ఫైల్ ఉంచబడదు.</string>
+    <string name="source_doc_err_type">దయచేసి PDF, PowerPoint (.pptx), Word (.docx) లేదా టెక్స్ట్ ఫైల్‌ను జోడించండి.</string>
+    <string name="source_doc_err_too_large">ఆ డాక్యుమెంట్ చాలా పెద్దది. దయచేసి 10 MB కంటే చిన్నదాన్ని జోడించండి.</string>
+    <string name="source_doc_err_unreadable">డాక్యుమెంట్‌ను చదవడం సాధ్యం కాలేదు. దయచేసి వేరే ఫైల్‌ను ప్రయత్నించండి.</string>
+    <string name="source_doc_err_empty">ఆ డాక్యుమెంట్‌లో టెక్స్ట్ ఏదీ కనుగొనబడలేదు (స్కాన్ చేసిన PDFలో టెక్స్ట్ ఉండదు). దయచేసి వేరే ఫైల్‌ను ప్రయత్నించండి.</string>
+</resources>

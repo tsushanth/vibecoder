@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Застосунок</string>
+    <string name="create_mode_slides">Слайди</string>
+    <string name="create_slides_hint">Для чого презентація? Хто її побачить?</string>
+    <string name="slides_outline_title">План ваших слайдів</string>
+    <string name="slides_build">Створити слайди</string>
+    <string name="slides_present">Показати</string>
+    <string name="slides_download_pptx">Завантажити PowerPoint</string>
+    <string name="slides_download_pdf">Завантажити PDF</string>
+    <string name="slides_err_build">Не вдалося зробити слайди. Спробуйте ще раз.</string>
+    <string name="slides_err_change">Не вдалося внести зміну в слайди. Спробуйте ще раз.</string>
+    <string name="slides_err_pdf">Зараз не вдалося зробити PDF. Спробуйте ще раз.</string>
+    <string name="slides_err_not_deck">Цей проєкт не є презентацією</string>
+    <string name="source_doc_attach">Додати документ</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word або текст. Для створення ми використовуємо лише його текст; файл не зберігається.</string>
+    <string name="source_doc_err_type">Додайте файл PDF, PowerPoint (.pptx), Word (.docx) або текстовий файл.</string>
+    <string name="source_doc_err_too_large">Цей документ завеликий. Додайте документ, менший за 10 МБ.</string>
+    <string name="source_doc_err_unreadable">Не вдалося прочитати документ. Спробуйте інший файл.</string>
+    <string name="source_doc_err_empty">У цьому документі не знайдено тексту (у сканованому PDF його немає). Спробуйте інший файл.</string>
+</resources>

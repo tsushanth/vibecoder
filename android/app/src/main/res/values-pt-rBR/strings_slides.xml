@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">App</string>
+    <string name="create_mode_slides">Slides</string>
+    <string name="create_slides_hint">Para que é a apresentação? Quem vai ver?</string>
+    <string name="slides_outline_title">O roteiro dos seus slides</string>
+    <string name="slides_build">Criar slides</string>
+    <string name="slides_present">Apresentar</string>
+    <string name="slides_download_pptx">Baixar PowerPoint</string>
+    <string name="slides_download_pdf">Baixar PDF</string>
+    <string name="slides_err_build">Não foi possível fazer os slides. Tente de novo.</string>
+    <string name="slides_err_change">Não foi possível aplicar a mudança aos slides. Tente de novo.</string>
+    <string name="slides_err_pdf">Não foi possível fazer o PDF agora. Tente de novo.</string>
+    <string name="slides_err_not_deck">Este projeto não é uma apresentação de slides</string>
+    <string name="source_doc_attach">Anexar um documento</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ou texto. Usamos só o texto dele para criar; o arquivo não é guardado.</string>
+    <string name="source_doc_err_type">Anexe um arquivo PDF, PowerPoint (.pptx), Word (.docx) ou de texto.</string>
+    <string name="source_doc_err_too_large">Esse documento é grande demais. Anexe um com menos de 10 MB.</string>
+    <string name="source_doc_err_unreadable">Não foi possível ler o documento. Tente outro arquivo.</string>
+    <string name="source_doc_err_empty">Nenhum texto foi encontrado nesse documento (um PDF digitalizado não tem). Tente outro arquivo.</string>
+</resources>

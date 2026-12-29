@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">App</string>
+    <string name="create_mode_slides">Bilder</string>
+    <string name="create_slides_hint">Vad är presentationen till för? Vem ska se den?</string>
+    <string name="slides_outline_title">Din disposition för bilderna</string>
+    <string name="slides_build">Skapa bilder</string>
+    <string name="slides_present">Presentera</string>
+    <string name="slides_download_pptx">Ladda ned PowerPoint</string>
+    <string name="slides_download_pdf">Ladda ned PDF</string>
+    <string name="slides_err_build">Bilderna kunde inte skapas. Försök igen.</string>
+    <string name="slides_err_change">Ändringen kunde inte tillämpas på bilderna. Försök igen.</string>
+    <string name="slides_err_pdf">PDF:en kunde inte skapas just nu. Försök igen.</string>
+    <string name="slides_err_not_deck">Det här projektet är inte en bildpresentation</string>
+    <string name="source_doc_attach">Bifoga ett dokument</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word eller text. Vi använder bara texten för att skapa; filen sparas inte.</string>
+    <string name="source_doc_err_type">Bifoga en PDF-, PowerPoint- (.pptx), Word- (.docx) eller textfil.</string>
+    <string name="source_doc_err_too_large">Dokumentet är för stort. Bifoga ett som är mindre än 10 MB.</string>
+    <string name="source_doc_err_unreadable">Dokumentet kunde inte läsas. Försök med en annan fil.</string>
+    <string name="source_doc_err_empty">Ingen text hittades i dokumentet (en skannad PDF har ingen). Försök med en annan fil.</string>
+</resources>

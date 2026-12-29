@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Forrit</string>
+    <string name="create_mode_slides">Glærur</string>
+    <string name="create_slides_hint">Til hvers er kynningin? Hver mun sjá hana?</string>
+    <string name="slides_outline_title">Glærulýsingin þín</string>
+    <string name="slides_build">Búa til glærur</string>
+    <string name="slides_present">Kynna</string>
+    <string name="slides_download_pptx">Sækja PowerPoint</string>
+    <string name="slides_download_pdf">Sækja PDF</string>
+    <string name="slides_err_build">Ekki tókst að búa til glærurnar. Reyndu aftur.</string>
+    <string name="slides_err_change">Ekki tókst að gera breytinguna á glærunum. Reyndu aftur.</string>
+    <string name="slides_err_pdf">Ekki tókst að búa til PDF-skjalið núna. Reyndu aftur.</string>
+    <string name="slides_err_not_deck">Þetta verkefni er ekki glærukynning</string>
+    <string name="source_doc_attach">Hengja við skjal</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word eða texti. Við notum aðeins textann til að búa til; skráin er ekki geymd.</string>
+    <string name="source_doc_err_type">Hengdu við PDF-, PowerPoint- (.pptx), Word- (.docx) eða textaskrá.</string>
+    <string name="source_doc_err_too_large">Skjalið er of stórt. Hengdu við skjal undir 10 MB.</string>
+    <string name="source_doc_err_unreadable">Ekki tókst að lesa skjalið. Prófaðu aðra skrá.</string>
+    <string name="source_doc_err_empty">Enginn texti fannst í skjalinu (skannað PDF hefur engan). Prófaðu aðra skrá.</string>
+</resources>

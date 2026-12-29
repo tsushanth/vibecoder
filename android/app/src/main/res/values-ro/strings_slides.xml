@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Aplicație</string>
+    <string name="create_mode_slides">Diapozitive</string>
+    <string name="create_slides_hint">Pentru ce este prezentarea? Cine o va vedea?</string>
+    <string name="slides_outline_title">Structura diapozitivelor tale</string>
+    <string name="slides_build">Creează diapozitivele</string>
+    <string name="slides_present">Prezintă</string>
+    <string name="slides_download_pptx">Descarcă PowerPoint</string>
+    <string name="slides_download_pdf">Descarcă PDF</string>
+    <string name="slides_err_build">Diapozitivele nu au putut fi create. Încearcă din nou.</string>
+    <string name="slides_err_change">Modificarea nu a putut fi aplicată diapozitivelor. Încearcă din nou.</string>
+    <string name="slides_err_pdf">PDF-ul nu a putut fi creat acum. Încearcă din nou.</string>
+    <string name="slides_err_not_deck">Acest proiect nu este o prezentare</string>
+    <string name="source_doc_attach">Atașează un document</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word sau text. Folosim doar textul lui pentru creare; fișierul nu este păstrat.</string>
+    <string name="source_doc_err_type">Atașează un fișier PDF, PowerPoint (.pptx), Word (.docx) sau text.</string>
+    <string name="source_doc_err_too_large">Documentul este prea mare. Atașează unul mai mic de 10 MB.</string>
+    <string name="source_doc_err_unreadable">Documentul nu a putut fi citit. Încearcă alt fișier.</string>
+    <string name="source_doc_err_empty">Nu s-a găsit text în acest document (un PDF scanat nu are). Încearcă alt fișier.</string>
+</resources>

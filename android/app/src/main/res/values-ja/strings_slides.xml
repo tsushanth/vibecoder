@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">アプリ</string>
+    <string name="create_mode_slides">スライド</string>
+    <string name="create_slides_hint">このスライドの目的は何ですか？誰が見ますか？</string>
+    <string name="slides_outline_title">スライドの構成</string>
+    <string name="slides_build">スライドを作成</string>
+    <string name="slides_present">発表する</string>
+    <string name="slides_download_pptx">PowerPoint をダウンロード</string>
+    <string name="slides_download_pdf">PDF をダウンロード</string>
+    <string name="slides_err_build">スライドを作成できませんでした。もう一度お試しください。</string>
+    <string name="slides_err_change">スライドに変更を適用できませんでした。もう一度お試しください。</string>
+    <string name="slides_err_pdf">現在 PDF を作成できません。もう一度お試しください。</string>
+    <string name="slides_err_not_deck">このプロジェクトはスライドではありません</string>
+    <string name="source_doc_attach">ドキュメントを添付</string>
+    <string name="source_doc_hint">PDF、PowerPoint、Word、テキスト。作成にはテキストのみを使い、ファイルは保存しません。</string>
+    <string name="source_doc_err_type">PDF、PowerPoint（.pptx）、Word（.docx）、またはテキストファイルを添付してください。</string>
+    <string name="source_doc_err_too_large">ドキュメントのサイズが大きすぎます。10 MB 未満のものを添付してください。</string>
+    <string name="source_doc_err_unreadable">ドキュメントを読み取れませんでした。別のファイルをお試しください。</string>
+    <string name="source_doc_err_empty">そのドキュメントにテキストが見つかりませんでした（スキャンした PDF にはテキストがありません）。別のファイルをお試しください。</string>
+</resources>

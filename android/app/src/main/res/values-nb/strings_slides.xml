@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">App</string>
+    <string name="create_mode_slides">Lysbilder</string>
+    <string name="create_slides_hint">Hva er presentasjonen til? Hvem skal se den?</string>
+    <string name="slides_outline_title">Disposisjonen for lysbildene dine</string>
+    <string name="slides_build">Lag lysbilder</string>
+    <string name="slides_present">Presenter</string>
+    <string name="slides_download_pptx">Last ned PowerPoint</string>
+    <string name="slides_download_pdf">Last ned PDF</string>
+    <string name="slides_err_build">Lysbildene kunne ikke lages. Prøv igjen.</string>
+    <string name="slides_err_change">Endringen kunne ikke brukes på lysbildene. Prøv igjen.</string>
+    <string name="slides_err_pdf">PDF-en kunne ikke lages akkurat nå. Prøv igjen.</string>
+    <string name="slides_err_not_deck">Dette prosjektet er ikke en lysbildepresentasjon</string>
+    <string name="source_doc_attach">Legg ved et dokument</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word eller tekst. Vi bruker bare teksten til å lage; filen lagres ikke.</string>
+    <string name="source_doc_err_type">Legg ved en PDF-, PowerPoint- (.pptx), Word- (.docx) eller tekstfil.</string>
+    <string name="source_doc_err_too_large">Dokumentet er for stort. Legg ved et som er under 10 MB.</string>
+    <string name="source_doc_err_unreadable">Dokumentet kunne ikke leses. Prøv en annen fil.</string>
+    <string name="source_doc_err_empty">Fant ingen tekst i dokumentet (en skannet PDF har ingen). Prøv en annen fil.</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Aplikacja</string>
+    <string name="create_mode_slides">Slajdy</string>
+    <string name="create_slides_hint">Do czego służy prezentacja? Kto ją zobaczy?</string>
+    <string name="slides_outline_title">Plan Twoich slajdów</string>
+    <string name="slides_build">Utwórz slajdy</string>
+    <string name="slides_present">Prezentuj</string>
+    <string name="slides_download_pptx">Pobierz PowerPoint</string>
+    <string name="slides_download_pdf">Pobierz PDF</string>
+    <string name="slides_err_build">Nie udało się utworzyć slajdów. Spróbuj ponownie.</string>
+    <string name="slides_err_change">Nie udało się wprowadzić zmiany w slajdach. Spróbuj ponownie.</string>
+    <string name="slides_err_pdf">Nie udało się teraz utworzyć pliku PDF. Spróbuj ponownie.</string>
+    <string name="slides_err_not_deck">Ten projekt nie jest prezentacją</string>
+    <string name="source_doc_attach">Załącz dokument</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word lub tekst. Do tworzenia używamy tylko jego tekstu; plik nie jest przechowywany.</string>
+    <string name="source_doc_err_type">Załącz plik PDF, PowerPoint (.pptx), Word (.docx) lub plik tekstowy.</string>
+    <string name="source_doc_err_too_large">Ten dokument jest za duży. Załącz dokument mniejszy niż 10 MB.</string>
+    <string name="source_doc_err_unreadable">Nie udało się odczytać dokumentu. Spróbuj z innym plikiem.</string>
+    <string name="source_doc_err_empty">W tym dokumencie nie znaleziono tekstu (zeskanowany PDF go nie ma). Spróbuj z innym plikiem.</string>
+</resources>

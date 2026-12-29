@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">အက်ပ်</string>
+    <string name="create_mode_slides">ဆလိုက်များ</string>
+    <string name="create_slides_hint">ဤတင်ပြချက်သည် ဘာအတွက်လဲ။ မည်သူကြည့်မည်နည်း။</string>
+    <string name="slides_outline_title">သင့်ဆလိုက်အကြမ်းဖျင်း</string>
+    <string name="slides_build">ဆလိုက်များ တည်ဆောက်ရန်</string>
+    <string name="slides_present">တင်ပြရန်</string>
+    <string name="slides_download_pptx">PowerPoint ဒေါင်းလုဒ်လုပ်ရန်</string>
+    <string name="slides_download_pdf">PDF ဒေါင်းလုဒ်လုပ်ရန်</string>
+    <string name="slides_err_build">ဆလိုက်များကို ပြုလုပ်၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="slides_err_change">ပြောင်းလဲမှုကို ဆလိုက်များတွင် အသုံးပြု၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="slides_err_pdf">ယခု PDF ကို ပြုလုပ်၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="slides_err_not_deck">ဤပရောဂျက်သည် ဆလိုက်တင်ပြချက် မဟုတ်ပါ</string>
+    <string name="source_doc_attach">စာရွက်စာတမ်း ပူးတွဲရန်</string>
+    <string name="source_doc_hint">PDF၊ PowerPoint၊ Word သို့မဟုတ် စာသား။ တည်ဆောက်ရန် ၎င်း၏စာသားကိုသာ အသုံးပြုပြီး ဖိုင်ကို သိမ်းမထားပါ။</string>
+    <string name="source_doc_err_type">PDF၊ PowerPoint (.pptx)၊ Word (.docx) သို့မဟုတ် စာသားဖိုင်ကို ပူးတွဲပါ။</string>
+    <string name="source_doc_err_too_large">ထိုစာရွက်စာတမ်းသည် အလွန်ကြီးပါသည်။ 10 MB အောက် ဖိုင်ကို ပူးတွဲပါ။</string>
+    <string name="source_doc_err_unreadable">စာရွက်စာတမ်းကို ဖတ်၍ မရပါ။ အခြားဖိုင်ကို စမ်းကြည့်ပါ။</string>
+    <string name="source_doc_err_empty">ထိုစာရွက်စာတမ်းတွင် စာသားမတွေ့ပါ (စကင်ဖတ်ထားသော PDF တွင် စာသားမရှိပါ)။ အခြားဖိုင်ကို စမ်းကြည့်ပါ။</string>
+</resources>

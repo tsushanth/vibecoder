@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Uygulama</string>
+    <string name="create_mode_slides">Slaytlar</string>
+    <string name="create_slides_hint">Sunum ne için? Kimler görecek?</string>
+    <string name="slides_outline_title">Slayt taslağınız</string>
+    <string name="slides_build">Slaytları oluştur</string>
+    <string name="slides_present">Sun</string>
+    <string name="slides_download_pptx">PowerPoint\'i indir</string>
+    <string name="slides_download_pdf">PDF\'i indir</string>
+    <string name="slides_err_build">Slaytlar oluşturulamadı. Lütfen tekrar deneyin.</string>
+    <string name="slides_err_change">Değişiklik slaytlara uygulanamadı. Lütfen tekrar deneyin.</string>
+    <string name="slides_err_pdf">PDF şu anda oluşturulamadı. Lütfen tekrar deneyin.</string>
+    <string name="slides_err_not_deck">Bu proje bir slayt sunumu değil</string>
+    <string name="source_doc_attach">Belge ekle</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word veya metin. Oluşturmak için yalnızca metnini kullanırız; dosya saklanmaz.</string>
+    <string name="source_doc_err_type">Lütfen bir PDF, PowerPoint (.pptx), Word (.docx) veya metin dosyası ekleyin.</string>
+    <string name="source_doc_err_too_large">Bu belge çok büyük. Lütfen 10 MB\'den küçük bir belge ekleyin.</string>
+    <string name="source_doc_err_unreadable">Belge okunamadı. Lütfen başka bir dosya deneyin.</string>
+    <string name="source_doc_err_empty">Bu belgede metin bulunamadı (taranmış bir PDF\'te metin olmaz). Lütfen başka bir dosya deneyin.</string>
+</resources>

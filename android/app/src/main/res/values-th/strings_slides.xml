@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">แอป</string>
+    <string name="create_mode_slides">สไลด์</string>
+    <string name="create_slides_hint">งานนำเสนอนี้มีไว้เพื่ออะไร ใครจะเป็นผู้ชม</string>
+    <string name="slides_outline_title">โครงร่างสไลด์ของคุณ</string>
+    <string name="slides_build">สร้างสไลด์</string>
+    <string name="slides_present">นำเสนอ</string>
+    <string name="slides_download_pptx">ดาวน์โหลด PowerPoint</string>
+    <string name="slides_download_pdf">ดาวน์โหลด PDF</string>
+    <string name="slides_err_build">สร้างสไลด์ไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="slides_err_change">ใช้การเปลี่ยนแปลงกับสไลด์ไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="slides_err_pdf">สร้าง PDF ไม่ได้ในขณะนี้ โปรดลองอีกครั้ง</string>
+    <string name="slides_err_not_deck">โปรเจกต์นี้ไม่ใช่งานนำเสนอแบบสไลด์</string>
+    <string name="source_doc_attach">แนบเอกสาร</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word หรือข้อความ เราใช้เพียงข้อความในไฟล์เพื่อสร้าง และไม่เก็บไฟล์ไว้</string>
+    <string name="source_doc_err_type">โปรดแนบไฟล์ PDF, PowerPoint (.pptx), Word (.docx) หรือไฟล์ข้อความ</string>
+    <string name="source_doc_err_too_large">เอกสารนั้นมีขนาดใหญ่เกินไป โปรดแนบไฟล์ที่เล็กกว่า 10 MB</string>
+    <string name="source_doc_err_unreadable">อ่านเอกสารไม่ได้ โปรดลองไฟล์อื่น</string>
+    <string name="source_doc_err_empty">ไม่พบข้อความในเอกสารนั้น (PDF ที่สแกนมาไม่มีข้อความ) โปรดลองไฟล์อื่น</string>
+</resources>

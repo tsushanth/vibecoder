@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">앱</string>
+    <string name="create_mode_slides">슬라이드</string>
+    <string name="create_slides_hint">이 발표 자료의 목적은 무엇인가요? 누가 보게 되나요?</string>
+    <string name="slides_outline_title">슬라이드 개요</string>
+    <string name="slides_build">슬라이드 만들기</string>
+    <string name="slides_present">발표하기</string>
+    <string name="slides_download_pptx">PowerPoint 다운로드</string>
+    <string name="slides_download_pdf">PDF 다운로드</string>
+    <string name="slides_err_build">슬라이드를 만들 수 없습니다. 다시 시도해 주세요.</string>
+    <string name="slides_err_change">슬라이드에 변경 사항을 적용할 수 없습니다. 다시 시도해 주세요.</string>
+    <string name="slides_err_pdf">지금은 PDF를 만들 수 없습니다. 다시 시도해 주세요.</string>
+    <string name="slides_err_not_deck">이 프로젝트는 슬라이드 자료가 아닙니다</string>
+    <string name="source_doc_attach">문서 첨부</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word 또는 텍스트. 만들 때 텍스트만 사용하며 파일은 보관하지 않습니다.</string>
+    <string name="source_doc_err_type">PDF, PowerPoint(.pptx), Word(.docx) 또는 텍스트 파일을 첨부해 주세요.</string>
+    <string name="source_doc_err_too_large">문서가 너무 큽니다. 10 MB 미만의 문서를 첨부해 주세요.</string>
+    <string name="source_doc_err_unreadable">문서를 읽을 수 없습니다. 다른 파일을 사용해 보세요.</string>
+    <string name="source_doc_err_empty">문서에서 텍스트를 찾을 수 없습니다(스캔한 PDF에는 텍스트가 없습니다). 다른 파일을 사용해 보세요.</string>
+</resources>

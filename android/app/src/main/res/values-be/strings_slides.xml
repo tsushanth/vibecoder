@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Праграма</string>
+    <string name="create_mode_slides">Слайды</string>
+    <string name="create_slides_hint">Для чаго прэзентацыя? Хто яе ўбачыць?</string>
+    <string name="slides_outline_title">План вашых слайдаў</string>
+    <string name="slides_build">Стварыць слайды</string>
+    <string name="slides_present">Паказаць</string>
+    <string name="slides_download_pptx">Спампаваць PowerPoint</string>
+    <string name="slides_download_pdf">Спампаваць PDF</string>
+    <string name="slides_err_build">Не ўдалося зрабіць слайды. Паспрабуйце яшчэ раз.</string>
+    <string name="slides_err_change">Не ўдалося ўнесці змяненне ў слайды. Паспрабуйце яшчэ раз.</string>
+    <string name="slides_err_pdf">Зараз не ўдалося зрабіць PDF. Паспрабуйце яшчэ раз.</string>
+    <string name="slides_err_not_deck">Гэты праект не прэзентацыя</string>
+    <string name="source_doc_attach">Далучыць дакумент</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word або тэкст. Для стварэння мы выкарыстоўваем толькі яго тэкст; файл не захоўваецца.</string>
+    <string name="source_doc_err_type">Далучыце файл PDF, PowerPoint (.pptx), Word (.docx) або тэкставы файл.</string>
+    <string name="source_doc_err_too_large">Гэты дакумент занадта вялікі. Далучыце дакумент меншы за 10 MB.</string>
+    <string name="source_doc_err_unreadable">Не ўдалося прачытаць дакумент. Паспрабуйце іншы файл.</string>
+    <string name="source_doc_err_empty">У гэтым дакуменце не знойдзена тэксту (у сканаваным PDF яго няма). Паспрабуйце іншы файл.</string>
+</resources>

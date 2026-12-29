@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Апликација</string>
+    <string name="create_mode_slides">Слајдови</string>
+    <string name="create_slides_hint">Чему служи презентација? Ко ће је видети?</string>
+    <string name="slides_outline_title">План ваших слајдова</string>
+    <string name="slides_build">Направи слајдове</string>
+    <string name="slides_present">Прикажи</string>
+    <string name="slides_download_pptx">Преузми PowerPoint</string>
+    <string name="slides_download_pdf">Преузми PDF</string>
+    <string name="slides_err_build">Слајдови нису могли да се направе. Покушајте поново.</string>
+    <string name="slides_err_change">Промена није могла да се примени на слајдове. Покушајте поново.</string>
+    <string name="slides_err_pdf">PDF тренутно не може да се направи. Покушајте поново.</string>
+    <string name="slides_err_not_deck">Овај пројекат није презентација</string>
+    <string name="source_doc_attach">Приложи документ</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word или текст. За израду користимо само његов текст; датотека се не чува.</string>
+    <string name="source_doc_err_type">Приложите PDF, PowerPoint (.pptx), Word (.docx) или текстуалну датотеку.</string>
+    <string name="source_doc_err_too_large">Тај документ је превелик. Приложите документ мањи од 10 MB.</string>
+    <string name="source_doc_err_unreadable">Документ није могао да се прочита. Покушајте са другом датотеком.</string>
+    <string name="source_doc_err_empty">У том документу није пронађен текст (скенирани PDF га нема). Покушајте са другом датотеком.</string>
+</resources>

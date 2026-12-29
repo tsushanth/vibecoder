@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Programa</string>
+    <string name="create_mode_slides">Skaidrės</string>
+    <string name="create_slides_hint">Kam skirta pateiktis? Kas ją matys?</string>
+    <string name="slides_outline_title">Jūsų skaidrių planas</string>
+    <string name="slides_build">Kurti skaidres</string>
+    <string name="slides_present">Pristatyti</string>
+    <string name="slides_download_pptx">Atsisiųsti PowerPoint</string>
+    <string name="slides_download_pdf">Atsisiųsti PDF</string>
+    <string name="slides_err_build">Nepavyko sukurti skaidrių. Bandykite dar kartą.</string>
+    <string name="slides_err_change">Nepavyko pritaikyti pakeitimo skaidrėms. Bandykite dar kartą.</string>
+    <string name="slides_err_pdf">Šiuo metu nepavyko sukurti PDF. Bandykite dar kartą.</string>
+    <string name="slides_err_not_deck">Šis projektas nėra skaidrių pateiktis</string>
+    <string name="source_doc_attach">Pridėti dokumentą</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word arba tekstas. Kurdami naudojame tik jo tekstą; failas nesaugomas.</string>
+    <string name="source_doc_err_type">Pridėkite PDF, PowerPoint (.pptx), Word (.docx) arba tekstinį failą.</string>
+    <string name="source_doc_err_too_large">Šis dokumentas per didelis. Pridėkite mažesnį nei 10 MB.</string>
+    <string name="source_doc_err_unreadable">Nepavyko perskaityti dokumento. Pabandykite kitą failą.</string>
+    <string name="source_doc_err_empty">Šiame dokumente nerasta teksto (nuskenuotame PDF jo nėra). Pabandykite kitą failą.</string>
+</resources>

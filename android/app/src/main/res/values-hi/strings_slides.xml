@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">ऐप</string>
+    <string name="create_mode_slides">स्लाइड</string>
+    <string name="create_slides_hint">यह डेक किसलिए है? इसे कौन देखेगा?</string>
+    <string name="slides_outline_title">आपकी स्लाइड की रूपरेखा</string>
+    <string name="slides_build">स्लाइड बनाएं</string>
+    <string name="slides_present">प्रस्तुत करें</string>
+    <string name="slides_download_pptx">PowerPoint डाउनलोड करें</string>
+    <string name="slides_download_pdf">PDF डाउनलोड करें</string>
+    <string name="slides_err_build">स्लाइड नहीं बनाई जा सकीं। कृपया फिर से कोशिश करें।</string>
+    <string name="slides_err_change">स्लाइड पर बदलाव लागू नहीं हो सका। कृपया फिर से कोशिश करें।</string>
+    <string name="slides_err_pdf">अभी PDF नहीं बनाई जा सकी। कृपया फिर से कोशिश करें।</string>
+    <string name="slides_err_not_deck">यह प्रोजेक्ट स्लाइड डेक नहीं है</string>
+    <string name="source_doc_attach">दस्तावेज़ जोड़ें</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word या टेक्स्ट। बनाने के लिए हम सिर्फ़ इसके टेक्स्ट का इस्तेमाल करते हैं; फ़ाइल रखी नहीं जाती।</string>
+    <string name="source_doc_err_type">कृपया PDF, PowerPoint (.pptx), Word (.docx) या टेक्स्ट फ़ाइल जोड़ें।</string>
+    <string name="source_doc_err_too_large">यह दस्तावेज़ बहुत बड़ा है। कृपया 10 MB से छोटा दस्तावेज़ जोड़ें।</string>
+    <string name="source_doc_err_unreadable">दस्तावेज़ पढ़ा नहीं जा सका। कृपया कोई दूसरी फ़ाइल आज़माएं।</string>
+    <string name="source_doc_err_empty">उस दस्तावेज़ में कोई टेक्स्ट नहीं मिला (स्कैन की गई PDF में टेक्स्ट नहीं होता)। कृपया कोई दूसरी फ़ाइल आज़माएं।</string>
+</resources>

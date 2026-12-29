@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Апп</string>
+    <string name="create_mode_slides">Слайд</string>
+    <string name="create_slides_hint">Илтгэл юунд зориулагдсан бэ? Хэн үзэх вэ?</string>
+    <string name="slides_outline_title">Таны слайдын төлөвлөгөө</string>
+    <string name="slides_build">Слайд бүтээх</string>
+    <string name="slides_present">Танилцуулах</string>
+    <string name="slides_download_pptx">PowerPoint татах</string>
+    <string name="slides_download_pdf">PDF татах</string>
+    <string name="slides_err_build">Слайдыг бүтээж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="slides_err_change">Өөрчлөлтийг слайдад оруулж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="slides_err_pdf">Одоогоор PDF бүтээж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="slides_err_not_deck">Энэ төсөл слайдын илтгэл биш байна</string>
+    <string name="source_doc_attach">Баримт хавсаргах</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word эсвэл текст. Бүтээхдээ зөвхөн текстийг нь ашиглана; файлыг хадгалахгүй.</string>
+    <string name="source_doc_err_type">PDF, PowerPoint (.pptx), Word (.docx) эсвэл текст файл хавсаргана уу.</string>
+    <string name="source_doc_err_too_large">Энэ баримт хэт том байна. 10 MB-аас бага баримт хавсаргана уу.</string>
+    <string name="source_doc_err_unreadable">Баримтыг уншиж чадсангүй. Өөр файл оролдоно уу.</string>
+    <string name="source_doc_err_empty">Энэ баримтаас текст олдсонгүй (сканердсан PDF-д текст байдаггүй). Өөр файл оролдоно уу.</string>
+</resources>

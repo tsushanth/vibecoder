@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Sovellus</string>
+    <string name="create_mode_slides">Diat</string>
+    <string name="create_slides_hint">Mihin esitys on tarkoitettu? Kuka sen näkee?</string>
+    <string name="slides_outline_title">Diojesi runko</string>
+    <string name="slides_build">Luo diat</string>
+    <string name="slides_present">Esitä</string>
+    <string name="slides_download_pptx">Lataa PowerPoint</string>
+    <string name="slides_download_pdf">Lataa PDF</string>
+    <string name="slides_err_build">Dioja ei voitu tehdä. Yritä uudelleen.</string>
+    <string name="slides_err_change">Muutosta ei voitu tehdä dioihin. Yritä uudelleen.</string>
+    <string name="slides_err_pdf">PDF-tiedostoa ei voitu tehdä juuri nyt. Yritä uudelleen.</string>
+    <string name="slides_err_not_deck">Tämä projekti ei ole diaesitys</string>
+    <string name="source_doc_attach">Liitä asiakirja</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word tai teksti. Käytämme luomiseen vain sen tekstiä; tiedostoa ei säilytetä.</string>
+    <string name="source_doc_err_type">Liitä PDF-, PowerPoint- (.pptx), Word- (.docx) tai tekstitiedosto.</string>
+    <string name="source_doc_err_too_large">Asiakirja on liian suuri. Liitä alle 10 MB:n asiakirja.</string>
+    <string name="source_doc_err_unreadable">Asiakirjaa ei voitu lukea. Kokeile toista tiedostoa.</string>
+    <string name="source_doc_err_empty">Asiakirjasta ei löytynyt tekstiä (skannatussa PDF:ssä sitä ei ole). Kokeile toista tiedostoa.</string>
+</resources>

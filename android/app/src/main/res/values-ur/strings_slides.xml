@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">ایپ</string>
+    <string name="create_mode_slides">سلائیڈز</string>
+    <string name="create_slides_hint">یہ پریزنٹیشن کس لیے ہے؟ اسے کون دیکھے گا؟</string>
+    <string name="slides_outline_title">آپ کی سلائیڈز کا خاکہ</string>
+    <string name="slides_build">سلائیڈز بنائیں</string>
+    <string name="slides_present">پیش کریں</string>
+    <string name="slides_download_pptx">PowerPoint ڈاؤن لوڈ کریں</string>
+    <string name="slides_download_pdf">PDF ڈاؤن لوڈ کریں</string>
+    <string name="slides_err_build">سلائیڈز نہیں بن سکیں۔ براہ کرم دوبارہ کوشش کریں۔</string>
+    <string name="slides_err_change">سلائیڈز پر تبدیلی لاگو نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔</string>
+    <string name="slides_err_pdf">ابھی PDF نہیں بن سکی۔ براہ کرم دوبارہ کوشش کریں۔</string>
+    <string name="slides_err_not_deck">یہ پروجیکٹ سلائیڈ پریزنٹیشن نہیں ہے</string>
+    <string name="source_doc_attach">دستاویز منسلک کریں</string>
+    <string name="source_doc_hint">PDF، PowerPoint، Word یا متن۔ بنانے کے لیے ہم صرف اس کا متن استعمال کرتے ہیں؛ فائل نہیں رکھی جاتی۔</string>
+    <string name="source_doc_err_type">براہ کرم PDF، PowerPoint (.pptx)، Word (.docx) یا متنی فائل منسلک کریں۔</string>
+    <string name="source_doc_err_too_large">یہ دستاویز بہت بڑی ہے۔ براہ کرم 10 MB سے چھوٹی دستاویز منسلک کریں۔</string>
+    <string name="source_doc_err_unreadable">دستاویز پڑھی نہیں جا سکی۔ براہ کرم کوئی اور فائل آزمائیں۔</string>
+    <string name="source_doc_err_empty">اس دستاویز میں کوئی متن نہیں ملا (اسکین شدہ PDF میں متن نہیں ہوتا)۔ براہ کرم کوئی اور فائل آزمائیں۔</string>
+</resources>

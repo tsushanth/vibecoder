@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">App</string>
+    <string name="create_mode_slides">Diapositivas</string>
+    <string name="create_slides_hint">Para que é a presentación? Quen a verá?</string>
+    <string name="slides_outline_title">O esquema das túas diapositivas</string>
+    <string name="slides_build">Crear as diapositivas</string>
+    <string name="slides_present">Presentar</string>
+    <string name="slides_download_pptx">Descargar PowerPoint</string>
+    <string name="slides_download_pdf">Descargar PDF</string>
+    <string name="slides_err_build">Non se puideron facer as diapositivas. Téntao de novo.</string>
+    <string name="slides_err_change">Non se puido aplicar o cambio ás diapositivas. Téntao de novo.</string>
+    <string name="slides_err_pdf">Non se puido facer o PDF agora mesmo. Téntao de novo.</string>
+    <string name="slides_err_not_deck">Este proxecto non é unha presentación de diapositivas</string>
+    <string name="source_doc_attach">Anexar un documento</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ou texto. Só usamos o seu texto para crear; o ficheiro non se garda.</string>
+    <string name="source_doc_err_type">Anexa un ficheiro PDF, PowerPoint (.pptx), Word (.docx) ou de texto.</string>
+    <string name="source_doc_err_too_large">Ese documento é demasiado grande. Anexa un de menos de 10 MB.</string>
+    <string name="source_doc_err_unreadable">Non se puido ler o documento. Proba con outro ficheiro.</string>
+    <string name="source_doc_err_empty">Non se atopou texto nese documento (un PDF escaneado non ten). Proba con outro ficheiro.</string>
+</resources>

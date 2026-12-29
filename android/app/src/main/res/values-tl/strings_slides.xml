@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">App</string>
+    <string name="create_mode_slides">Slides</string>
+    <string name="create_slides_hint">Para saan ang presentasyon? Sino ang makakakita nito?</string>
+    <string name="slides_outline_title">Ang balangkas ng iyong slides</string>
+    <string name="slides_build">Gawin ang slides</string>
+    <string name="slides_present">I-present</string>
+    <string name="slides_download_pptx">I-download ang PowerPoint</string>
+    <string name="slides_download_pdf">I-download ang PDF</string>
+    <string name="slides_err_build">Hindi nagawa ang slides. Pakisubukang muli.</string>
+    <string name="slides_err_change">Hindi nailapat ang pagbabago sa slides. Pakisubukang muli.</string>
+    <string name="slides_err_pdf">Hindi magawa ang PDF ngayon. Pakisubukang muli.</string>
+    <string name="slides_err_not_deck">Hindi slide deck ang proyektong ito</string>
+    <string name="source_doc_attach">Mag-attach ng dokumento</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word o text. Ang text lang nito ang ginagamit namin sa paggawa; hindi itinatago ang file.</string>
+    <string name="source_doc_err_type">Pakiattach ang isang PDF, PowerPoint (.pptx), Word (.docx) o text file.</string>
+    <string name="source_doc_err_too_large">Masyadong malaki ang dokumentong iyon. Pakiattach ang isang mas maliit sa 10 MB.</string>
+    <string name="source_doc_err_unreadable">Hindi nabasa ang dokumento. Pakisubukan ang ibang file.</string>
+    <string name="source_doc_err_empty">Walang nakitang text sa dokumentong iyon (walang text ang na-scan na PDF). Pakisubukan ang ibang file.</string>
+</resources>

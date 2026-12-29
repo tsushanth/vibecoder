@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">App</string>
+    <string name="create_mode_slides">Diapositives</string>
+    <string name="create_slides_hint">À quoi sert la présentation ? Qui la verra ?</string>
+    <string name="slides_outline_title">Le plan de vos diapositives</string>
+    <string name="slides_build">Créer les diapositives</string>
+    <string name="slides_present">Présenter</string>
+    <string name="slides_download_pptx">Télécharger le PowerPoint</string>
+    <string name="slides_download_pdf">Télécharger le PDF</string>
+    <string name="slides_err_build">Les diapositives n\'ont pas pu être créées. Veuillez réessayer.</string>
+    <string name="slides_err_change">Impossible d\'appliquer la modification aux diapositives. Veuillez réessayer.</string>
+    <string name="slides_err_pdf">Le PDF n\'a pas pu être créé pour le moment. Veuillez réessayer.</string>
+    <string name="slides_err_not_deck">Ce projet n\'est pas une présentation</string>
+    <string name="source_doc_attach">Joindre un document</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word ou texte. Nous n\'utilisons que son texte pour créer ; le fichier n\'est pas conservé.</string>
+    <string name="source_doc_err_type">Veuillez joindre un fichier PDF, PowerPoint (.pptx), Word (.docx) ou texte.</string>
+    <string name="source_doc_err_too_large">Ce document est trop volumineux. Veuillez en joindre un de moins de 10 Mo.</string>
+    <string name="source_doc_err_unreadable">Le document n\'a pas pu être lu. Veuillez essayer un autre fichier.</string>
+    <string name="source_doc_err_empty">Aucun texte n\'a été trouvé dans ce document (un PDF scanné n\'en contient pas). Veuillez essayer un autre fichier.</string>
+</resources>

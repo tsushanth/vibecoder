@@ -337,6 +337,14 @@ fun ProjectDetailScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    // A slide deck: Present (the same preview) and the PowerPoint / PDF files; draws nothing for an app
+                    com.kreativekoala.vibecoder.ui.apps.slides.SlidesSection(
+                        projectId = project.id,
+                        projectTitle = project.title,
+                        onPresent = { viewModel.loadPreview() },
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+
                     // Deploy section
                     val liveUrl = uiState.deployedUrl ?: project.publishedUrl
                     if (liveUrl != null) {

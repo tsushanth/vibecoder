@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_mode_app">Ứng dụng</string>
+    <string name="create_mode_slides">Trang chiếu</string>
+    <string name="create_slides_hint">Bài thuyết trình này để làm gì? Ai sẽ xem?</string>
+    <string name="slides_outline_title">Dàn ý trang chiếu của bạn</string>
+    <string name="slides_build">Tạo trang chiếu</string>
+    <string name="slides_present">Trình chiếu</string>
+    <string name="slides_download_pptx">Tải xuống PowerPoint</string>
+    <string name="slides_download_pdf">Tải xuống PDF</string>
+    <string name="slides_err_build">Không thể tạo trang chiếu. Vui lòng thử lại.</string>
+    <string name="slides_err_change">Không thể áp dụng thay đổi cho trang chiếu. Vui lòng thử lại.</string>
+    <string name="slides_err_pdf">Hiện không thể tạo PDF. Vui lòng thử lại.</string>
+    <string name="slides_err_not_deck">Dự án này không phải là bài trình chiếu</string>
+    <string name="source_doc_attach">Đính kèm tài liệu</string>
+    <string name="source_doc_hint">PDF, PowerPoint, Word hoặc văn bản. Chúng tôi chỉ dùng văn bản trong đó để tạo; tệp không được giữ lại.</string>
+    <string name="source_doc_err_type">Vui lòng đính kèm tệp PDF, PowerPoint (.pptx), Word (.docx) hoặc tệp văn bản.</string>
+    <string name="source_doc_err_too_large">Tài liệu đó quá lớn. Vui lòng đính kèm tài liệu dưới 10 MB.</string>
+    <string name="source_doc_err_unreadable">Không thể đọc tài liệu. Vui lòng thử tệp khác.</string>
+    <string name="source_doc_err_empty">Không tìm thấy văn bản nào trong tài liệu đó (PDF được quét không có văn bản). Vui lòng thử tệp khác.</string>
+</resources>
