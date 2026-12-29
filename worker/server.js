@@ -21,7 +21,7 @@ import zlib from 'zlib';
 import { checkBuildPathReady } from './brokerReady.js';
 import { cliBuildsEnabled, cliSpawnOptions, CLI_DISABLED_ERROR } from './lib/cli.js';
 import { OpenRouterClient, OpenAIDirectClient, ModelRouter, parseModelTimeouts } from './lib/llm.js';
-import { generateApp, retryChange, CHANGE_SLOW_MS, CHANGE_TOO_LONG_MESSAGE, ranOutOfTime } from './lib/generate.js';
+import { generateApp, retryChange, CHANGE_SLOW_MS, CHANGE_TOO_LONG_MESSAGE, ranOutOfTime, modelsForTry } from './lib/generate.js';
 import { createDayLedger as createToolLoopLedger, generateOrLoop, toolLoopConfig } from './lib/toolloop.js';
 import { makeEventLogger } from './lib/events.js';
 import { checkSummary, filesForRun, fullChecks } from './lib/browsercheck.js';
@@ -217,8 +217,9 @@ async function runSlides({ kind, prompt, outline = null, source = null, projectD
     return { success: true, slides: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd };
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null, knowledge = null, userId = null, routeTest = null, bestDefault = false }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null, knowledge = null, userId = null, routeTest = null, bestDefault = false, retryAttempt = 0 }) {
     if (bestDefault) ask = false; // go ahead with the best default (lib/collab.js BEST_DEFAULT_RULES): nothing is asked before building
+    const MODELS = modelsForTry(DIRECT_MODELS, retryAttempt); // an automatic retry from the API starts with another model
     let existing = null;
     let oversize = false; // over the whole-project limit: only the tool loop can take it
     let packConfig = null; // generation: there is no platform config; an edit is checked against the project's own
@@ -266,12 +267,12 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) });
     const deadlineMs = parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10);
     const deadline = Date.now() + deadlineMs;
-    const genArgs = { bestDefault, diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: DIRECT_MODELS, rules, data: withAiImageTurn(plan?.turn, aiImagesHere, safePrompt), edits: EDIT_CHANGES_ON, check, scan, deadlineMs, fallbackMinMs: kind === 'tweak' ? DIRECT_FALLBACK_MIN_MS : 0, timeouts: DIRECT_MODEL_TIMEOUTS };
+    const genArgs = { bestDefault, diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: MODELS, rules, data: withAiImageTurn(plan?.turn, aiImagesHere, safePrompt), edits: EDIT_CHANGES_ON, check, scan, deadlineMs, fallbackMinMs: kind === 'tweak' ? DIRECT_FALLBACK_MIN_MS : 0, timeouts: DIRECT_MODEL_TIMEOUTS };
     // a change whose models failed (provider error, refusal, cut off) gets one more try inside the same deadline (lib/generate.js retryChange);
     // the second try goes straight to the generator (the tool loop already had its turn)
     const r = await retryChange(
         (ms, again) => (again ? generateApp({ ...genArgs, deadlineMs: ms }) : generateOrLoop({ ...genArgs, deadlineMs: ms }, { generateApp, config: TOOL_LOOP, ledger: TOOL_LOOP_LEDGER, emit: (name, f) => logEvent(name, { requestId, ...f }), oversize })),
-        { kind, deadlineMs, minMs: CHANGE_RETRY_MIN_MS, llm, models: DIRECT_MODELS, onRetry: (f) => logEvent('change_retry', { requestId, ...f }) },
+        { kind, deadlineMs, minMs: CHANGE_RETRY_MIN_MS, llm, models: MODELS, onRetry: (f) => logEvent('change_retry', { requestId, ...f }) },
     );
     const picture = !prepared ? undefined : !prepared.ok ? prepared.reason : !r.ok ? 'attached' : r.imageUsed ? 'sent' : 'not_sent';
     if (process.env.BUILD_REPORT_ENABLED === 'true') browser.picture = picture;
@@ -737,10 +738,12 @@ app.post('/generate', authMiddleware, async (req, res) => {
         }
     }
 
+    // cause and costUsd: why it failed and what the failed run cost, for the API's failure records and its retry limits (never shown)
+    const failInfo = () => ({ ...(typeof outcome.run?.cause === 'string' && { cause: outcome.run.cause }), ...(Number.isFinite(outcome.run?.costUsd) && { costUsd: outcome.run.costUsd }) });
     function sendError(error) {
-        if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'error', error })}\n\n`); try { res.end(); } catch {} }
+        if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'error', error, ...failInfo() })}\n\n`); try { res.end(); } catch {} }
         else if (!callbackUrl) { res.status(503).json({ error }); }
-        if (callbackUrl) deliverCallback(callbackUrl, { status: 'failed', error, userId, secret: callbackSecret }, 10000, 'failed', { requestId });
+        if (callbackUrl) deliverCallback(callbackUrl, { status: 'failed', error, userId, secret: callbackSecret, ...failInfo() }, 10000, 'failed', { requestId });
     }
 
     function sendResult(data) {
@@ -793,7 +796,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
         const result = slides
             ? await runSlides({ kind: 'generate', prompt, outline: Array.isArray(req.body.outline) ? req.body.outline.slice(0, 12) : null, source: typeof req.body.sourceText === 'string' ? req.body.sourceText : null, projectDir, requestId })
             : direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId, requestId, routeTest, bestDefault })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId, requestId, routeTest, bestDefault, retryAttempt: req.body.retryAttempt })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
 
@@ -1070,8 +1073,9 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         res.on('close', () => { if (heartbeatInterval) clearInterval(heartbeatInterval); });
     }
 
+    const failInfo = () => ({ ...(typeof outcome.run?.cause === 'string' && { cause: outcome.run.cause }), ...(Number.isFinite(outcome.run?.costUsd) && { costUsd: outcome.run.costUsd }) });
     function sendError(error) {
-        if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'error', error, committed })}\n\n`); try { res.end(); } catch {} }
+        if (isSSE) { res.write(`data: ${JSON.stringify({ type: 'error', error, committed, ...failInfo() })}\n\n`); try { res.end(); } catch {} }
         else { res.status(503).json({ error, committed }); }
     }
 
@@ -1121,7 +1125,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         const result = slidesEdit
             ? await runSlides({ kind: 'tweak', prompt: tweakDescription, projectDir, requestId })
             : direct
-            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true, bestDefault: req.body.bestDefault === true, knowledge: req.body.knowledge, referenceImage: typeof req.body.referenceImage === 'string' ? req.body.referenceImage : null })
+            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true, bestDefault: req.body.bestDefault === true, knowledge: req.body.knowledge, referenceImage: typeof req.body.referenceImage === 'string' ? req.body.referenceImage : null, retryAttempt: req.body.retryAttempt })
             : await runClaudeCommand(claudePath, tweakPrompt, projectDir, requestId, 12);
         outcome.run = result;
 
