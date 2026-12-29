@@ -320,6 +320,17 @@ class CreateViewModel @Inject constructor(
         restoreChatSnapshot()
         restoreDraft()
         resumeLandingIdea()
+        closeWhenDeleted()
+    }
+
+    /** The app this chat shows was deleted (from My Apps): back to a blank composer, so no change goes to an app that is gone. */
+    private fun closeWhenDeleted() {
+        viewModelScope.launch {
+            projectRepository.deletedIds.collect { deleted ->
+                val s = _uiState.value
+                if (DeletedProjectPolicy.showsDeleted(s.savedProjectId, s.buildProjectId, deleted)) newChat()
+            }
+        }
     }
 
     // ---- An idea typed on the landing screen before sign-up (activation push 2026-12-27) ----

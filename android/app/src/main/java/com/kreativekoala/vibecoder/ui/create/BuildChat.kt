@@ -134,7 +134,8 @@ fun BuildChatThread(
                 Column {
                     Text(stringResource(R.string.next_step_leave_body), color = TextSecondary)
                     Spacer(Modifier.height(10.dp))
-                    PublishInfo(link = plannedLink, projectId = chipsProject.ifEmpty { null }, revision = state.tweakTurns.size)
+                    // the security check only once there is code to check: asked while building it answered 503 (29 Dec)
+                    PublishInfo(link = plannedLink, projectId = chipsProject.ifEmpty { null }?.takeIf { stage == ChatStage.Ready }, revision = state.tweakTurns.size)
                 }
             },
             confirmButton = {
