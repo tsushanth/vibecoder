@@ -1,0 +1,100 @@
+// Quick edit: point-and-click editing without AI (owner yes 2026-12-29). QUICK_EDIT_ENABLED=true turns it on; while it is off the route
+// steps aside (the path answers as it did before) and GET /api/projects/modes says quickEdit false, so clients keep sending every
+// visual edit as an AI change (#582).
+//   POST /api/projects/:id/quick-edit  { element: { tag, text }, set: { text?, color?, background?, fontSize? } }
+//     -> { success, commitSha, bundle, bundleSize, previewUrl }            the edit is saved, committed and the preview redeployed
+//     -> 409 { code: 'not_editable' }   the element is not plain HTML text found once: the client offers the AI change instead
+// Owner only. No model is called and nothing is booked against the person's changes.
+import express from 'express';
+import rateLimit from 'express-rate-limit';
+import { WORKER_URL, WORKER_SECRET, DEPLOY_SERVER_URL } from '../config/constants.js';
+import { supabase } from '../config/database.js';
+import { rateLimitKey } from '../lib/clientIp.js';
+import { deployServerHeaders } from '../lib/deployServerAuth.js';
+import { heldByAnotherProject } from '../lib/appName.js';
+import { registerDeployedApp } from '../services/appRegistry.js';
+import { appEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
+import { authorizeRead } from './codeAccess.routes.js';
+
+export const quickEditEnabled = (env = process.env) => env.QUICK_EDIT_ENABLED === 'true';
+export const QUICK_EDIT_MESSAGES = Object.freeze({
+    not_editable: "This part is made by the app's code, so it can't be edited directly. Send it as a change instead? It counts as a change.",
+    save_failed: 'Could not save this edit. Please try again.',
+});
+
+const router = express.Router();
+const gate = (req, res, next) => (quickEditEnabled() ? next() : next('route'));
+const limiter = rateLimit({ windowMs: 60_000, max: 30, standardHeaders: true, legacyHeaders: false, keyGenerator: rateLimitKey, message: { error: 'Too many edits. Try again in a minute.', code: 'rate_limited' } });
+const PARTS = [['text', 'text'], ['color', 'colour'], ['background', 'background'], ['fontSize', 'size']];
+const partsOf = (set) => PARTS.filter(([k]) => set && set[k] !== undefined).map(([, n]) => n).join(',') || undefined;
+
+/** The project's preview and published subdomains (same reading as the revert route). */
+export function subdomainsOf(proj) {
+    const out = [];
+    for (const u of [proj?.preview_url, proj?.published_url]) {
+        if (typeof u !== 'string' || !u) continue;
+        const sub = u.replace(/^https?:\/\//, '').split('.')[0];
+        if (sub && !out.includes(sub)) out.push(sub);
+    }
+    return out;
+}
+
+/** Saves a new bundle for the project and pushes it to its preview and published addresses. Redeploy failures are logged only. */
+export async function saveAndRedeploy({ id, bundle, commitSha, proxyAdmin, db = supabase, fetchImpl = fetch, tag = 'quick-edit' }) {
+    const { error } = await db.from('projects').update({ bundle, published_commit: commitSha, updated_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw new Error('bundle_save_failed');
+    const { data: proj } = await db.from('projects').select('preview_url, published_url').eq('id', id).single();
+    for (const sub of subdomainsOf(proj)) {
+        try {
+            if (await heldByAnotherProject(db, sub, id)) { console.warn(`[${tag}] Redeploy skipped for ${id}: the stored address is held by another project`); continue; }
+            const dr = await fetchImpl(`${DEPLOY_SERVER_URL}/deploy`, { method: 'POST', headers: deployServerHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ subdomain: sub, bundle }), signal: AbortSignal.timeout(30000) });
+            if (dr.ok) await registerDeployedApp(proxyAdmin, sub, undefined, { projectId: id, bundle });
+            else console.error(`[${tag}] Redeploy ${sub} returned ${dr.status}`);
+        } catch (e) {
+            console.error(`[${tag}] Redeploy ${sub} failed: ${e.message}`);
+        }
+    }
+    return proj;
+}
+
+router.post('/:id/quick-edit', gate, limiter, async (req, res) => {
+    const t0 = Date.now();
+    const set = req.body?.set;
+    const element = req.body?.element;
+    let userId;
+    const record = (edit_result) => appEvents.emit('quick_edit', { userId, props: { edit_result, edit_parts: partsOf(set), duration_ms: Date.now() - t0, source: sourceFromRequest(req) } });
+    try {
+        res.set('Cache-Control', 'private, no-store');
+        const auth = await authorizeRead(req, res);
+        if (!auth) return;
+        if (!auth.isOwner) return res.status(404).json({ error: 'Project not found', code: 'not_found' });
+        userId = auth.userId;
+        if (!element || typeof element !== 'object' || typeof element.tag !== 'string' || typeof element.text !== 'string' || !set || typeof set !== 'object') {
+            return res.status(400).json({ error: 'element and set are required', code: 'bad_request' });
+        }
+        if (!auth.project.github_repo) return res.status(409).json({ error: QUICK_EDIT_MESSAGES.not_editable, code: 'not_editable' });
+
+        const wr = await fetch(`${WORKER_URL}/quick-edit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET },
+            body: JSON.stringify({ projectId: auth.project.id, repoName: auth.project.github_repo, element: { tag: element.tag.slice(0, 20), text: element.text.slice(0, 300) }, set }),
+            signal: AbortSignal.timeout(45000),
+        });
+        const body = await wr.json().catch(() => ({}));
+        if (wr.status === 409 || body.code === 'not_editable') { record('not_editable'); return res.status(409).json({ error: QUICK_EDIT_MESSAGES.not_editable, code: 'not_editable' }); }
+        if (wr.status === 400) return res.status(400).json({ error: 'That edit is not valid', code: 'bad_request' });
+        if (wr.status === 429) { res.set('Retry-After', '5'); return res.status(503).json({ error: QUICK_EDIT_MESSAGES.save_failed, code: 'busy' }); }
+        if (!wr.ok || !body.success) { record('failed'); return res.status(502).json({ error: QUICK_EDIT_MESSAGES.save_failed, code: 'save_failed' }); }
+        if (body.unchanged) { record('unchanged'); return res.json({ success: true, unchanged: true }); }
+
+        const proj = await saveAndRedeploy({ id: auth.project.id, bundle: body.bundle, commitSha: body.commitSha, proxyAdmin: req.app.locals.proxyAdmin });
+        record('ok');
+        res.json({ success: true, commitSha: body.commitSha, bundle: body.bundle, bundleSize: body.bundleSize, ...(proj?.preview_url && { previewUrl: proj.preview_url }) });
+    } catch (err) {
+        console.error('[quick-edit] failed:', err?.name === 'TimeoutError' ? 'timeout' : err?.message);
+        if (userId) record('failed');
+        if (!res.headersSent) res.status(502).json({ error: QUICK_EDIT_MESSAGES.save_failed, code: 'save_failed' });
+    }
+});
+
+export default router;
