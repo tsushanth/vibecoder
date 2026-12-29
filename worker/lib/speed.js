@@ -20,5 +20,8 @@ export function speedSummary(calls) {
         completionTokens: sum('completionTokens'),
         reasoningTokens: sum('reasoningTokens'),
         cachedTokens: sum('cachedTokens'),
+        // stall watch (lib/llm.js): calls dropped for sending nothing too long, and how long the first call waited for its first data
+        stalls: sum('stalls'),
+        ...(Number.isFinite(list[0]?.firstMs) && { firstByteMs: n(list[0].firstMs) }),
     };
 }

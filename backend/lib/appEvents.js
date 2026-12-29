@@ -317,6 +317,9 @@ const PROP_VALIDATORS = Object.freeze({
     // On app_open only (lib/activity.js): it joins an install's "Enjoying VibeBuild?" answer (kreativekoala.llc app_feedback.install_hash)
     // to this person's own build/change/publish/export/quick_edit events (owner request 2026-12-29).
     install_hash: (v) => (typeof v === 'string' && /^[0-9a-f]{32}$/.test(v) ? v : undefined),
+    stall_watch: bool, // the change's calls were streamed and watched for stalls (CHANGE_STALL_WATCH)
+    stalls: intIn(0, 20), // calls dropped for sending nothing too long
+    ms_first_byte: intIn(0, DAY_MS), // the first call's wait for its first data (streamed calls only)
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));
 

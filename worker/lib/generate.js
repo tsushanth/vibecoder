@@ -207,9 +207,12 @@ export const ranOutOfTime = (r) => r?.cause === 'timeout' || (r?.attempts || [])
  * a passing result carries imageUsed (whether the model that built the app received it).
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  * timeouts: { model: ms } per-call time limit for that model (draft and repair). A model not listed keeps the client default (150 s).
+ * watch: { firstMs, idleMs, retries } or null: every call is streamed and watched for stalls (lib/llm.js stallWatch).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false, fallbackMinMs = 0, timeouts = null, bestDefault = false, effort = null, editRepairs = false }) {
-    const reasoning = effort && kind !== 'generate' ? { extra: { reasoning: { effort } } } : {}; // a change asked with less reasoning (lib/speed.js)
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false, fallbackMinMs = 0, timeouts = null, bestDefault = false, effort = null, editRepairs = false, watch = null }) {
+    // Fields every call of this build is asked with: a change's reasoning effort (lib/speed.js), and the stall watch (lib/llm.js
+    // stallWatch: streamed, a call that sends nothing for too long is dropped and asked again at once).
+    const reasoning = { ...(effort && kind !== 'generate' && { extra: { reasoning: { effort } } }), ...(watch && { watch }) };
     const mayAsk = ask && kind === 'generate' && !bestDefault; // best default: never a question
     const maySayNoChange = nochange && kind !== 'generate';
     const attempts = [];
