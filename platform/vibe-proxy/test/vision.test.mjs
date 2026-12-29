@@ -36,14 +36,33 @@ function rig(o = {}) {
         return new Response(JSON.stringify(reply), { status: o.status || 200, headers: { 'content-type': 'application/json' } });
     });
     const auth = o.auth === null ? null : (o.auth || { verifySession: async ({ appId, token }) => (token === 'good' && appId === 'app1' ? { ok: true, user: { id: 'u1' } } : token === 'good2' ? { ok: true, user: { id: 'u2' } } : { ok: false }) });
-    const vision = createVision({ enabled: o.enabled ?? true, apiKey: o.apiKey === undefined ? KEY : o.apiKey, store, auth, aiLimiter, meter, fetchImpl, log: (l) => logs.push(l), now, config: o.config || {}, refusals: o.refusals });
+    const vision = createVision({ enabled: o.enabled ?? true, onlyApps: o.onlyApps ?? null, apiKey: o.apiKey === undefined ? KEY : o.apiKey, store, auth, aiLimiter, meter, fetchImpl, log: (l) => logs.push(l), now, config: o.config || {}, refusals: o.refusals });
     const run = (req = { image: PHOTO, prompt: 'What plant is this?' }, bearer = 'good', appId = 'app1') => vision.handle({ req, appId, ip: '1.1.1.1', bearer });
     return { run, vision, calls, events, logs, spends, store, tick: (ms) => { t += ms; } };
 }
 const parse = (r) => JSON.parse(r.body);
 
-test('the default hard cap is $1 a day', () => {
-    assert.equal(VISION_DAILY_MICROS, 1_000_000);
+test('the default hard cap is $2 a day (owner 2026-12-29)', () => {
+    assert.equal(VISION_DAILY_MICROS, 2_000_000);
+});
+
+test('internal list: an app not on it sees the feature as off; an app on it is served', async () => {
+    const s = rig({ onlyApps: ['app1'] });
+    const other = await s.run(undefined, 'good2', 'app2');
+    assert.equal(other.status, 503);
+    assert.equal(parse(other).error, 'vision_unavailable');
+    assert.equal(s.calls.length, 0);
+    assert.equal((await s.vision.stats()).calls, 0);
+    const ok = await s.run();
+    assert.equal(ok.status, 200);
+    assert.equal(s.calls.length, 1);
+    assert.equal((await s.vision.stats()).onlyApps, 1);
+});
+
+test('an empty internal list means every app', async () => {
+    const s = rig({ onlyApps: [] });
+    assert.equal((await s.run(undefined, 'good2', 'app2')).status, 200);
+    assert.equal((await s.vision.stats()).onlyApps, null);
 });
 
 test('off: 503 vision_unavailable, nothing sent, nothing counted', async () => {

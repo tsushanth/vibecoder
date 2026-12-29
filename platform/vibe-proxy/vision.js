@@ -16,9 +16,9 @@ import { prepareImage } from './refimage.js';
 import { REFUSAL_FALLBACK_MODEL, sharedRefusals } from './refusal.js';
 import { callSteps, stepCostMicros, upstreamSteps } from './upstream.js';
 
-// The hard daily cap for ALL vision calls together, in millionths of a dollar. $1 a day to start (owner approval 2026-12-22).
+// The hard daily cap for ALL vision calls together, in millionths of a dollar: $2 a day (owner 2026-12-29: "photo cap $2").
 // AI_VISION_DAILY_MICROS can lower it or raise it up to VISION_MAX_DAILY_MICROS; anything above is a code change.
-export const VISION_DAILY_MICROS = 1_000_000;
+export const VISION_DAILY_MICROS = 2_000_000;
 export const VISION_MAX_DAILY_MICROS = 5_000_000;
 export const VISION_MAX_IMAGE_BYTES = 1024 * 1024;
 // A JSON body holding a 1 MB picture as base64 (4/3 of its size) plus the question.
@@ -67,8 +67,11 @@ const AI_CAPS = new Set(['spend_cap', 'maker_ai_cap', 'platform_ai_cap']);
  * Builds the vision handler. store: the limiter store (incr/get/add). auth: the end-user session service. aiLimiter: the app's usual
  * AI limiter (check/recordSpend). Everything that can fail (store, auth, provider) is caught: the caller always gets a JSON answer.
  */
-export function createVision({ enabled = false, apiKey = null, directKey = null, store, auth, aiLimiter, meter, fetchImpl, log = () => {}, now = () => Date.now(), config = {}, refusals = sharedRefusals }) {
+export function createVision({ enabled = false, onlyApps = null, apiKey = null, directKey = null, store, auth, aiLimiter, meter, fetchImpl, log = () => {}, now = () => Date.now(), config = {}, refusals = sharedRefusals }) {
     const cfg = { ...DEFAULTS, ...config };
+    // Internal accounts first (owner 2026-12-29): with a list set, only those app ids get photo questions; every other app sees the
+    // feature as off (503 vision_unavailable, nothing counted). null or an empty list = every app.
+    const allowed = onlyApps && onlyApps.length ? new Set(onlyApps) : null;
     cfg.dailyMicros = Math.min(Math.max(0, cfg.dailyMicros), VISION_MAX_DAILY_MICROS);
     let inflight = 0;
 
@@ -83,7 +86,7 @@ export function createVision({ enabled = false, apiKey = null, directKey = null,
             for (const reason of REASONS[group]) { const n = await read(`${group}_${reason}`); if (n) detail[`${group}_${reason}`] = n; }
         }
         const sum = (g) => Object.entries(detail).filter(([k]) => k.startsWith(`${g}_`)).reduce((a, [, v]) => a + v, 0);
-        return { day, enabled, keyPresent: !!apiKey, directKeyPresent: !!directKey, dailyCapMicros: cfg.dailyMicros, calls: base.calls, ok: base.ok, rejects: sum('reject'), capHits: sum('cap'), failures: sum('fail'), spendMicros: base.spend, detail };
+        return { day, enabled, onlyApps: allowed ? allowed.size : null, keyPresent: !!apiKey, directKeyPresent: !!directKey, dailyCapMicros: cfg.dailyMicros, calls: base.calls, ok: base.ok, rejects: sum('reject'), capHits: sum('cap'), failures: sum('fail'), spendMicros: base.spend, detail };
     }
 
     async function handle({ req, appId, ip, bearer }) {
@@ -98,6 +101,7 @@ export function createVision({ enabled = false, apiKey = null, directKey = null,
         };
         // Off or without a key: one clear answer, nothing counted (the route is invisible until it is switched on).
         if (!enabled || !apiKey) return err(503, 'vision_unavailable');
+        if (allowed && !allowed.has(appId)) return err(503, 'vision_unavailable');
         await count('calls');
         if (!auth) return done(err(503, 'vision_unavailable'), 'fail', 'auth_unavailable');
         let session;
