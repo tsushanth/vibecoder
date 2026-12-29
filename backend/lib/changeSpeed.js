@@ -5,6 +5,9 @@
 //   'internal:low' | 'internal:medium'   only accounts marked internal (users.is_internal), for timed test jobs before everyone gets it
 // A new app is never affected. Anything else: unset.
 //
+// CHANGE_EDIT_REPAIRS (unset: as before). 'on': a change whose first draft fails its checks is repaired with edit blocks instead of
+// whole files (worker lib/generate.js editRepairs); 'internal': only for internal accounts.
+//
 // speedProps: the worker's `speed` summary of one change (calls, tokens, model milliseconds, repairs, how the edit was made) as
 // tweak_timing props. Counts and codes only.
 const EFFORTS = new Set(['low', 'medium']);
@@ -24,7 +27,23 @@ export async function changeEffortFor({ env = process.env, isInternal = async ()
     try { return (await isInternal()) === true ? mode.effort : null; } catch { return null; }
 }
 
-const EDIT_MODES = new Set(['applied', 'fallback', 'whole']);
+export function editRepairsMode(env = process.env) {
+    const raw = String(env.CHANGE_EDIT_REPAIRS || '').trim().toLowerCase();
+    return raw === 'on' ? { internalOnly: false } : raw === 'internal' ? { internalOnly: true } : null;
+}
+
+/** The speed fields to send with this change ({ effort?, editRepairs? }). isInternal() is asked at most once, and only when needed. */
+export async function changeSpeedFields({ env = process.env, isInternal = async () => false } = {}) {
+    let known;
+    const internal = async () => { if (known === undefined) { try { known = (await isInternal()) === true; } catch { known = false; } } return known; };
+    const effort = await changeEffortFor({ env, isInternal: internal });
+    const er = editRepairsMode(env);
+    const editRepairs = !!er && (!er.internalOnly || await internal());
+    return { ...(effort && { effort }), ...(editRepairs && { editRepairs: true }) };
+}
+
+const EDIT_WHY = new Set(['not_found', 'ambiguous', 'unreadable', 'no_file', 'too_many', 'too_big', 'other']);
+const EDIT_MODES = new Set(['applied', 'patched', 'fallback', 'whole']);
 const int = (v) => (Number.isFinite(v) && v >= 0 ? Math.round(v) : undefined);
 
 export function speedProps(speed) {
@@ -41,6 +60,9 @@ export function speedProps(speed) {
         fixes: int(speed.fixes),
         edit_mode: EDIT_MODES.has(speed.edits) ? speed.edits : undefined,
         effort: EFFORTS.has(speed.effort) ? speed.effort : undefined,
+        edit_repairs: speed.editRepairs === true ? true : undefined,
+        edit_why: EDIT_WHY.has(speed.editWhy) ? speed.editWhy : undefined,
+        missed_edits: int(speed.missedEdits),
     };
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
 }

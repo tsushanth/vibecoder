@@ -303,8 +303,11 @@ const PROP_VALIDATORS = Object.freeze({
     reasoning_tokens: intIn(0, 1_000_000),
     cached_tokens: intIn(0, 5_000_000),
     fixes: intIn(0, 20),
-    edit_mode: oneOf(['applied', 'fallback', 'whole']),
+    edit_mode: oneOf(['applied', 'patched', 'fallback', 'whole']),
     effort: oneOf(['low', 'medium']),
+    edit_repairs: bool,
+    edit_why: oneOf(['not_found', 'ambiguous', 'unreadable', 'no_file', 'too_many', 'too_big', 'other']),
+    missed_edits: intIn(0, 20),
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));
 

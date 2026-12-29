@@ -79,3 +79,77 @@ test('off: a reply of edit blocks is not read as edits', async () => {
     const { r } = await run([edit('index.html', 'background:#fff', 'background:#111')], { edits: false });
     assert.equal(r.ok, false); assert.equal(r.edits, undefined);
 });
+
+// ---- repairs by edit blocks (editRepairs): the repair reply is the fixing lines, laid over the first draft
+test('editRepairs: a failed check is repaired with edit blocks over the first draft, other edits kept', async () => {
+    let n = 0;
+    const check = async (files) => (n++ === 0 ? { ok: false, problems: ['css broken'] } : files['index.html'].includes('#111') && files['style.css'].includes('blue') ? { ok: true } : { ok: false, problems: ['lost an edit'] });
+    const first = edit('index.html', 'background:#fff', 'background:#111');
+    const fix = edit('style.css', 'h1 { color: red }', 'h1 { color: blue }');
+    const { r, calls } = await run([first, fix], { check, editRepairs: true });
+    assert.equal(r.ok, true, JSON.stringify(r.attempts)); assert.equal(calls.length, 2); assert.equal(r.fixes, 1);
+    assert.match(calls[1].messages.at(-1).content, /Fix them with edit blocks against the files as they stand now/);
+    assert.ok(r.files['index.html'].includes('#111')); assert.ok(r.files['style.css'].includes('blue'));
+});
+
+test('editRepairs: a repair may quote text the first draft wrote', async () => {
+    let n = 0;
+    const check = async (files) => (n++ === 0 ? { ok: false, problems: ['too dark'] } : files['index.html'].includes('background:#222') ? { ok: true } : { ok: false, problems: ['x'] });
+    const { r } = await run([edit('index.html', 'background:#fff', 'background:#111'), edit('index.html', 'background:#111', 'background:#222')], { check, editRepairs: true });
+    assert.equal(r.ok, true, JSON.stringify(r.attempts));
+});
+
+test('editRepairs: repair edit blocks that do not apply get one whole-file repair, then it is delivered', async () => {
+    let n = 0;
+    const check = async (files) => (n++ === 0 ? { ok: false, problems: ['css broken'] } : files['style.css'].includes('blue') && files['index.html'].includes('#111') ? { ok: true } : { ok: false, problems: ['still broken'] });
+    const whole = '<file path="style.css">\np { margin: 0 }\nh1 { color: blue }\n</file>';
+    const { r, calls } = await run([edit('index.html', 'background:#fff', 'background:#111'), edit('style.css', 'not there', 'x'), whole], { check, editRepairs: true });
+    assert.equal(r.ok, true, JSON.stringify(r.attempts)); assert.equal(calls.length, 3); assert.equal(r.fixes, 2);
+    assert.match(calls[2].messages.at(-1).content, /could not be applied/);
+    assert.equal(r.attempts[0].wholeAfterEdits, true);
+    assert.ok(r.files['index.html'].includes('#111'), 'the first draft is kept under the whole-file repair');
+});
+
+test('editRepairs off: the repair prompt is what it was', async () => {
+    let n = 0;
+    const check = async () => (n++ === 0 ? { ok: false, problems: ['css broken'] } : { ok: true });
+    const { calls } = await run([edit('index.html', 'background:#fff', 'background:#111'), '<file path="style.css">\nh1{}\n</file>'], { check });
+    assert.match(calls[1].messages.at(-1).content, /every file that still needs to change/);
+});
+
+// ---- editRepairs: only the edit blocks that missed are asked for again
+test('editRepairs: blocks that apply are kept, only the missed one is asked again, and it is delivered as patched', async () => {
+    const first = `${edit('index.html', 'background:#fff', 'background:#111')}\n${edit('style.css', 'h1 { color: green }', 'h1 { color: blue }')}`;
+    const fix = edit('style.css', 'h1 { color: red }', 'h1 { color: blue }');
+    const { r, calls } = await run([first, fix], { editRepairs: true });
+    assert.equal(r.ok, true, JSON.stringify(r.attempts)); assert.equal(calls.length, 2); assert.equal(r.edits, 'patched');
+    const asked = calls[1].messages.at(-1).content;
+    assert.match(asked, /Some of your edit blocks could not be applied\. The others were applied/);
+    assert.match(asked, /In style\.css, the quoted text is not in the file/); assert.ok(!asked.includes('background:#fff'), 'the applied block is not sent back');
+    assert.ok(r.files['index.html'].includes('#111')); assert.ok(r.files['style.css'].includes('blue'));
+    assert.equal(r.attempts[0].missedEdits, 1);
+});
+
+test('editRepairs: when the second try at the missed blocks also misses, one whole-file repair over the applied draft', async () => {
+    const first = `${edit('index.html', 'background:#fff', 'background:#111')}\n${edit('style.css', 'nope', 'x')}`;
+    const whole = '<file path="style.css">\np { margin: 0 }\nh1 { color: blue }\n</file>';
+    const { r, calls } = await run([first, edit('style.css', 'still nope', 'x'), whole], { editRepairs: true });
+    assert.equal(r.ok, true, JSON.stringify(r.attempts)); assert.equal(calls.length, 3);
+    assert.match(calls[2].messages.at(-1).content, /Return every file you change in full/);
+    assert.ok(r.files['index.html'].includes('#111'), 'the block that applied is kept');
+    assert.ok(r.files['style.css'].includes('blue'));
+});
+
+test('editRepairs: when no block applies, the whole-file retry is as before', async () => {
+    const whole = `<file path="index.html">\n${HTML.replace('#fff', '#111')}\n</file>`;
+    const { r, calls } = await run([edit('index.html', 'not in the file', 'x'), whole], { editRepairs: true });
+    assert.equal(r.ok, true); assert.equal(calls.length, 2); assert.equal(r.edits, 'fallback');
+    assert.match(calls[1].messages.at(-1).content, /could not be applied \(quoted text is not in the file\)/);
+});
+
+test('an unreadable edit reply records the order of its tags only (no paths, no text)', async () => {
+    const whole = `<file path="index.html">\n${HTML.replace('#fff', '#111')}\n</file>`;
+    const { r } = await run(['<edit path="secret/name.html">\n<find>\nprivate words\n</find>\n<edit path="x">', whole]);
+    assert.equal(r.attempts[0].editWhy, 'unreadable');
+    assert.equal(r.attempts[0].editShape, '<edit><find></find><edit>');
+});
