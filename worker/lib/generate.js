@@ -40,6 +40,7 @@ const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
  * diagnose: changes only. null: as before. A list (what an automatic run of the current app found, maybe empty) adds the
  * rules about diagnosing a problem report, with those findings as leads.
  * data: null, or { replace: [line, line], rule } (lib/backendplan.js) for a request that asks for accounts or saved data.
+ * effort: changes only. null: the model's default reasoning. 'low' | 'medium': sent as the reasoning effort of every call of the change.
  * bestDefault: a vague problem report gets the most likely fix instead of a question (BEST_DEFAULT_DIAGNOSE_RULE); the rule itself is in `rules`.
  */
 export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false, bestDefault = false }) {
@@ -176,7 +177,8 @@ export const ranOutOfTime = (r) => r?.cause === 'timeout' || (r?.attempts || [])
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  * timeouts: { model: ms } per-call time limit for that model (draft and repair). A model not listed keeps the client default (150 s).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false, fallbackMinMs = 0, timeouts = null, bestDefault = false }) {
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false, fallbackMinMs = 0, timeouts = null, bestDefault = false, effort = null }) {
+    const reasoning = effort && kind !== 'generate' ? { extra: { reasoning: { effort } } } : {}; // a change asked with less reasoning (lib/speed.js)
     const mayAsk = ask && kind === 'generate' && !bestDefault; // best default: never a question
     const maySayNoChange = nochange && kind !== 'generate';
     const attempts = [];
@@ -201,7 +203,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         try {
             calls += 1;
             try {
-                res = await llm.chat({ model, messages, deadline, retryTimeouts, retryMinMs: fallbackMinMs, ...callMs });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts, retryMinMs: fallbackMinMs, ...callMs, ...reasoning });
             } catch (e) {
                 if (!sentImage || !REFUSED_REQUEST.has(e?.status)) throw e;
                 // a picture the provider will not take must not cost the person their build: same model, words only
@@ -209,7 +211,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
                 messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits, bestDefault });
-                res = await llm.chat({ model, messages, deadline, retryTimeouts, retryMinMs: fallbackMinMs, ...callMs });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts, retryMinMs: fallbackMinMs, ...callMs, ...reasoning });
             }
         } catch (e) {
             const cause = e?.name === 'BudgetExceededError' ? 'budget' : e?.deadline ? 'timeout' : 'provider_error';
@@ -242,7 +244,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             messages.push({ role: 'assistant', content: res.text }, { role: 'user', content: badAsk ? ASK_FIX_PROMPT : again ? NOCHANGE_AGAIN : `${fixText}${notes ? NOTES_AGAIN : ''}` });
             const asked = now();
             try {
-                res = await llm.chat({ model, messages, deadline, retryTimeouts: retryTimeouts && !second, retryMinMs: fallbackMinMs, ...callMs, ...(second && { timeoutMs: EXTRA_REPAIR.timeoutMs, maxAttempts: 1 }) });
+                res = await llm.chat({ model, messages, deadline, retryTimeouts: retryTimeouts && !second, retryMinMs: fallbackMinMs, ...callMs, ...reasoning, ...(second && { timeoutMs: EXTRA_REPAIR.timeoutMs, maxAttempts: 1 }) });
                 repairMs.push(now() - asked);
             } catch (e) {
                 repairMs.push(now() - asked);

@@ -293,6 +293,18 @@ const PROP_VALIDATORS = Object.freeze({
     ms_saving: intIn(0, DAY_MS), // commit, push and packing on the build server
     ms_after: intIn(0, DAY_MS), // the API after the build server's result: saving the app, updating its live address, next steps
     repaired: bool,
+    // tweak_timing, from the worker's speed summary (lib/changeSpeed.js speedProps): model calls, tokens, model time, repairs
+    calls: intIn(0, 50),
+    failed_calls: intIn(0, 50),
+    ms_model: intIn(0, DAY_MS),
+    ms_last_call: intIn(0, DAY_MS),
+    prompt_tokens: intIn(0, 5_000_000),
+    completion_tokens: intIn(0, 1_000_000),
+    reasoning_tokens: intIn(0, 1_000_000),
+    cached_tokens: intIn(0, 5_000_000),
+    fixes: intIn(0, 20),
+    edit_mode: oneOf(['applied', 'fallback', 'whole']),
+    effort: oneOf(['low', 'medium']),
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));
 

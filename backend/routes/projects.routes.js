@@ -1,3 +1,4 @@
+import { changeEffortFor, speedProps } from '../lib/changeSpeed.js';
 import { wantsSlides, SLIDES_OUTLINE_SYSTEM, outlineFrom } from '../lib/slides.js';
 import { sourceDocEnabled, extractSourceText, withSourceText } from '../lib/sourceDoc.js';
 import { clientIp } from '../lib/clientIp.js';
@@ -3247,6 +3248,8 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
 
         const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, id);
         if (wantNextSteps) tailoredSteps.prepare({ projectId: id, bundle: project.bundle }); // chips written while the change runs
+        // CHANGE_EFFORT (lib/changeSpeed.js): the reasoning effort the model is asked to spend on this change; unset: as before
+        const effort = await changeEffortFor({ isInternal: async () => (await supabase.from('users').select('is_internal').eq('user_id', userId).maybeSingle())?.data?.is_internal === true });
         let workerResponse;
         const dispatch = (attempt = 1) => fetch(`${WORKER_URL}/tweak`, {
             method: 'POST',
@@ -3266,6 +3269,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 ...(mayAnswerHere && { answer: true }),
                 ...(mayChangeNothing && { nochange: true }),
                 ...bestDefaultField(), // a vague problem report gets the most likely fix, not a question back
+                ...(effort && { effort }),
                 ...(attempt > 1 && { retryAttempt: attempt - 1 }) // an automatic retry: the worker starts with another model (lib/autoRetry.js)
             }),
             signal: AbortSignal.timeout(600000)
@@ -3435,7 +3439,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 run.finish(result, !clientLeft);
                 change.applied(result.notes);
                 res.write(`data: ${JSON.stringify(result)}\n\n`);
-                appEvents.emit('tweak_timing', { userId, props: { source: tweakSource, ...changeTiming({ startedAt: tweakStartedAt, acceptedAt: tweakTrace.acceptedAt, marks: tweakTrace.marks, resultAt: tweakTrace.resultAt, deliveredAt: Date.now() }) } });
+                appEvents.emit('tweak_timing', { userId, props: { source: tweakSource, ...speedProps(parsed.speed), ...changeTiming({ startedAt: tweakStartedAt, acceptedAt: tweakTrace.acceptedAt, marks: tweakTrace.marks, resultAt: tweakTrace.resultAt, deliveredAt: Date.now() }) } });
             }
         };
         // Automatic retry (lib/autoRetry.js, AUTO_RETRY_ENABLED, off by default): a change the worker reports as failed, that did not

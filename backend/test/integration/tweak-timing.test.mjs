@@ -11,11 +11,11 @@ const { supabase } = await import('../../config/database.js');
 // logged as tweak_timing, and with BEST_DEFAULT_ENABLED the worker is told to use the best default. Fake database, worker and deploy server.
 const PID = '01234567-89ab-cdef-0123-456789abcdef';
 const SLOW = 150; // each database write and each deploy takes this long
-let events = []; let deploys = []; let tweakBodies = [];
+let events = []; let deploys = []; let tweakBodies = []; let internal = false;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 stubSupabase(supabase, async (q) => {
     if (q.table === 'app_events') { if (q.op === 'insert') events.push(q.payload); return { data: [], error: null }; }
-    if (q.table === 'users') return { data: { email: 'owner@example.com' }, error: null };
+    if (q.table === 'users') return { data: { email: 'owner@example.com', is_internal: internal }, error: null };
     if (q.table === 'subscription_usage' && q.op === 'insert') return { data: { id: 'u' }, error: null };
     if (q.table === 'projects' && q.op === 'update') { await wait(SLOW); return { data: [{ id: PID }], error: null }; }
     if (q.table === 'projects' && q.single) return { data: { id: PID, title: 'T', creator_id: 'owner', bundle: 'QUJD', github_repo: 'app-1', preview_url: 'https://prev-abc.vibebuild.cc', published_url: 'https://mine.vibebuild.cc' }, error: null };
@@ -25,7 +25,7 @@ supabase.auth.getUser = async (t) => (String(t).startsWith('tok-') ? { data: { u
 const { default: router, changeTiming } = await import('../../routes/projects.routes.js');
 
 const realFetch = globalThis.fetch; let srv;
-const STEPS = [[0, { type: 'status', phase: 'generate', message: 'Preparing project' }], [40, { type: 'status', stage: 'generating' }], [120, { type: 'status', stage: 'checking' }], [60, { type: 'status', stage: 'repairing' }], [60, { type: 'status', stage: 'checking' }], [30, { type: 'status', phase: 'package', message: 'Saving changes' }], [50, { type: 'result', success: true, bundle: 'QkJC', commitSha: 'abc1234' }]];
+const STEPS = [[0, { type: 'status', phase: 'generate', message: 'Preparing project' }], [40, { type: 'status', stage: 'generating' }], [120, { type: 'status', stage: 'checking' }], [60, { type: 'status', stage: 'repairing' }], [60, { type: 'status', stage: 'checking' }], [30, { type: 'status', phase: 'package', message: 'Saving changes' }], [50, { type: 'result', success: true, bundle: 'QkJC', commitSha: 'abc1234', speed: { calls: 2, failedCalls: 1, modelMs: 41000, lastCallMs: 39000, promptTokens: 12000, completionTokens: 900, reasoningTokens: 400, cachedTokens: 8000, fixes: 1, edits: 'applied', effort: 'low', extra: 'dropped' } }]];
 before(async () => {
     globalThis.fetch = async (url, opts = {}) => {
         const u = new URL(String(url));
@@ -42,7 +42,7 @@ before(async () => {
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
 const log = console.log, warn = console.warn, error = console.error;
-beforeEach(() => { events = []; deploys = []; tweakBodies = []; delete process.env.BEST_DEFAULT_ENABLED; console.log = console.warn = console.error = () => {}; });
+beforeEach(() => { events = []; deploys = []; tweakBodies = []; internal = false; delete process.env.BEST_DEFAULT_ENABLED; delete process.env.CHANGE_EFFORT; console.log = console.warn = console.error = () => {}; });
 test.afterEach(() => { Object.assign(console, { log, warn, error }); });
 
 async function tweak(words) {
@@ -73,6 +73,27 @@ test('tweak_timing splits the change into the worker\'s steps', async () => {
     assert.ok(t.ms_checking >= 80 && t.ms_checking < 150, `two checks (60 + 30) counted together: ${t.ms_checking}`);
     assert.ok(t.ms_generating >= 100 && t.ms_generating < 250, `${t.ms_generating}`);
     assert.equal(t.repaired, true);
+    // the worker's speed summary rides along: model calls, tokens, model time, repairs, how the edit was made
+    assert.deepEqual({ calls: t.calls, failed_calls: t.failed_calls, ms_model: t.ms_model, ms_last_call: t.ms_last_call, prompt_tokens: t.prompt_tokens, completion_tokens: t.completion_tokens, reasoning_tokens: t.reasoning_tokens, cached_tokens: t.cached_tokens, fixes: t.fixes, edit_mode: t.edit_mode, effort: t.effort },
+        { calls: 2, failed_calls: 1, ms_model: 41000, ms_last_call: 39000, prompt_tokens: 12000, completion_tokens: 900, reasoning_tokens: 400, cached_tokens: 8000, fixes: 1, edit_mode: 'applied', effort: 'low' });
+    assert.equal('extra' in t, false);
+});
+
+test('CHANGE_EFFORT: unset sends nothing; low goes with every change; internal:low only for internal accounts', async () => {
+    await tweak('a');
+    assert.equal('effort' in tweakBodies.at(-1), false);
+    process.env.CHANGE_EFFORT = 'low';
+    await tweak('b');
+    assert.equal(tweakBodies.at(-1).effort, 'low');
+    process.env.CHANGE_EFFORT = 'internal:low';
+    await tweak('c');
+    assert.equal('effort' in tweakBodies.at(-1), false, 'not an internal account');
+    internal = true;
+    await tweak('d');
+    assert.equal(tweakBodies.at(-1).effort, 'low');
+    process.env.CHANGE_EFFORT = 'high';
+    await tweak('e');
+    assert.equal('effort' in tweakBodies.at(-1), false, 'an unknown value is off');
 });
 
 test('changeTiming: pure split of the marks', () => {
