@@ -1,4 +1,6 @@
 // Slides exports (SLIDES_MODE_ENABLED; while it is off every route here steps aside, so the path answers as it did before).
+//   GET /api/projects/modes              -> { slides, sourceDoc }: which optional modes the server takes right now (always answers; no sign-in).
+//                                           Clients show the Slides picker / Attach a document only while these are true.
 //   GET /api/projects/:id/slides         -> { success, isDeck, slides, title }       (owner, or anyone for a listed app with public code read)
 //   GET /api/projects/:id/slides.pptx    -> the deck as an editable PowerPoint file  (owner only)
 //   GET /api/projects/:id/slides.pdf     -> the deck as a PDF, one page per slide     (owner only; printed by the build worker)
@@ -8,6 +10,7 @@ import { WORKER_URL, WORKER_SECRET } from '../config/constants.js';
 import { rateLimitKey } from '../lib/clientIp.js';
 import { authorizeRead, loadBundle } from './codeAccess.routes.js';
 import { slidesEnabled, deckFromBundle, deckToPptx, pptxName } from '../lib/slides.js';
+import { sourceDocEnabled } from '../lib/sourceDoc.js';
 import { appEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
 
 const router = express.Router();
@@ -15,6 +18,11 @@ const gate = (req, res, next) => (slidesEnabled() ? next() : next('route'));
 const exportLimiter = rateLimit({ windowMs: 60_000, max: 10, standardHeaders: true, legacyHeaders: false, keyGenerator: rateLimitKey, message: { error: 'Too many exports. Try again in a minute.', code: 'rate_limited' } });
 const noStore = (res) => { res.set('Cache-Control', 'private, no-store'); res.set('X-Content-Type-Options', 'nosniff'); };
 const FAIL = { not_a_deck: [404, 'This project is not a slide deck'], unreadable_bundle: [422, 'The stored slides could not be read'], no_files: [404, 'No slides for this version'], busy: [503, 'Busy right now. Try again in a few seconds.'] };
+
+router.get('/modes', (req, res) => {
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json({ slides: slidesEnabled(), sourceDoc: sourceDocEnabled() });
+});
 
 async function loadDeck(req, res, { ownerOnly }) {
     const auth = await authorizeRead(req, res);
