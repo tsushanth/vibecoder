@@ -14,7 +14,7 @@
 // that was used before it (edit blocks, then whole files), so a change never ends worse than without the loop. No tool reaches the
 // disk, a shell or the network. Everything a tool returns is project data and is marked so for the model.
 import { BUILD_RULES } from './generate.js';
-import { ANSWER_RULES, BEST_DEFAULT_DIAGNOSE_RULE, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOCHANGE_RULES, NOTES_EDIT_RULE, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNoChange, parseNotes, parseReply } from './collab.js';
+import { ANSWER_RULES, BEST_DEFAULT_DIAGNOSE_RULE, BEST_DEFAULT_NOTES_RULE, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOCHANGE_RULES, NOTES_EDIT_RULE, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNoChange, parseNotes, parseReply } from './collab.js';
 import { TOOL_LIMITS, createToolbox, parseTurn } from './looptools.js';
 
 const number = (v, fallback, lo, hi) => { const n = Number(v); return Number.isFinite(n) && v !== '' && v != null ? Math.min(hi, Math.max(lo, n)) : fallback; };
@@ -97,6 +97,7 @@ const closingRules = ({ honest, screen, notes, answer, diagnose, nochange, data,
     screen && SCREEN_RULES,
     honest && (typeof honest === 'string' ? honest : HONEST_RULES),
     notes && NOTES_RULES,
+    notes && bestDefault && BEST_DEFAULT_NOTES_RULE,
     notes && NOTES_EDIT_RULE,
     answer && ANSWER_RULES,
     diagnose && DIAGNOSE_RULES,

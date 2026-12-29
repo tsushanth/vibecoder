@@ -2,7 +2,7 @@
 // model's assumption comes back in the notes ("changed" and "assumed").
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BEST_DEFAULT_DIAGNOSE_RULE, BEST_DEFAULT_RULES, DIAGNOSE_ASK_RULE, parseNotes, withBestDefault } from '../../lib/collab.js';
+import { BEST_DEFAULT_DIAGNOSE_RULE, BEST_DEFAULT_NOTES_RULE, BEST_DEFAULT_RULES, DIAGNOSE_ASK_RULE, parseNotes, withBestDefault } from '../../lib/collab.js';
 import { buildMessages, generateApp } from '../../lib/generate.js';
 import { runToolLoop } from '../../lib/toolloop.js';
 import { APP, FILE, worker } from './harness.mjs';
@@ -59,4 +59,15 @@ test('worker: bestDefault adds the rules, never asks (slots included), and passe
         const sys = w.providerCalls[0].messages[0].content;
         assert.ok(sys.includes('GO AHEAD WITH THE BEST DEFAULT'));
     }, { APP_SLOTS_ENABLED: 'true' });
+});
+
+test('with notes, the "assumed" instruction sits right after the notes rules (new build and change); never without bestDefault', () => {
+    for (const extra of [{}, { kind: 'tweak', existing: { 'index.html': APP } }]) {
+        const on = buildMessages({ rules: 'R', prompt: 'x', notes: true, bestDefault: true, ...extra })[1].content;
+        const at = on.indexOf(BEST_DEFAULT_NOTES_RULE);
+        assert.ok(at > on.indexOf('"next": one sensible next step'), 'after the notes keys');
+        const off = buildMessages({ rules: 'R', prompt: 'x', notes: true, ...extra })[1].content;
+        assert.ok(!off.includes(BEST_DEFAULT_NOTES_RULE));
+        assert.ok(!buildMessages({ rules: 'R', prompt: 'x', bestDefault: true, ...extra })[1].content.includes(BEST_DEFAULT_NOTES_RULE), 'not without notes');
+    }
 });
