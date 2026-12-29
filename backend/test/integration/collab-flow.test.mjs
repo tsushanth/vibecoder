@@ -566,3 +566,63 @@ test('a picture with a change: passed to the worker for that change only, never 
     await (await send({ referenceImage: 'iVBORw0KGgoPIC' })).text();
     assert.ok(!('referenceImage' in asked));
 });
+
+test('slides: off by default (outputType ignored); on, /plan outlines slides and /generate sends a deck build with the approved outline', async (t) => {
+    t.after(() => { delete process.env.PLAN_TO_BUILDER_ENABLED; delete process.env.ANTHROPIC_API_KEY; delete process.env.SLIDES_MODE_ENABLED; });
+    process.env.PLAN_TO_BUILDER_ENABLED = 'true';
+    process.env.ANTHROPIC_API_KEY = ['fake', 'model', 'key'].join('-');
+    const outline = { summary: 'A pitch for investors.', features: ['Bean There', 'Why now', 'Ask', 'Thanks'], style: 'warm' };
+    planReply = { content: [{ type: 'text', text: JSON.stringify(outline) }], usage: {} };
+
+    // switch off: a client that asks for slides gets an app build, exactly as before
+    let userId = newUser();
+    assert.equal((await post('/api/projects/plan', { prompt: 'a pitch deck for my coffee shop', userId, outputType: 'slides' })).status, 200);
+    assert.match(planAsked.system, /Never list a feature/);
+    let g = await generate(userId, ANDROID_OLD, 'a pitch deck for my coffee shop', { outputType: 'slides' });
+    assert.equal(g.body.outputType, undefined);
+    assert.equal(g.body.framework, 'react');
+
+    process.env.SLIDES_MODE_ENABLED = 'true';
+    userId = newUser();
+    assert.equal((await post('/api/projects/plan', { prompt: 'a pitch deck for my coffee shop', userId, outputType: 'slides' })).status, 200);
+    assert.match(planAsked.system, /You outline slide decks/);
+    g = await generate(userId, ANDROID_NEW, 'a pitch deck for my coffee shop', { outputType: 'slides', referenceImage: 'aGVsbG8=' });
+    assert.equal(g.status, 200);
+    assert.equal(g.body.outputType, 'slides');
+    assert.equal(g.body.prompt, 'a pitch deck for my coffee shop');
+    assert.deepEqual(g.body.outline, ['Bean There', 'Why now', 'Ask', 'Thanks']);
+    for (const k of ['ask', 'openQuestions', 'notes', 'nextSteps', 'answer', 'referenceImage', 'framework']) assert.equal(g.body[k], undefined, k);
+    assert.ok(g.body.callbackUrl && g.body.callbackSecret);
+    assert.equal(rows.get(g.projectId).initial_prompt, 'a pitch deck for my coffee shop');
+
+    // an app request from the same client while slides are on is untouched
+    g = await generate(newUser(), ANDROID_OLD, 'a salon page');
+    assert.equal(g.body.outputType, undefined);
+});
+
+test('source document: off by default (ignored); on, its text reaches the builder (app: in the prompt; deck: its own field) and is never stored', async (t) => {
+    t.after(() => { delete process.env.SOURCE_DOC_ENABLED; delete process.env.SLIDES_MODE_ENABLED; });
+    const doc = { name: 'plan.txt', data: Buffer.from('Our cafe opens in March on Elm Street with 12 seats.').toString('base64') };
+    let g = await generate(newUser(), ANDROID_OLD, 'a page for my cafe', { sourceDoc: doc });
+    assert.equal(g.body.prompt, 'a page for my cafe');
+
+    process.env.SOURCE_DOC_ENABLED = 'true';
+    g = await generate(newUser(), ANDROID_OLD, 'a page for my cafe', { sourceDoc: doc });
+    assert.match(g.body.prompt, /^a page for my cafe\n\nThe person attached a document[\s\S]*Elm Street with 12 seats/);
+    assert.equal(rows.get(g.projectId).initial_prompt, 'a page for my cafe');
+    assert.ok(!JSON.stringify(rows.get(g.projectId)).includes('Elm Street'), 'document text not stored on the project');
+
+    process.env.SLIDES_MODE_ENABLED = 'true';
+    g = await generate(newUser(), ANDROID_OLD, 'slides about my cafe', { sourceDoc: doc, outputType: 'slides' });
+    assert.equal(g.body.prompt, 'slides about my cafe');
+    assert.match(g.body.sourceText, /Elm Street/);
+
+    const n = sent.length;
+    const bad = await generate(newUser(), ANDROID_OLD, 'a page', { sourceDoc: { name: 'x.exe', data: 'TVo=' } });
+    assert.equal(bad.status, 400);
+    // the 10 MB size refusal is covered in test/unit/sourceDoc.test.mjs (this test app keeps express's 100 kB body limit)
+    const empty = await generate(newUser(), ANDROID_OLD, 'a page', { sourceDoc: { name: 'x.txt', data: Buffer.from('hi').toString('base64') } });
+    assert.equal(empty.status, 400);
+    assert.equal(sent.length, n, 'nothing reached the worker');
+    assert.ok(events.some((e) => e.event === 'build_refused' && e.props?.reason === 'invalid_request'));
+});

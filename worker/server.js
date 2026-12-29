@@ -52,6 +52,9 @@ import { reportFailure, installCrashHandlers } from './lib/failureReporter.js';
 import { deleteAppRepo } from './lib/githubRepo.js';
 import { deliverCallback } from './lib/callback.js';
 import { registerGameRoutes } from './lib/gameRoutes.js';
+import { registerSlidesRoutes, slidesEnabled } from './lib/slides/routes.js';
+import { buildDeck, newDeckMessage, editDeckMessage } from './lib/slides/build.js';
+import { DECK_FILE, deckFromFiles } from './lib/slides/deck.js';
 import { createSlotTracker } from './lib/slots.js';
 import { prepareImage, visionModelSet } from './lib/refimage.js';
 import { aiImagesConfig, aiImagesFor, createImageLedger, withAiImageRules, withAiImageTurn, addAiImages, pictureNeed } from './lib/aiimages.js';
@@ -192,6 +195,26 @@ onLlmCall = (f) => logEvent('llm_call', f);
 function useDirect(routeTest = null) {
     if (routeTest && directLlm) return true; // a route test is a direct build by definition
     return !!directLlm && DIRECT_PERCENT > 0 && Math.random() * 100 < DIRECT_PERCENT;
+}
+
+// Slides (SLIDES_MODE_ENABLED, lib/slides/): the model writes deck.json, the page is rendered from it. No question, no notes, no checks:
+// the page is the same fixed template every time and every field is escaped. kind 'generate' (prompt, outline, source) or 'tweak' (change).
+const SLIDES_ON = slidesEnabled();
+async function runSlides({ kind, prompt, outline = null, source = null, projectDir, requestId = null }) {
+    const safe = (t) => (t ? scrubSecrets(String(t)).text : t);
+    let message;
+    if (kind === 'tweak') {
+        const deck = deckFromFiles(readProject(projectDir).files);
+        if (!deck) return { success: false, cause: 'no_files', error: 'deck.json missing or unreadable' };
+        message = editDeckMessage({ deck, change: safe(prompt) });
+    } else {
+        message = newDeckMessage({ prompt: safe(prompt), outline: Array.isArray(outline) ? outline.map(safe) : null, source: safe(source) });
+    }
+    const r = await buildDeck({ llm: directLlm.view({ fields: { requestId, kind: `slides_${kind}` } }), models: DIRECT_MODELS, message, timeouts: DIRECT_MODEL_TIMEOUTS, deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    if (!r.ok) return { success: false, cause: r.cause === 'invalid_deck' ? 'check_failed' : r.cause, costUsd: r.costUsd, attempts: r.attempts };
+    writeFiles(projectDir, r.files);
+    console.log(`[${requestId}] slides ${kind}: ${r.deck.slides.length} slides, model ${r.model}, $${(r.costUsd || 0).toFixed(4)}`);
+    return { success: true, slides: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd };
 }
 
 async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null, knowledge = null, userId = null, routeTest = null }) {
@@ -640,7 +663,7 @@ app.get('/ai-images/stats', authMiddleware, (req, res) => res.json({ enabled: AI
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, fallbackModel: TOOL_LOOP.fallbackModel, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, progressText: PROGRESS_TEXT_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, timeouts: DIRECT_MODEL_TIMEOUTS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)), openaiDirect: !!openAiDirectLlm, dailyBudgetUsd: directLlm?.dailyBudgetUsd ?? null, spentTodayUsd: directLlm ? Number(directLlm.spentToday.toFixed(4)) : null, changeRetry: Number.isFinite(CHANGE_RETRY_MIN_MS) ? { minMs: CHANGE_RETRY_MIN_MS } : false }, vibe: { enabled: VIBE_ON } });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, fallbackModel: TOOL_LOOP.fallbackModel, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, progressText: PROGRESS_TEXT_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, timeouts: DIRECT_MODEL_TIMEOUTS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)), openaiDirect: !!openAiDirectLlm, dailyBudgetUsd: directLlm?.dailyBudgetUsd ?? null, spentTodayUsd: directLlm ? Number(directLlm.spentToday.toFixed(4)) : null, changeRetry: Number.isFinite(CHANGE_RETRY_MIN_MS) ? { minMs: CHANGE_RETRY_MIN_MS } : false }, vibe: { enabled: VIBE_ON }, slides: SLIDES_ON });
 });
 
 // ============================================
@@ -660,12 +683,16 @@ app.post('/generate', authMiddleware, async (req, res) => {
         return res.status(400).json({ error: 'App description is required' });
     }
 
+    // a deck is asked for only by an API with its own slides switch on; this worker must have it on too, else nothing starts
+    const slides = req.body.outputType === 'slides';
+    if (slides && (!SLIDES_ON || !directLlm)) return res.status(400).json({ error: 'Slides are not available on this worker.', code: 'slides_unavailable' });
+
     if (slots.full()) {
         return res.status(429).json({ error: 'Worker busy. Try again in a moment.' });
     }
 
     const routeTest = req.body.routeTest === 'skip-openrouter' ? 'skip-openrouter' : null;
-    const direct = useDirect(routeTest);
+    const direct = slides || useDirect(routeTest);
     if (!direct && quotaExhausted) {
         return res.status(503).json({ error: getQuotaErrorMessage(), quotaExhausted: true, resetTime: quotaResetTime });
     }
@@ -761,7 +788,9 @@ Read CLAUDE.md for all requirements and constraints.
 Build the full app now. Create index.html as the entry point plus any needed CSS/JS files.
 Every feature must be fully implemented and working. No TODOs, no placeholders, no stubs.`;
 
-        const result = direct
+        const result = slides
+            ? await runSlides({ kind: 'generate', prompt, outline: Array.isArray(req.body.outline) ? req.body.outline.slice(0, 12) : null, source: typeof req.body.sourceText === 'string' ? req.body.sourceText : null, projectDir, requestId })
+            : direct
             ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId, requestId, routeTest })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
@@ -784,6 +813,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
             releaseSlot();
             if (result.quotaError) return sendError(getQuotaErrorMessage());
             if (direct && result.cause === 'scan_failed') return sendError(userMessageForCause('scan_failed'));
+            if (slides) return sendError('The slides could not be made. Please try again.');
             // Check if files were created despite non-zero exit
             if (!fs.existsSync(path.join(projectDir, 'index.html'))) {
                 const htmlFiles = fs.readdirSync(projectDir).filter(f => f.endsWith('.html') && f !== 'CLAUDE.md');
@@ -831,7 +861,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
             ...(result.check && { check: result.check }),
             ...(result.openQuestions?.ids?.length && { openQuestions: result.openQuestions }),
             ...(result.selfTest && { selfTest: result.selfTest }),
-            ...nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: prompt, notes: result.notes })
+            ...(slides ? { outputType: 'slides' } : nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: prompt, notes: result.notes }))
         });
 
     } catch (error) {
@@ -1076,6 +1106,9 @@ app.post('/tweak', authMiddleware, async (req, res) => {
             return sendError(`Failed to clone repo: ${err.message}`);
         }
 
+        // a slides project (it holds deck.json) is changed through its deck while the switch is on: the page is rendered again from it
+        const slidesEdit = SLIDES_ON && !!directLlm && fs.existsSync(path.join(projectDir, DECK_FILE));
+
         fs.writeFileSync(path.join(projectDir, 'CLAUDE.md'), withKnowledge(CLAUDE_MD + '\n## Tweak Task\nRead all existing files first. Make only the changes needed. Keep the app fully functional.\n', req.body.knowledge));
 
         if (isSSE) res.write(`data: ${JSON.stringify({ type: 'status', phase: 'generate', message: 'Applying changes', detail: tweakDescription.substring(0, 60), progressPercent: 20 })}\n\n`);
@@ -1083,7 +1116,9 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         // when words are an allowed reply, the person's message is not presented as a change order
         const tweakPrompt = direct && req.body.answer === true ? tweakDescription.trim() : `The creator wants this change to their web app:\n\n"${tweakDescription.trim()}"\n\nRead all existing files first, then make ONLY the changes needed. Keep everything working.`;
 
-        const result = direct
+        const result = slidesEdit
+            ? await runSlides({ kind: 'tweak', prompt: tweakDescription, projectDir, requestId })
+            : direct
             ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true, knowledge: req.body.knowledge, referenceImage: typeof req.body.referenceImage === 'string' ? req.body.referenceImage : null })
             : await runClaudeCommand(claudePath, tweakPrompt, projectDir, requestId, 12);
         outcome.run = result;
@@ -1093,6 +1128,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
             return sendResult({ type: 'reply', reply: result.reply, ...(result.nothingChanged && { nothingChanged: true }) }); // nothing was changed: no commit, no bundle
         }
 
+        if (slidesEdit && !result.success) return sendError('Could not apply the change to the slides. Please try again.');
         if (direct && !result.success) {
             const tooLong = result.cause !== 'scan_failed' && (ranOutOfTime(result) || Date.now() - startTime > CHANGE_SLOW_MS);
             return sendError(tooLong ? CHANGE_TOO_LONG_MESSAGE : userMessageForCause(result.cause, 'Could not apply the change. Please try again.'));
@@ -1113,7 +1149,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         console.log(`[${requestId}] Tweak complete in ${elapsed}s`);
 
         outcome.delivered = true;
-        sendResult({ success: true, ...(result.unchanged && { unchanged: true }), bundle: zip.base64, bundleSize: zip.sizeBytes, files, commitSha, generationTime: elapsed, generator: direct ? 'direct' : 'claude', model: result.model || null, ...(result.notes && { notes: result.notes }), ...nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: tweakDescription, notes: result.notes }) });
+        sendResult({ success: true, ...(result.unchanged && { unchanged: true }), bundle: zip.base64, bundleSize: zip.sizeBytes, files, commitSha, generationTime: elapsed, generator: direct ? 'direct' : 'claude', model: result.model || null, ...(result.notes && { notes: result.notes }), ...(slidesEdit ? { outputType: 'slides' } : nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: tweakDescription, notes: result.notes })) });
     } catch (error) {
         console.error(`[${requestId}] Tweak error:`, error.message);
         sendError('Internal error during tweak.');
@@ -1142,6 +1178,8 @@ app.get('/versions/:repoName', authMiddleware, async (req, res) => {
 // ============================================
 // RiddleVerse game endpoints under /game/* (direct generator only; VibeBuild routes above and below are untouched)
 // ============================================
+
+registerSlidesRoutes(app, { authMiddleware, slot: { acquire: () => (slots.full() ? null : slots.acquire()) } });
 
 registerGameRoutes(app, {
     authMiddleware, llm: directLlm, models: DIRECT_MODELS, timeouts: DIRECT_MODEL_TIMEOUTS, makeOutcome, zipProjectFolder, listProjectFiles, unzipBundle, projectsDir: PROJECTS_DIR,

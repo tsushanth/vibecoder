@@ -118,7 +118,7 @@ let userWindow = createWindowLimiter({ windowMs: 60_000, max: 30 });
 export const _resetUserWindow = () => { userWindow = createWindowLimiter({ windowMs: 60_000, max: 30 }); }; // tests only
 
 /** Loads the project and decides who may read it. Sends the refusal itself and returns null, or returns { project, isOwner, userId }. */
-async function authorizeRead(req, res) {
+export async function authorizeRead(req, res) {
     const gate = costGuard.precheckIp('read', { req });
     if (!gate.ok) { sendRefusal(res, gate, { refuse }); return null; }
     const { id } = req.params;

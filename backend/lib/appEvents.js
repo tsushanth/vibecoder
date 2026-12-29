@@ -106,6 +106,8 @@ export const EVENTS = Object.freeze([
     'version_previewed',
     'code_viewed',
     'zip_downloaded',
+    // Slides (lib/slides.js, SLIDES_MODE_ENABLED): a deck was downloaded; props.format pptx or pdf, props.count slides. No words.
+    'slides_exported',
     'domain_added',
     'domain_verified',
     'pwa_installed',
@@ -228,7 +230,7 @@ const PROP_VALIDATORS = Object.freeze({
     route: oneOf(GUARD_ROUTES),
     mode: oneOf(GUARD_MODES),
     count: intIn(1, 1_000_000),
-    format: oneOf(['csv', 'json']),
+    format: oneOf(['csv', 'json', 'pptx', 'pdf']),
     choice: oneOf(SURVEY_CHOICES),
     surface: oneOf([...PROMO_SURFACES, ...AUTOPILOT_GATE_SURFACES]),
     needs_pro: bool,
