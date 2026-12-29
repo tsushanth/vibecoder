@@ -14,6 +14,7 @@ const BROKEN = 'cccccccc-2222-3333-4444-555555555555';
 const GUESTPRODUCTS = 'dddddddd-2222-3333-4444-555555555555';
 const BADSCHEMA = 'eeeeeeee-2222-3333-4444-555555555555';
 const PAYURL = 'ffffffff-2222-3333-4444-555555555555';
+const BUILDING = '88888888-2222-3333-4444-555555555555';
 const zip = (files) => writeZip(Object.entries(files).map(([path, data]) => ({ path, data: Buffer.from(data) }))).toString('base64');
 const SHOP = `<h1>Shop</h1><section id="manager"><h2>Shop manager</h2><h3>Edit products</h3><h3>Orders</h3><ul id="orderList"></ul></section>`;
 const bundles = {
@@ -24,8 +25,9 @@ const bundles = {
     [GUESTPRODUCTS]: { bundle: zip({ 'index.html': '<h1>Shop</h1>', 'vibe.schema.json': JSON.stringify({ version: 1, tables: { products: { access: 'guest', columns: { name: { type: 'text' } } }, votes: { access: 'guest', columns: { choice: { type: 'text' } } } } }) }) },
     [BADSCHEMA]: { bundle: zip({ 'index.html': '<h1>x</h1>', 'vibe.schema.json': '{oops' }) },
     [PAYURL]: { bundle: zip({ 'index.html': '<h1>Recipes</h1>', 'app.js': `if (location.search.includes('vibe_pay=success')) unlockPremium();` }) },
+    [BUILDING]: { error: 404, code: 'no_files' },
 };
-const projects = Object.fromEntries(Object.keys(bundles).map((id) => [id, { id, creator_id: 'owner-1', github_repo: `repo-${id}`, updated_at: '2026-12-16T10:00:00Z' }]));
+const projects = Object.fromEntries(Object.keys(bundles).map((id) => [id, { id, creator_id: 'owner-1', github_repo: `repo-${id}`, updated_at: '2026-12-16T10:00:00Z', status: id === BUILDING ? 'building' : 'ready' }]));
 let lookups = 0;
 const supabase = { from: (table) => makeBuilder(table, (q) => { lookups++; const row = table === 'projects' ? projects[eqOf(q, 'id')] : null; return row ? { data: row, error: null } : { data: null, error: { code: 'PGRST116' } }; }) };
 const tokens = { 'tok-owner': 'owner-1', 'tok-other': 'other-2' };
@@ -69,11 +71,15 @@ test('security-check: the open shop manager is public_admin; gated with isMaker 
     assert.deepEqual(await g.json(), { findings: [], checked: true });
 });
 
-test('security-check: 503 check_unavailable when there are no files or the bundle is unreadable', async () => {
-    for (const id of [NOFILES, BROKEN]) {
-        const r = await get(`/api/projects/${id}/security-check`);
-        assert.equal(r.status, 503); assert.deepEqual(await r.json(), { error: 'check_unavailable' });
-    }
+test('security-check: 503 check_unavailable when the bundle is unreadable; 404 no_files when there is no code; 409 not_ready while building', async () => {
+    const r = await get(`/api/projects/${BROKEN}/security-check`);
+    assert.equal(r.status, 503); assert.deepEqual(await r.json(), { error: 'check_unavailable' });
+    const n = await get(`/api/projects/${NOFILES}/security-check`);
+    assert.equal(n.status, 404); assert.deepEqual(await n.json(), { error: 'no_files' });
+    const before = loaded.length;
+    const b = await get(`/api/projects/${BUILDING}/security-check`);
+    assert.equal(b.status, 409); assert.deepEqual(await b.json(), { error: 'not_ready' });
+    assert.equal(loaded.length, before); // no bundle read for a build that has none yet
 });
 
 test('build-limits: 401 without a token', async () => {
@@ -118,10 +124,11 @@ test('security-check v2 (switch on): severity, fix words, scanned counts; old ki
 test('security-check v2: an unreadable bundle or schema is 503, never "no findings"', async () => {
     scanOn = true;
     try {
-        for (const id of [NOFILES, BROKEN, BADSCHEMA]) {
+        for (const id of [BROKEN, BADSCHEMA]) {
             const r = await get(`/api/projects/${id}/security-check`);
             assert.equal(r.status, 503, id); assert.deepEqual(await r.json(), { error: 'check_unavailable' });
         }
+        assert.equal((await get(`/api/projects/${NOFILES}/security-check`)).status, 404); // nothing to check is not "no findings" either
     } finally { scanOn = false; }
 });
 
