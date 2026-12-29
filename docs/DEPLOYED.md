@@ -1,5 +1,41 @@
 # Deployed releases (Play)
 
+## 2026-12-29 17:23-18:51 UTC slow changes: API v206-v209 and box231 worker #715/#718 (main `4f97bbee`); edit repairs internal-only
+- **Why.** An "Enjoying? No" came right after a 218 s change. Real users over the 7 days to 17:31 UTC: n=536, p50 31.9 s, p90 120.1 s, p99 282.7 s, 39% over 60 s. The box outcome log for the same 7 days (731 changes) shows 26% fell back to rewriting every changed file because the model's edit blocks did not apply. Those changes had p50 86 s and p90 136 s, against p50 22 s when the edits applied. The causes:
+  - quote not in the file: 97
+  - reply could not be read: 80
+  - quote appears more than once: 19
+  - too big: 6
+  - too many edits: 4
+  Reasoning tokens are small (p50 333 per call). Output length drives the time: about 110 tokens/s, and one real fallback wrote 51k tokens in 350 s.
+- **API v206** (#712, image `deployment-01MB1D7TNQCTJNBP97TG8ANPDY`, main c2c8c779). tweak_timing now carries the worker's speed summary: calls, tokens, model ms, fixes, edit mode.
+- **API v207**: new secret `CHANGE_EFFORT=internal:low`. Internal accounts' changes are asked with low reasoning effort. Test jobs show reasoning tokens roughly halved, and a judged comparison found 12/14 requests done against 10/14 at the default (one app each). It is not on for real users.
+- **API v208** (#715, image `deployment-01MB1FSR7B4ARZASEDBQKAV5ZZ`, main e2a7c6ea). Parity: the sha256 of lib/routes/services/server.js on the machine matches main (`1f23fd1cba58`). /api/health 200. **v209**: new secret `CHANGE_EDIT_REPAIRS=internal`. Nothing was overwritten.
+- **box231 worker** (this session; owner OK via main):
+  - #712 was deployed by the other agent at 17:31.
+  - #715 went in at 18:12:04: server.js, lib/edits.js and lib/generate.js. Backup `/root/vb715.1798567694`.
+  - #718 went in at 18:51:35: lib/edits.js and lib/generate.js. Backup `/root/vb718.1798570285`.
+  - Each time I waited until /health showed activeGenerations 0 on 3 checks, ran `node --check` on the new files, then `pm2 restart`. /health: healthy, editRepairsSupported true.
+  - After #718, all 77 runtime files (server.js, validators.js, brokerReady.js, lib/**) are md5-equal to main 4f97bbee. The box also holds 13 old macOS `lib/._*` files dated Oct-Dec. They are not loaded and were not touched.
+  - Rollback: copy the backup files back, chown vibecoder:, `su - vibecoder -c "pm2 restart vibecoder-worker"` once activeGenerations is 0.
+- **Live for everyone**: the tolerant edit parser. It reads several find/replace pairs in one block, a missing `</replace>`, `<replace/>`, other attributes or spacing, an unquoted path, and a `<find>` closed with `</replace>`.
+- **Internal accounts only** (CHANGE_EDIT_REPAIRS=internal):
+  - A failed draft is repaired with edit blocks.
+  - Blocks that missed are asked for again, with the file's real lines near each one.
+  - Only after that is a whole-file repair asked for.
+  Switching it on for everyone waits on the owner (card items/vb-edit-repairs-on). The watch plan is in `~/Documents/reports/vibebuild-fast-changes-1229/watch.sh`.
+- **Test jobs** (14 changes each on the same app prompt; wall time seen by the client):
+
+  | Run | p50 | p90 | max |
+  |---|---|---|---|
+  | before | 31 s | 98 s | 202 s |
+  | default effort, before the parser | 54 s | 123 s | 256 s |
+  | low effort only | 23 s | 58 s | 70 s |
+  | parser + edit repairs (#715) | 22-24 s | 36-79 s | 43-87 s |
+  | #718, two accounts, 28 changes | 23 s | 34 s | 271 s |
+
+  There were 0 errors in any run. On #718, 23 of 27 logged changes applied their edits on the first reply, 2 were patched after one re-ask, and 1 fell back (a check repair loop, 100 s). The 271 s change was not an edit problem. The first model (gpt-5.6-luna direct) sent nothing for 150 s and timed out. The fallback (deepseek-v4-pro) then wrote 15.9k reasoning tokens in 109 s. Over 12-26..12-29, 2-4% of change calls hit that 150 s timeout. That is the next part of the tail.
+
 ## 2026-12-29 16:42 and 17:31 UTC box231 worker: #703 (main `44233d5a`), then #712 (main `c2c8c779`); auto-retry watch result
 - Both deploys used the same method as the 16:01 entry: copy the files in under `flock /tmp/vb-box.lock`, wait until /health shows `activeGenerations` 0 three times, `pm2 restart vibecoder-worker`. package.json and package-lock.json were unchanged, so nothing was installed.
   - 16:42:27: collab, generate and toolloop.js from 44233d5a. Backup `/root/vb703.1798562537`.
