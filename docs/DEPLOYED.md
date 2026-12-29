@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## 2026-12-29 ~15:47 UTC vibebuild-web v78: Slides mode and "Attach a document" UI, both hidden until the API turns them on (PR #692, main `ee55ec3d`)
+- **vibebuild-web** v77 -> **v78**, image `registry.fly.io/vibebuild-web:deployment-01MB17S2RBNYHMXCTRJP2MH54R`, `flyctl deploy --remote-only` from a clean detached worktree of origin/main ee55ec3d (`web/` tree 877d3d74 = origin/main; only web change since v77 is #692).
+- Nothing changes for users yet: the Create page asks `GET /api/projects/modes`, which still answers 404 (PR #689 not deployed), so it reads both as off. The Slides picker and Attach a document show only when `slides` / `sourceDoc` are true; with both off the composer markup is byte-identical to before (golden render test). The project page makes no slides request while `slides` is off.
+- Built: App | Slides picker, deck hint, slide outline first (`/plan` with outputType slides), `/generate` with outputType slides and sourceDoc {name, data}; client checks for type and 10 MB; refusal codes shown localized; Present / Download PowerPoint / Download PDF on a deck (Create result, and the project page for the owner). New i18n part `slides` in 12 locales (owner-approved English, machine translations, no native review).
+- Verified live: vibebuild.cc `/` and `/project/new` 200; the deployed Create chunk calls `/api/projects/modes`; API modes 404, so the UI stays off. Signed-in Create page not opened in a browser (no test login in this session); covered by the golden render test.
+- Tests: web 536 pass; tsc clean; CI green on #692.
+- Rollback: `flyctl releases rollback v77 -a vibebuild-web`.
+
 ## 2026-12-29 ~15:40 UTC API v198: best default instead of a question (switch OFF), tweak_timing, live addresses updated in parallel (PR #690, main `17c91686`)
 - **vibecoder-api** v197 -> **v198**, image `registry.fly.io/vibecoder-api:deployment-01MB17AAYAVDM1PFDZNGCY4XP3`, `flyctl deploy --remote-only` from a clean detached worktree of origin/main 17c91686. Only backend change since v197 is #690. Parity: sha256 of all `lib/ routes/ services/` .js files plus server.js on the machine = origin/main (`4cc6964ee986`). /api/health 200.
 - **Switch `BEST_DEFAULT_ENABLED` is NOT set (off)**: nothing about asking changes. When set to `true`: no build is asked to ask; the worker gets `bestDefault: true`; an open question is built with its first option after 3 min (`BEST_DEFAULT_TIMEOUT_MS`, 1-30 min) with the sweep every minute, logged as `question_auto_answered` `best_default: true`; the builder's assumption is logged as `best_default_used` (assumed, length only). Turning it on needs an API restart for the sweep interval.
