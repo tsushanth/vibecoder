@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { generateApp } from './generate.js';
 import { readProject, writeFiles } from './files.js';
-import { fullChecks } from './browsercheck.js';
+import { fullChecks, checkSummary } from './browsercheck.js';
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './scan.js';
 import { scrubSecrets } from './scrub.js';
 import {
@@ -27,13 +27,17 @@ const safeText = (s) => scrubSecrets(String(s ?? '')).text; // credentials paste
 export function registerGameRoutes(app, deps) {
     const { authMiddleware, llm, models, timeouts = null, slot, makeOutcome, zipProjectFolder, listProjectFiles, unzipBundle, projectsDir, git } = deps;
     const deadlineMs = deps.deadlineMs || 480000;
-    const baseCheck = (files) => fullChecks(files, { vibe: false });
+    // Every game is opened at phone size (390x844, touch) in the browser check: a blank page fails the draft, a page wider than the
+    // phone or a broken value on screen gets one repair. `status` records what the last check came to, for RiddleVerse.
+    const baseCheck = (status) => (files) => fullChecks(files, { vibe: false, phone: true, screenValues: true, status });
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(undefined) });
 
     async function generate({ kind, prompt, existing, extraCheck }) {
-        const r = await generateApp({ prompt, kind, existing, llm, models, rules: GAME_RULES, check: makeGameCheck(baseCheck, extraCheck), scan, deadlineMs, timeouts });
-        if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd };
-        return { success: true, files: r.files, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes };
+        const status = {};
+        const r = await generateApp({ prompt, kind, existing, llm, models, rules: GAME_RULES, check: makeGameCheck(baseCheck(status), extraCheck), scan, deadlineMs, timeouts });
+        const check = checkSummary(status, r.unresolved);
+        if (!r.ok) return { success: false, cause: r.cause, attempts: r.attempts, costUsd: r.costUsd, ...(check && { check }) };
+        return { success: true, files: r.files, model: r.model, attempts: r.attempts, costUsd: r.costUsd, fixes: r.fixes, ...(check && { check }), ...(r.unresolved && { unresolved: r.unresolved }) };
     }
 
     /** Shared request lifecycle. build({body, projectDir, status}) -> {success, files, ...run} | {success:false, cause, message}. */
@@ -88,7 +92,7 @@ export function registerGameRoutes(app, deps) {
             outcome.delivered = true;
             sendResult({
                 success: true, bundle: zip.base64, bundleSize: zip.sizeBytes, files, generationTime: elapsed, quality,
-                generator: 'direct', model: r.model || null, costUsd: r.costUsd || 0,
+                generator: 'direct', model: r.model || null, costUsd: r.costUsd || 0, ...(r.check && { check: r.check }),
                 ...(extra ? await extra({ body, r, projectDir, requestId }) : {}),
             });
         } catch (error) {

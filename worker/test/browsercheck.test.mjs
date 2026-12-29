@@ -65,3 +65,32 @@ real('the app loads its own scripts and modules, and their errors are reported',
     });
     assert.match(problems.join('\n'), /PROBE classic module/);
 });
+
+real('phone pass (RiddleVerse games): opened at 390 px; a page wider than the phone is a soft screen problem, one that fits is not', async () => {
+    const mobile = (body) => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>t</title></head><body>${body}</body></html>`;
+    const wide = mobile('<div style="width:800px;height:200px;background:#333">board</div>');
+    const fits = mobile('<div style="max-width:100%;width:800px;height:200px;background:#333">board</div><script>' + report("window.innerWidth + 'x' + window.innerHeight + ' touch=' + ('ontouchstart' in window)", 300) + '</script>');
+    let screen = [];
+    const hard = await runtimeProblems({ 'index.html': wide }, { chrome: CHROME, phone: true, screen });
+    assert.deepEqual(hard, []);
+    assert.equal(screen.length, 1);
+    assert.match(screen[0], /390 px wide\) the page is 8\d\d px wide/);
+    screen = [];
+    const probe = await runtimeProblems({ 'index.html': fits }, { chrome: CHROME, phone: true, screen });
+    assert.match(probe.join('\n'), /PROBE 390x844 touch=true/);
+    assert.deepEqual(screen, []);
+    // no viewport tag: the phone lays it out at desktop width
+    screen = [];
+    await runtimeProblems({ 'index.html': page('<p>hello</p>') }, { chrome: CHROME, phone: true, screen });
+    assert.equal(screen.length, 1);
+    assert.match(screen[0], /no mobile viewport tag/);
+    // without phone: no width check (VibeBuild apps are unchanged)
+    screen = [];
+    await runtimeProblems({ 'index.html': wide }, { chrome: CHROME, screen });
+    assert.deepEqual(screen, []);
+});
+
+real('phone pass: a blank page still fails hard', async () => {
+    const problems = await runtimeProblems({ 'index.html': page('<div id="app"></div>') }, { chrome: CHROME, phone: true, screen: [] });
+    assert.match(problems.join('\n'), /blank when it loads/);
+});

@@ -187,8 +187,12 @@ export function makeGameCheck(baseCheck, extra = null) {
     return async (files) => {
         const b = await baseCheck(files);
         const g = gameProblems(files);
-        const problems = [...(b.problems || []), ...g.critical, ...(extra ? extra(files) : [])];
-        return problems.length ? { ok: false, hasApp: b.hasApp, problems } : b;
+        // A soft base result (the app runs but shows something broken, or does not fit a phone) stays soft when nothing else is
+        // wrong: it gets the repair pass but never costs the player the game. Hard problems keep the soft ones alongside.
+        const soft = b.soft ? (b.problems || []) : [];
+        const hard = [...(b.soft ? [] : (b.problems || [])), ...g.critical, ...(extra ? extra(files) : [])];
+        if (hard.length) return { ok: false, hasApp: b.hasApp, problems: [...hard, ...soft] };
+        return b;
     };
 }
 
