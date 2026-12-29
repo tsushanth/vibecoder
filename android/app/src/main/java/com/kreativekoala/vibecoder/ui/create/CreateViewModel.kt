@@ -127,9 +127,8 @@ data class CreateUiState(
     val tweakDraft: String? = null,
     val feedbackSent: String? = null,
     val versionNumber: Int = 0,
-    val showRatingPrompt: Boolean = false,
-    /** Which success [showRatingPrompt] is for (EnjoyPrompt placement): a finished build, a change or a publish. */
-    val ratingPlacement: String = com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_BUILD,
+    /** A finished build (activation), change or publish waiting to be shown on its result screen (see EnjoyMoment). */
+    val pendingEnjoy: com.kreativekoala.vibecoder.util.EnjoyMoment.Pending? = null,
     // ---- Chat build thread (state lives here so it survives tab switches) ----
     val chatStage: ChatStage = ChatStage.Idle,
     val chatPrompt: String = "",
@@ -304,11 +303,7 @@ class CreateViewModel @Inject constructor(
     // Must be declared before init: init calls restoreChatSnapshot(), and Kotlin initializes
     // properties in declaration order, so a later declaration would still be null there.
     private val snapshotPrefs = appContext.getSharedPreferences("chat_snapshot", Context.MODE_PRIVATE)
-    private var ratingArmed = false
     private var loadedLanguage: String? = null // the language the idea chips/templates were loaded for
-    private var previewOpened = false
-    /** A finished change or publish (EnjoyPrompt placement) waiting for a calm moment: the preview closed and no change running. */
-    private var pendingSuccess: String? = null
     private var planJob: Job? = null
     private var progressJob: Job? = null
     private var followJob: Job? = null // a change from before the app was closed
@@ -591,34 +586,14 @@ class CreateViewModel @Inject constructor(
         }
     }
 
-    // Rating prompt is armed when a build finishes but only shown once the user has
-    // looked at the result (opened + closed the preview) or moved on (tweak / new chat).
-
-    private fun maybeShowRatingPrompt() {
-        // Only after the user actually opened the finished build's preview (a build with nothing to preview never counts),
-        // and not while the preview is still on screen.
-        if (!ratingArmed || !previewOpened || _uiState.value.showPreview) return
-        ratingArmed = false
-        // Every finished build the user looked at is a "moment"; RatingKit applies the count (see RatingConfig), the quiet period and the backoff.
-        _uiState.update { it.copy(showRatingPrompt = true, ratingPlacement = com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_BUILD) }
-    }
-
     /**
-     * A finished change or a publish is a success moment too (owner rule: "Enjoying?" after any finished action). Like a finished
-     * build it waits for a calm moment: shown now when the preview is closed and no change is running, else when the preview closes.
-     * The screen then runs the usual success path: RatingKit gets the moment first, then the question may show (library spacing).
+     * A finished build, change or publish is a success moment (owner rules 2026-12-23 and 2026-12-29: "Enjoying?" after activation or
+     * any finished action, shown while the person is looking at the result). It is remembered here; the screen runs it once its
+     * result is in front of the person and calm (EnjoyMoment.ready): RatingKit gets the moment first, then the question may show.
+     * A later success replaces one not yet shown.
      */
     private fun noteSuccess(placement: String) {
-        pendingSuccess = placement
-        flushSuccess()
-    }
-
-    private fun flushSuccess() {
-        val placement = pendingSuccess ?: return
-        val s = _uiState.value
-        if (s.showPreview || s.isTweaking || s.showRatingPrompt) return
-        pendingSuccess = null
-        _uiState.update { it.copy(showRatingPrompt = true, ratingPlacement = placement) }
+        _uiState.update { it.copy(pendingEnjoy = com.kreativekoala.vibecoder.util.EnjoyMoment.Pending(placement)) }
     }
 
     private fun checkPendingGeneration() {
@@ -930,8 +905,7 @@ class CreateViewModel @Inject constructor(
         val userName = authRepository.currentUser?.displayName ?: "VibeBuild User"
 
         finishing = false
-        ratingArmed = false
-        previewOpened = false
+        _uiState.update { it.copy(pendingEnjoy = null) }
         saveChatSnapshot(ChatStage.Building, null)
         _uiState.update {
             it.copy(
@@ -1216,8 +1190,6 @@ class CreateViewModel @Inject constructor(
                 return@launch
             }
             finishing = false
-            ratingArmed = false
-            previewOpened = false
             _uiState.update {
                 it.copy(
                     chatStage = ChatStage.Building, buildQuestion = null, isAnswering = false,
@@ -1296,9 +1268,8 @@ class CreateViewModel @Inject constructor(
         saveChatSnapshot(ChatStage.Ready, projectId)
         refreshVersionCount(projectId)
         FirebaseAnalyticsHelper.logGenerationCompleted()
-        // Don't pop the rating dialog over the completion card; arm it for later (only if there is something to preview).
-        ratingArmed = dir != null || previewUrl != null
-        previewOpened = false
+        // Activation: shown once the person opens this build's preview, never over the completion card (only if there is something to preview).
+        if (dir != null || previewUrl != null) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_BUILD)
         // A person's first app (they have one): remember it so the app can remind them the next day to change it once (NextStepPrefs).
         try {
             val uid = authRepository.currentUser?.uid
@@ -1326,14 +1297,12 @@ class CreateViewModel @Inject constructor(
                 feedbackSent = null, versionNumber = 0, buildFinishedAtMs = null,
                 buildQuestion = null, isAnswering = false, answerError = null,
                 chatReply = null, buildNotes = null, buildSelfTest = null, buildNextSteps = emptyList(), tweakOutcome = null,
-                openQuestions = emptyList(), openAnswerFailed = false
+                openQuestions = emptyList(), openAnswerFailed = false, pendingEnjoy = null
             )
         }
-        maybeShowRatingPrompt()
     }
 
     fun openPreview() {
-        previewOpened = true
         _uiState.update { it.copy(showPreview = true, tweakOutcome = null) }
         refreshVersionCountOnPreview()
     }
@@ -1351,12 +1320,9 @@ class CreateViewModel @Inject constructor(
     /** Close the preview overlay but keep the chat thread intact. */
     fun closePreview() {
         _uiState.update { it.copy(showPreview = false, showDeployDialog = false, tweakOutcome = null) }
-        if (previewOpened) maybeShowRatingPrompt()
-        flushSuccess()
     }
 
     fun openPublish() {
-        previewOpened = true
         _uiState.update { it.copy(showPreview = true, showDeployDialog = true, tweakOutcome = null) }
         refreshVersionCountOnPreview()
     }
@@ -1367,9 +1333,9 @@ class CreateViewModel @Inject constructor(
         _uiState.update { it.copy(showHardPaywall = false) }
     }
 
-    fun dismissRatingPrompt() {
-        _uiState.update { it.copy(showRatingPrompt = false) }
-        flushSuccess()
+    /** The screen ran the success path for [CreateUiState.pendingEnjoy]. */
+    fun enjoyMomentHandled() {
+        _uiState.update { it.copy(pendingEnjoy = null) }
     }
 
     fun cancelGeneration() {
@@ -1504,7 +1470,10 @@ class CreateViewModel @Inject constructor(
         }
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         // someone fixing a broken app is not asked to rate this one
-        if (runtimeErrors.isEmpty()) maybeShowRatingPrompt() else com.kreativekoala.ratingkit.RatingKit.reportError()
+        if (runtimeErrors.isNotEmpty()) {
+            com.kreativekoala.ratingkit.RatingKit.reportError()
+            _uiState.update { it.copy(pendingEnjoy = null) }
+        }
         followJob?.cancel()
         if (_uiState.value.chatStage == ChatStage.Ready) {
             _uiState.update { it.copy(tweakTurns = it.tweakTurns.filter { t -> t.done != null } + TweakTurn(desc, sentAtMs = System.currentTimeMillis())) }

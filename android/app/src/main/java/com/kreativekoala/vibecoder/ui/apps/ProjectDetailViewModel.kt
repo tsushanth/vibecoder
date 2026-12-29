@@ -73,8 +73,8 @@ data class ProjectDetailUiState(
     val tweakDraft: String? = null,
     /** What the last change came back with: an answer in words, or the builder's notes. */
     val tweakOutcome: TweakOutcome? = null,
-    /** A finished change or publish (EnjoyPrompt placement) ready for its success moment; set only while the preview is closed. */
-    val successMoment: String? = null
+    /** A finished change, publish or APK export waiting to be shown on this screen once it is in front and calm (see EnjoyMoment). */
+    val pendingEnjoy: com.kreativekoala.vibecoder.util.EnjoyMoment.Pending? = null
 )
 
 @HiltViewModel
@@ -198,29 +198,26 @@ class ProjectDetailViewModel @Inject constructor(
 
     fun hidePreview() {
         _uiState.update { it.copy(showPreview = false, pendingTweak = null) }
-        flushSuccess()
     }
 
-    /** A finished change or publish waiting for a calm moment (the preview closed, no change running). See EnjoyPrompt. */
-    private var pendingSuccess: String? = null
-
-    private fun noteSuccess(placement: String) {
-        pendingSuccess = placement
-        flushSuccess()
+    /**
+     * A finished change, publish or APK export is a success moment (owner rules 2026-12-23 and 2026-12-29: "Enjoying?" after any
+     * finished action, while the person is looking at the result). It is remembered here and the screen runs it once this screen
+     * (or its preview) is in front and calm (EnjoyMoment.ready). [awaitingReturn]: the success handed the person to another app
+     * (the export's download and install flow), so it also waits until they come back. A later success replaces one not yet shown.
+     */
+    private fun noteSuccess(placement: String, awaitingReturn: Boolean = false) {
+        _uiState.update { it.copy(pendingEnjoy = com.kreativekoala.vibecoder.util.EnjoyMoment.Pending(placement, awaitingReturn)) }
     }
 
-    private fun flushSuccess() {
-        val placement = pendingSuccess ?: return
-        val s = _uiState.value
-        if (s.showPreview || s.isTweaking || s.successMoment != null) return
-        pendingSuccess = null
-        _uiState.update { it.copy(successMoment = placement) }
+    /** The screen came back to the front (ON_RESUME). */
+    fun onScreenResumed() {
+        _uiState.update { it.copy(pendingEnjoy = com.kreativekoala.vibecoder.util.EnjoyMoment.onResumed(it.pendingEnjoy)) }
     }
 
-    /** The screen ran the success path for [ProjectDetailUiState.successMoment]. */
-    fun successMomentHandled() {
-        _uiState.update { it.copy(successMoment = null) }
-        flushSuccess()
+    /** The screen ran the success path for [ProjectDetailUiState.pendingEnjoy]. */
+    fun enjoyMomentHandled() {
+        _uiState.update { it.copy(pendingEnjoy = null) }
     }
 
     /** A tapped tweak idea: open the preview with the idea in the change box (nothing is sent until the person sends it). */
@@ -649,7 +646,8 @@ class ProjectDetailViewModel @Inject constructor(
                     return@launch
                 }
                 _uiState.update { it.copy(isExportingApk = false, apkExportProgress = "", errorMessage = null) }
-                openInBrowser(link)
+                // The export is done once the browser has the link; the moment waits until the person is back on this screen.
+                if (openInBrowser(link)) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_EXPORT, awaitingReturn = true)
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "APK export failed: ${e.message}", e)
                 _uiState.update {
@@ -663,13 +661,15 @@ class ProjectDetailViewModel @Inject constructor(
         }
     }
 
-    private fun openInBrowser(url: String) {
-        try {
+    private fun openInBrowser(url: String): Boolean {
+        return try {
             appContext.startActivity(ApkExport.viewIntent(url))
             NextStepEvents.exportOpened()
+            true
         } catch (e: Exception) {
             Log.e("ProjectDetail", "Opening the export link failed: ${e.message}", e)
             _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_export_failed, e.message ?: "")) }
+            false
         }
     }
 }

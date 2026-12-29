@@ -983,53 +983,71 @@ class CreateViewModelTest {
         coVerify(exactly = 0) { projects.getProject("p9") }
     }
 
-    // ---------- rating prompt ----------
+    // ---------- "Enjoying?" moment (owner 2026-12-29: on the result screen, after activation or any finished action) ----------
+    // The view model only remembers the moment; EnjoyMoment.ready (EnjoyMomentTest) decides when the screen runs it.
 
-    @Test fun rating_not_shown_at_completion() = runTest {
+    private val BUILD = com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_BUILD
+    private val CHANGE = com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_CHANGE
+
+    @Test fun a_finished_build_remembers_the_activation_moment_and_keeps_it_through_preview_open_and_close() = runTest {
         val vm = readyVm()
-        assertFalse(vm.uiState.value.showRatingPrompt)
+        assertEquals(BUILD, vm.uiState.value.pendingEnjoy?.placement)
+        assertFalse(vm.uiState.value.pendingEnjoy!!.awaitingReturn)
+        vm.openPreview(); advanceUntilIdle()
+        assertEquals(BUILD, vm.uiState.value.pendingEnjoy?.placement) // shown while the preview is up, by the screen
+        vm.closePreview(); advanceUntilIdle()
+        assertEquals(BUILD, vm.uiState.value.pendingEnjoy?.placement) // closing is not the moment any more
+        vm.enjoyMomentHandled()
+        assertNull(vm.uiState.value.pendingEnjoy)
+        vm.openPreview(); vm.closePreview(); advanceUntilIdle()
+        assertNull(vm.uiState.value.pendingEnjoy)                     // once per finished build
         vm.newChat()
     }
 
-    @Test fun rating_shown_after_preview_opened_then_closed_and_only_once() = runTest {
-        val vm = readyVm()
-        vm.openPreview(); advanceUntilIdle()
-        assertFalse(vm.uiState.value.showRatingPrompt)          // still looking at the preview
-        vm.closePreview(); advanceUntilIdle()
-        assertTrue(vm.uiState.value.showRatingPrompt)
-        vm.dismissRatingPrompt()
-        vm.openPreview(); vm.closePreview(); advanceUntilIdle()
-        assertFalse(vm.uiState.value.showRatingPrompt)          // armed once per finished build
-    }
-
-    @Test fun rating_not_shown_when_closing_preview_never_opened() = runTest {
-        val vm = readyVm()
-        vm.closePreview(); advanceUntilIdle()
-        assertFalse(vm.uiState.value.showRatingPrompt)
-    }
-
-    @Test fun rating_not_shown_on_tweak_if_preview_never_opened() = runTest {
-        every { projects.tweak(any(), any(), any()) } returns flowOf(SseEvent.Error("nope"))
-        val vm = readyVm()
-        vm.tweakProject("make it blue"); advanceUntilIdle()
-        assertFalse(vm.uiState.value.showRatingPrompt)
-    }
-
-    @Test fun rating_not_shown_on_new_chat_if_preview_never_opened() = runTest {
+    @Test fun a_new_chat_drops_a_moment_whose_result_is_gone() = runTest {
         val vm = readyVm()
         vm.newChat(); advanceUntilIdle()
-        assertFalse(vm.uiState.value.showRatingPrompt)
+        assertNull(vm.uiState.value.pendingEnjoy)
     }
 
-    @Test fun rating_not_shown_for_a_build_with_nothing_to_preview() = runTest {
+    @Test fun no_moment_for_a_build_with_nothing_to_preview() = runTest {
         generateEmits(SseEvent.Queued("p1"), SseEvent.Result(projectId = "p1"))
         coEvery { projects.getProject("p1") } returns null
         val vm = vm()
         startBuild(vm)
         advanceUntilIdle()
         assertEquals(ChatStage.Ready, vm.uiState.value.chatStage)
-        vm.openPreview(); vm.closePreview(); advanceUntilIdle()
-        assertFalse(vm.uiState.value.showRatingPrompt)
+        assertNull(vm.uiState.value.pendingEnjoy)
+    }
+
+    @Test fun a_change_that_fails_does_not_make_a_moment() = runTest {
+        every { projects.tweak(any(), any(), any()) } returns flowOf(SseEvent.Error("nope"))
+        val vm = readyVm()
+        vm.enjoyMomentHandled()
+        vm.openPreview()
+        vm.tweakProject("x"); advanceUntilIdle()
+        assertNull(vm.uiState.value.pendingEnjoy)
+    }
+
+    @Test fun a_finished_change_replaces_the_moment_and_is_not_held_for_the_preview_to_close() = runTest {
+        mockkObject(com.kreativekoala.vibecoder.util.ZipExtractor)
+        every { com.kreativekoala.vibecoder.util.ZipExtractor.extractBundle(any(), any()) } returns java.io.File("x")
+        val vm = builtVm(ProjectProgress(status = "ready"))
+        advanceUntilIdle()
+        vm.openPreview()
+        tweakEmits(SseEvent.Result(bundle = "B", notes = notes))
+        vm.tweakProject("make it blue"); advanceUntilIdle()
+        assertTrue(vm.uiState.value.showPreview)
+        assertEquals(CHANGE, vm.uiState.value.pendingEnjoy?.placement)
+        vm.newChat()
+    }
+
+    @Test fun fixing_a_broken_app_drops_the_moment() = runTest {
+        every { projects.tweak(any(), any(), any()) } returns flowOf(SseEvent.Error("nope"))
+        val vm = readyVm()
+        vm.openPreview()
+        vm.tweakProject("fix it", runtimeErrors = listOf("TypeError: x is undefined")); advanceUntilIdle()
+        assertNull(vm.uiState.value.pendingEnjoy)
     }
 
     @Test fun a_change_that_did_not_go_through_keeps_its_words() = runTest {
@@ -1042,16 +1060,6 @@ class CreateViewModelTest {
         vm.dropTweakDraft()
         assertNull(vm.uiState.value.tweakDraft)
         assertNull(prefs("unsent_tweaks").map["p1"])
-    }
-
-    @Test fun rating_not_shown_by_tweak_while_preview_open() = runTest {
-        every { projects.tweak(any(), any(), any()) } returns flowOf(SseEvent.Error("nope"))
-        val vm = readyVm()
-        vm.openPreview()
-        vm.tweakProject("x"); advanceUntilIdle()
-        assertFalse(vm.uiState.value.showRatingPrompt)
-        vm.closePreview(); advanceUntilIdle()
-        assertTrue(vm.uiState.value.showRatingPrompt)
     }
 
     // ---------- free generation limit ----------
