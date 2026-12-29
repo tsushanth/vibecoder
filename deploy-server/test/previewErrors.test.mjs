@@ -120,7 +120,7 @@ test("visual edit: a click picks an element only after the greeted builder asks,
   assert.equal(prevented, 1);
   const picked = p.sent.find((m) => m.data.vb === "picked");
   assert.equal(picked.origin, BUILDER);
-  assert.deepEqual({ ...picked.data, color: undefined, bg: undefined }, { vb: "picked", tag: "h1", text: "Fresh bread", path: "h1.title.big", html: "<h1 class=\"title big extra\">Fresh bread</h1>", color: undefined, bg: undefined });
+  assert.deepEqual({ ...picked.data, color: undefined, bg: undefined, size: undefined }, { vb: "picked", tag: "h1", text: "Fresh bread", path: "h1.title.big", html: "<h1 class=\"title big extra\">Fresh bread</h1>", color: undefined, bg: undefined, size: undefined });
   // one pick per ask: the next click is the app's own again
   click();
   assert.equal(prevented, 1);

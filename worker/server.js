@@ -55,6 +55,7 @@ import { registerGameRoutes } from './lib/gameRoutes.js';
 import { registerSlidesRoutes, slidesEnabled } from './lib/slides/routes.js';
 import { buildDeck, newDeckMessage, editDeckMessage } from './lib/slides/build.js';
 import { DECK_FILE, deckFromFiles } from './lib/slides/deck.js';
+import { applyQuickEdit, QUICK_LIMITS } from './lib/quickEdit.js';
 import { createSlotTracker } from './lib/slots.js';
 import { prepareImage, visionModelSet } from './lib/refimage.js';
 import { aiImagesConfig, aiImagesFor, createImageLedger, withAiImageRules, withAiImageTurn, addAiImages, pictureNeed } from './lib/aiimages.js';
@@ -1400,6 +1401,68 @@ app.post('/revert', authMiddleware, async (req, res) => {
         console.error(`[${requestId}] Revert failed:`, err.message);
         res.status(500).json({ error: `Revert failed: ${err.message}` });
     } finally {
+        setTimeout(() => cleanupProjectFolder(projectDir), 120000);
+    }
+});
+
+// ============================================
+// POST /quick-edit: point-and-click edit without AI (lib/quickEdit.js). The API checks the owner and its switch (QUICK_EDIT_ENABLED);
+// here the picked element's text, colour, background or size is written into the app's HTML, committed and packed like a change.
+// 409 not_editable when the element is not found exactly once as plain HTML text (the client then offers the AI change).
+// ============================================
+let quickEditsRunning = 0;
+function htmlFilesOf(dir) {
+    const out = {};
+    const walk = (d, rel) => {
+        for (const ent of fs.readdirSync(d, { withFileTypes: true })) {
+            if (ent.name === '.git' || ent.name === 'node_modules' || ent.name.startsWith('._')) continue;
+            const abs = path.join(d, ent.name); const r = rel ? `${rel}/${ent.name}` : ent.name;
+            if (ent.isDirectory()) walk(abs, r);
+            else if (/\.html?$/i.test(ent.name) && Object.keys(out).length < QUICK_LIMITS.maxFiles && fs.statSync(abs).size <= QUICK_LIMITS.maxFileBytes) out[r] = fs.readFileSync(abs, 'utf8');
+        }
+    };
+    walk(dir, '');
+    return out;
+}
+app.post('/quick-edit', authMiddleware, async (req, res) => {
+    const { projectId, repoName, element, set } = req.body || {};
+    if (!repoName || !isSafeRepoName(repoName) || (projectId != null && !isSafeId(projectId))) return res.status(400).json({ error: 'invalid id', code: 'bad_request' });
+    if (!element || typeof element !== 'object' || !set || typeof set !== 'object') return res.status(400).json({ error: 'element and set are required', code: 'bad_request' });
+    if (!GITHUB_PAT) return res.status(503).json({ error: 'Git not configured', code: 'unavailable' });
+    if (quickEditsRunning >= 4) return res.status(429).json({ error: 'Worker busy.', code: 'busy' });
+    quickEditsRunning++;
+    const t0 = Date.now();
+    const requestId = `quick-${String(projectId || 'x').substring(0, 8)}-${t0}`;
+    const projectDir = path.join(PROJECTS_DIR, requestId);
+    try {
+        fs.mkdirSync(projectDir, { recursive: true });
+        gitClone(repoName, projectDir + '/repo');
+        const repoDir = path.join(projectDir, 'repo');
+        for (const file of fs.readdirSync(repoDir)) {
+            if (file === '.git') continue;
+            fs.renameSync(path.join(repoDir, file), path.join(projectDir, file));
+        }
+        fs.renameSync(path.join(repoDir, '.git'), path.join(projectDir, '.git'));
+        fs.rmSync(repoDir, { recursive: true, force: true });
+
+        const html = htmlFilesOf(projectDir);
+        const r = applyQuickEdit(html, element, set);
+        if (!r.ok) {
+            console.log(`[${requestId}] Quick edit refused: ${r.code}`);
+            return res.status(r.code === 'bad_request' ? 400 : 409).json({ error: r.code, code: r.code });
+        }
+        if (r.html === html[r.file]) return res.json({ success: true, unchanged: true, file: r.file });
+        fs.writeFileSync(path.join(projectDir, r.file), r.html);
+        const commitSha = gitCommitAndPush(projectDir, `Quick edit: ${r.summary}`.slice(0, 200));
+        if (!commitSha) return res.status(503).json({ error: 'Could not save the edit', code: 'save_failed' });
+        const zip = await zipProjectFolder(projectDir);
+        console.log(`[${requestId}] Quick edit ${r.file} in ${Date.now() - t0} ms (commit ${commitSha.substring(0, 7)})`);
+        res.json({ success: true, file: r.file, commitSha, bundle: zip.base64, bundleSize: zip.sizeBytes, files: listProjectFiles(projectDir), ms: Date.now() - t0 });
+    } catch (err) {
+        console.error(`[${requestId}] Quick edit failed:`, err.message);
+        if (!res.headersSent) res.status(500).json({ error: 'Could not save the edit', code: 'save_failed' });
+    } finally {
+        quickEditsRunning--;
         setTimeout(() => cleanupProjectFolder(projectDir), 120000);
     }
 });

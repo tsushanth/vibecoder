@@ -114,6 +114,9 @@ export const EVENTS = Object.freeze([
     'zip_downloaded',
     // Slides (lib/slides.js, SLIDES_MODE_ENABLED): a deck was downloaded; props.format pptx or pdf, props.count slides. No words.
     'slides_exported',
+    // Quick edit (routes/quickEdit.routes.js, QUICK_EDIT_ENABLED): a point-and-click edit saved without AI. props.edit_result, props.edit_parts
+    // (which of text, colour, background, size), props.duration_ms. No words, no colours.
+    'quick_edit',
     'domain_added',
     'domain_verified',
     'pwa_installed',
@@ -237,6 +240,8 @@ const PROP_VALIDATORS = Object.freeze({
     mode: oneOf(GUARD_MODES),
     count: intIn(1, 1_000_000),
     format: oneOf(['csv', 'json', 'pptx', 'pdf']),
+    edit_result: oneOf(['ok', 'not_editable', 'unchanged', 'failed']),
+    edit_parts: (v) => (typeof v === 'string' && /^(?:text|colour|background|size)(?:,(?:text|colour|background|size)){0,3}$/.test(v) ? v : undefined),
     choice: oneOf(SURVEY_CHOICES),
     surface: oneOf([...PROMO_SURFACES, ...AUTOPILOT_GATE_SURFACES]),
     needs_pro: bool,
