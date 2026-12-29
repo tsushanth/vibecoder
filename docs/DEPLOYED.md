@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## 2026-12-29 ~17:10 UTC vibebuild-web v79 from main `aebd610e` (#707 privacy) + kreativekoala.llc/privacy (#394)
+- **vibebuild-web** v78 -> **v79**, image `registry.fly.io/vibebuild-web:deployment-01MB1BY8ZV67C48FYF2W7G9JQD`, `flyctl deploy --remote-only` from a clean detached worktree of main `aebd610e`. Only #707 in `web/` since v78. vibebuild.cc/privacy (Last updated December 29, 2026) now has: the approved attached-document sentence; photo questions go "to an AI model from OpenAI, through OpenRouter or directly to OpenAI, or, if that model is unavailable, through OpenRouter to a model from Anthropic (Claude)"; in-app AI text "goes to AI model providers, through OpenRouter or directly to OpenAI" (matches platform/vibe-proxy/upstream.js since 12-25). Checked live with curl.
+- **kreative-koala-legal** #394 (Workers Builds auto-deploy): section 29 AI providers item gains the attached-document sentence. Checked live on kreativekoala.llc/privacy.
+- Privacy approval: standing yes (owner rule 2026-12-11), confirmed by the main session.
+- Rollback: `flyctl releases rollback v78 -a vibebuild-web`.
+
 ## 2026-12-29 16:51-16:54 UTC vibe-proxy v40 (#705, $2/day photo cap), internal-only secret added then removed (v41, v42)
 - **vibe-proxy** v39 -> **v40**, image `registry.fly.io/vibe-proxy:deployment-01MB1BCWZM10D4J2HNZRYW2BXN`, `flyctl deploy --remote-only --ha=false` from a clean detached worktree of main `84cd8c57` (only #705 in `platform/` since v39's 69bef1f6). Photo questions (vibe.ai.see) hard daily cap is now $2 across all apps in code (`VISION_DAILY_MICROS`, owner 2026-12-29), was $1. New optional `AI_VISION_ONLY_APPS` list.
 - **Mistake and revert:** photo questions had been ON for every app since 12-23 (#612 entry above); the parity decision page wrongly said off. At ~16:52:30 I added the NEW secret `AI_VISION_ONLY_APPS=huekind-tsum` (v41), which made photo calls from every other app answer 503 `vision_unavailable`. Main said revert; I unset that secret at 16:53:41-16:53:57 (v42). Existing secrets untouched. Restricted window about 90 s: proxy logs show one 503 on `ai/vision`, my own probe (`lumaflow-tsl7`, internal); **no real app or user call was refused**.
