@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## 2026-12-29 ~15:55 UTC vibebuild-web v78: Slides mode and "Attach a document" UI, both hidden until the API turns them on (PR #692, main `ee55ec3d`)
+- **vibebuild-web** v77 -> **v78**, image `registry.fly.io/vibebuild-web:deployment-01MB17S2RBNYHMXCTRJP2MH54R`, `flyctl deploy --remote-only` from a clean detached worktree of origin/main ee55ec3d (`web/` tree 877d3d74 = origin/main; only web change since v77 is #692).
+- Nothing changes for users yet: the Create page asks `GET /api/projects/modes`, which still answers 404 (PR #689 not deployed), so it reads both as off. The Slides picker and Attach a document show only when `slides` / `sourceDoc` are true; with both off the composer markup is byte-identical to before (golden render test). The project page makes no slides request while `slides` is off.
+- Built: App | Slides picker, deck hint, slide outline first (`/plan` with outputType slides), `/generate` with outputType slides and sourceDoc {name, data}; client checks for type and 10 MB; refusal codes shown localized; Present / Download PowerPoint / Download PDF on a deck (Create result, and the project page for the owner). New i18n part `slides` in 12 locales (owner-approved English, machine translations, no native review).
+- Verified live: vibebuild.cc `/` and `/project/new` 200; the deployed Create chunk calls `/api/projects/modes`; API modes 404, so the UI stays off. Signed-in Create page not opened in a browser (no test login in this session); covered by the golden render test.
+- Tests: web 536 pass; tsc clean; CI green on #692.
+- Rollback: `flyctl releases rollback v77 -a vibebuild-web`.
+
 ## 2026-12-29 ~02:07 UTC API v197 + box231 worker: slides output and "start from my document", both OFF (PR #686, main `61c08dd5`)
 - Parity round 28 Dec (owner: "another round for vibebuild parity", Replit-weighted, slides in scope). Nothing changes for users: no client sends `outputType` or `sourceDoc`, and both switches are unset.
 - **vibecoder-api** v196 -> **v197**, image `registry.fly.io/vibecoder-api:deployment-01MAZRRVZN60AWWN51E9CMG0V6`, `flyctl deploy --remote-only` from a clean detached worktree of origin/main 61c08dd5 (local node_modules removed first; there is no .dockerignore). Only backend change since v196 is #686. Parity: sha256 of all `lib/ routes/ services/` .js files plus server.js on the machine = origin/main (`a2e2d7995385`). /api/health 200; pptxgenjs, unpdf and lib/slides.js load on the machine; `GET /api/projects/:id/slides`, `/slides.pptx`, `/slides.pdf` answer 404 (switch off, fall through).
