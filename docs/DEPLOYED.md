@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## 2026-12-29 16:3x UTC API v204 from main `19f4a7fe` (#689 modes endpoint)
+- **vibecoder-api** v204, image `registry.fly.io/vibecoder-api:deployment-01MB19Y9K0SX94DSEDQ1X285J2`, deployed from a clean detached worktree of origin/main `19f4a7fe` (also carries #701, which v203 already had). No secrets changed.
+- New: public `GET /api/projects/modes` returns `{"slides":false,"sourceDoc":false}` (checked live). Web v78 (#692) and Android #698 (not yet released) show Slides / Attach a document only when these turn true.
+- Rollback: `flyctl releases rollback v203 -a vibecoder-api`.
+
 ## 2026-12-29 16:01 UTC box231 worker updated to main `3df84d6a`; 15:55 UTC API v201: `AUTO_RETRY_ENABLED=true` (new secret)
 - **API v201** (15:55:40 UTC): the owner said yes, relayed by the main session. `AUTO_RETRY_ENABLED` did not exist before, so it was set as a new secret and nothing was overwritten. Same image as v200. `autoRetryConfig()` on the machine now gives enabled true, 3 tries, 17 min, $0.10 per job. Rollback: `flyctl releases rollback v200 -a vibecoder-api`. On the owner's say-so, `AUTO_RETRY_MAX_TRIES=1` also turns the retries off without overwriting anything.
 - **Correction:** the v200 entry below says "~16:05 UTC". v200 actually went live at about 15:51 UTC.
