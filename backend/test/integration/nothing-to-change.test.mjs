@@ -95,7 +95,7 @@ test('files sent back as they were: delivered as before, given back, and counted
         const last = await tweak({}, 'same-files');
         assert.equal(last.type, 'result'); assert.equal(usage.length, 0);
         await until(() => names().includes('tweak_unchanged'));
-        assert.deepEqual(names(), ['tweak_started', 'tweak_submitted', 'tweak_unchanged']);
+        assert.deepEqual(names().filter((n) => n !== 'tweak_timing'), ['tweak_started', 'tweak_submitted', 'tweak_unchanged']);
     });
 });
 

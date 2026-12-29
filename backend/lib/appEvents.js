@@ -63,6 +63,8 @@ export const EVENTS = Object.freeze([
     // (props.duration_ms = how long it waited), or closed because the person had started another build after it.
     'question_auto_answered',
     'question_superseded',
+    'tweak_timing', // where the time of one finished change went (ms_* props); emitted after the result reached the person
+    'best_default_used', // BEST_DEFAULT_ENABLED: a build went ahead on the builder's most likely meaning (assumed: whether it said what it assumed)
     // Questions that don't stop the build (lib/openQuestions). open_questions_sent: a new build went out with open questions (props.count,
     // ids as a comma list of catalogue ids, never the words). open_question_answered: props.id, props.how keep | option | text.
     'open_questions_sent',
@@ -271,6 +273,20 @@ const PROP_VALIDATORS = Object.freeze({
     lang: (v) => (typeof v === 'string' && /^(?:[a-z]{2}|zh-(?:TW|HK))$/.test(v) ? v : undefined), // the UI language the person saw, two letters
     fail_kind: (v) => (typeof v === 'string' && PREVIEW_FAIL_KINDS.includes(v) ? v : undefined),
     account_action: (v) => (typeof v === 'string' && ACCOUNT_ACTIONS.includes(v) ? v : undefined),
+    // best_default_used / question_auto_answered (lib/askFlow.js BEST_DEFAULT_ENABLED): whether the builder said what it assumed, and
+    // only the length of that sentence (the sentence itself is shown to the person in the notes, never stored here)
+    assumed: bool,
+    assumption_chars: intIn(1, 1000),
+    best_default: bool,
+    // tweak_timing: where the time of one change went, in ms, from the stages the build server streams (routes/projects.routes.js)
+    ms_dispatch: intIn(0, DAY_MS), // the API until the build server took the change
+    ms_prepare: intIn(0, DAY_MS), // the build server's clone and set-up until the model starts
+    ms_generating: intIn(0, DAY_MS),
+    ms_checking: intIn(0, DAY_MS),
+    ms_repairing: intIn(0, DAY_MS),
+    ms_saving: intIn(0, DAY_MS), // commit, push and packing on the build server
+    ms_after: intIn(0, DAY_MS), // the API after the build server's result: saving the app, updating its live address, next steps
+    repaired: bool,
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));
 
