@@ -10,6 +10,9 @@ import com.kreativekoala.vibecoder.util.Constants
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -91,8 +94,17 @@ class ProjectRepository @Inject constructor(
         }
     }
 
+    private val _deletedIds = MutableStateFlow<Set<String>>(emptySet())
+    /**
+     * Apps deleted in this run of the app. A screen still showing one (the Create tab's chat after the app was deleted from My Apps)
+     * closes it, so no change is sent to an app that no longer exists (build_refused not_found, 8 in 14 days, all within minutes of
+     * a project_deleted by the same person).
+     */
+    val deletedIds: StateFlow<Set<String>> = _deletedIds.asStateFlow()
+
     suspend fun deleteProject(id: String, userId: String) {
         api.deleteProject(id, DeleteRequest(userId))
+        _deletedIds.value = _deletedIds.value + id
     }
 
     suspend fun retryProject(id: String, userId: String) {

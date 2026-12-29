@@ -32,6 +32,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.*
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
@@ -85,6 +86,7 @@ class CreateViewModelTest {
     private val userPrefs = mockk<UserPreferences>(relaxed = true)
     private val templates = mockk<TemplateRepository>(relaxed = true)
     private var draft: Pair<String, String>? = null // (userId, text)
+    private val deleted = MutableStateFlow<Set<String>>(emptySet())
 
     private fun prefs(name: String) = prefsByName.getOrPut(name) { FakePrefs() }
     private val snapshot get() = prefs("chat_snapshot")
@@ -99,6 +101,7 @@ class CreateViewModelTest {
         every { context.getString(any<Int>(), *anyVararg()) } answers { "res:${firstArg<Int>()}" }
         every { auth.currentUser } returns AuthUser("u1", "a@b.c", "Ann", null)
         every { templates.all() } returns emptyList()
+        every { projects.deletedIds } returns deleted
         every { userPrefs.pendingGenerationPrompt } returns flowOf(null)
         every { userPrefs.pendingGenerationTime } returns flowOf(null)
         // the unsent description, kept in memory like DataStore would
@@ -787,6 +790,27 @@ class CreateViewModelTest {
         calls = 0
         assertEquals(2, com.kreativekoala.vibecoder.ui.preview.readVersionCount(listOf(10L, 20L)) { calls++; 2 })
         assertEquals(1, calls)
+    }
+
+    // ---------- the app shown here was deleted from My Apps ----------
+
+    @Test fun the_chat_closes_when_its_app_is_deleted_and_stays_when_another_is() = runTest {
+        snapshot.map.putAll(mapOf("stage" to "Ready", "userId" to "u1", "projectId" to "p1", "prompt" to "a counter"))
+        val vm = vm(); advanceUntilIdle()
+        assertEquals("p1", vm.uiState.value.savedProjectId)
+        deleted.value = setOf("other"); advanceUntilIdle()
+        assertEquals("p1", vm.uiState.value.savedProjectId)
+        deleted.value = setOf("other", "p1"); advanceUntilIdle()
+        assertNull(vm.uiState.value.savedProjectId)
+        assertEquals(ChatStage.Idle, vm.uiState.value.chatStage)
+        assertTrue(snapshot.map.isEmpty())
+    }
+
+    @Test fun deleted_policy() {
+        assertTrue(DeletedProjectPolicy.showsDeleted("p1", null, setOf("p1")))
+        assertTrue(DeletedProjectPolicy.showsDeleted(null, "p2", setOf("p2")))
+        assertFalse(DeletedProjectPolicy.showsDeleted("p1", "p1", setOf("p3")))
+        assertFalse(DeletedProjectPolicy.showsDeleted(null, null, setOf("p1")))
     }
 
     // ---------- a change that was running when the app was closed ----------
