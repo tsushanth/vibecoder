@@ -1,5 +1,9 @@
 app = "vibecoder-api"
 primary_region = "iad"
+# A deploy never cuts requests in flight: the new machine boots and passes its health check before the old one is signalled,
+# and the old one drains open requests (server.js, lib/gracefulShutdown.js, SHUTDOWN_DRAIN_MS default 170 s) inside kill_timeout.
+kill_signal = "SIGINT"
+kill_timeout = 180
 
 [build]
   dockerfile = "Dockerfile"
@@ -32,4 +36,4 @@ primary_region = "iad"
   memory_mb = 512
 
 [deploy]
-  strategy = "rolling"
+  strategy = "bluegreen"

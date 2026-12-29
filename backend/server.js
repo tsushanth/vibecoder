@@ -19,6 +19,7 @@ import telegramRoutes from './routes/telegram.routes.js';
 import { selectSlackRouter, selectGchatRouter } from './routes/chatapps.routes.js';
 import { reportCrash } from './lib/failureReporter.js';
 import { flushLlmUsage } from './lib/llmUsageInstance.js';
+import { drainServer, drainMsFrom } from './lib/gracefulShutdown.js';
 import githubRoutes from './routes/github.routes.js';
 import { reconcileDomains } from './services/domainService.js';
 import appdataRoutes from './routes/appdata.routes.js';
@@ -228,17 +229,18 @@ for (const evt of ['uncaughtException', 'unhandledRejection']) {
     });
 }
 
-// Graceful shutdown: flush pending Claude-spend rows (capped at 2.5 s), then re-raise the signal with the default
-// handler restored so the exit status and timing are exactly what they were before.
-for (const sig of ['SIGTERM', 'SIGINT']) {
-    process.once(sig, () => {
-        flushLlmUsage(2500).finally(() => process.kill(process.pid, sig));
-    });
-}
-
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
     console.log(`VibeCoder backend running on http://localhost:${PORT}`);
 });
+
+// Graceful shutdown (lib/gracefulShutdown.js): stop taking connections, let requests in flight finish (capped by
+// SHUTDOWN_DRAIN_MS, default 170 s, under fly.toml kill_timeout), flush pending Claude-spend rows (capped at 2.5 s), then
+// re-raise the signal with the default handler restored so the exit status is what it was before.
+for (const sig of ['SIGTERM', 'SIGINT']) {
+    process.once(sig, () => {
+        drainServer(server, { drainMs: drainMsFrom(), flush: () => flushLlmUsage(2500) }).finally(() => process.kill(process.pid, sig));
+    });
+}
 
 // Custom domains still waiting for DNS or a certificate are re-checked on a patient schedule (and dead attempts released); does nothing unless CUSTOM_DOMAINS_V2 is on.
 if (process.env.NODE_ENV !== 'test') { const t = setInterval(() => { void reconcileDomains().catch(() => {}); }, 60_000); t.unref?.(); }
