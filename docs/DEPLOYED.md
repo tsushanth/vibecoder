@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## 2026-12-29 15:50 UTC API v199: `BEST_DEFAULT_ENABLED=true` set (new secret, same image as v198)
+- The owner's yes was relayed by the main session. **vibecoder-api** v199, image `deployment-01MB17AAYAVDM1PFDZNGCY4XP3` (= v198, main 17c91686). Nothing was overwritten. Effect: no build is asked to ask (every client); open questions are settled after 3 min; the sweep runs every minute; `best_default_used` is logged.
+- **The worker is not deployed** (box231 not touched by this session). Until it is, builds go ahead on the worker's existing "never ask" rules, with no "I took this to mean ..." line, and a vague "fix it" can still get a question back.
+- Live check, temporary account puzzleverseai+vbbd1229 (deleted, 200): "an app for my shop" came back ready with no question. The "fix it" change was not verified.
+- Main asked for a hold after the switch was already on. It was left on pending an explicit owner instruction, because turning it off means overwriting the secret. Rollback: `flyctl releases rollback v198 -a vibecoder-api`, or set the secret to `false` on the owner's say-so.
+
 ## 2026-12-29 ~16:05 UTC API v200: automatic retry for failed builds and changes (switch OFF), failure causes kept, security check 409 while building (PR #691; Android #693 merged, not released; main `d6e666c2`)
 - Owner 29 Dec: "why are we showing failures to user ... retry till we get it", and later: fix the real causes and never hide a failure. Nothing changes for users yet: `AUTO_RETRY_ENABLED` is unset (checked on the machine: `autoRetryConfig()` enabled false; maxTries 3, timeCap 1,020,000 ms, cost cap $0.10, backoff 5 s/15 s).
 - **vibecoder-api** v199 -> **v200**, image `registry.fly.io/vibecoder-api:deployment-01MB17ZAEYEKGTPRM33YK853P1`, `flyctl deploy --remote-only` from a clean detached worktree of origin/main d6e666c2 (no node_modules). v199 was a concurrent deploy by another session 1 min earlier and did not contain #691. Parity: sha256 of all `lib/ routes/ services/` .js files plus server.js on the machine = origin/main (`17b050190b43`). /api/health 200.
