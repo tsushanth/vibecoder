@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Teksti suurus</string>
+    <string name="quick_edit_smaller">Väiksem</string>
+    <string name="quick_edit_larger">Suurem</string>
+    <string name="quick_edit_undo">Võta tagasi</string>
+    <string name="quick_edit_saved">Salvestatud</string>
+    <string name="quick_edit_hint">Teksti, värvi ja suuruse muutmised salvestatakse kohe ega lähe arvesse muudatusena.</string>
+    <string name="quick_edit_not_editable">Selle osa loob rakenduse kood, seega ei saa seda otse muuta. Kas saata see hoopis muudatusena? See läheb arvesse muudatusena.</string>
+    <string name="quick_edit_send_as_change">Saada muudatusena</string>
+    <string name="quick_edit_save_failed">Seda muudatust ei õnnestunud salvestada. Proovi uuesti.</string>
+</resources>

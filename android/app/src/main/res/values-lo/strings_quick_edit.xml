@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">ຂະໜາດຂໍ້ຄວາມ</string>
+    <string name="quick_edit_smaller">ນ້ອຍລົງ</string>
+    <string name="quick_edit_larger">ໃຫຍ່ຂຶ້ນ</string>
+    <string name="quick_edit_undo">ຍົກເລີກການກະທຳ</string>
+    <string name="quick_edit_saved">ບັນທຶກແລ້ວ</string>
+    <string name="quick_edit_hint">ການແກ້ໄຂຂໍ້ຄວາມ, ສີ ແລະ ຂະໜາດ ຈະຖືກບັນທຶກທັນທີ ແລະ ບໍ່ນັບເປັນການປ່ຽນແປງ.</string>
+    <string name="quick_edit_not_editable">ສ່ວນນີ້ສ້າງຂຶ້ນໂດຍລະຫັດຂອງແອັບ, ສະນັ້ນຈຶ່ງແກ້ໄຂໂດຍກົງບໍ່ໄດ້. ສົ່ງເປັນການປ່ຽນແປງແທນບໍ? ຈະນັບເປັນການປ່ຽນແປງໜຶ່ງຄັ້ງ.</string>
+    <string name="quick_edit_send_as_change">ສົ່ງເປັນການປ່ຽນແປງ</string>
+    <string name="quick_edit_save_failed">ບໍ່ສາມາດບັນທຶກການແກ້ໄຂນີ້ໄດ້. ກະລຸນາລອງໃໝ່.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Мәтін өлшемі</string>
+    <string name="quick_edit_smaller">Кішірек</string>
+    <string name="quick_edit_larger">Үлкенірек</string>
+    <string name="quick_edit_undo">Болдырмау</string>
+    <string name="quick_edit_saved">Сақталды</string>
+    <string name="quick_edit_hint">Мәтін, түс және өлшем түзетулері бірден сақталады және өзгеріс ретінде есептелмейді.</string>
+    <string name="quick_edit_not_editable">Бұл бөлікті қолданбаның коды жасайды, сондықтан оны тікелей өңдеу мүмкін емес. Оның орнына өзгеріс ретінде жіберу керек пе? Бұл бір өзгеріс ретінде есептеледі.</string>
+    <string name="quick_edit_send_as_change">Өзгеріс ретінде жіберу</string>
+    <string name="quick_edit_save_failed">Бұл түзетуді сақтау мүмкін болмады. Қайталап көріңіз.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">पाठको आकार</string>
+    <string name="quick_edit_smaller">सानो</string>
+    <string name="quick_edit_larger">ठूलो</string>
+    <string name="quick_edit_undo">पूर्ववत् गर्नुहोस्</string>
+    <string name="quick_edit_saved">सेभ भयो</string>
+    <string name="quick_edit_hint">पाठ, रङ र आकारका सम्पादनहरू तुरुन्तै सेभ हुन्छन् र परिवर्तनको रूपमा गनिँदैनन्।</string>
+    <string name="quick_edit_not_editable">यो भाग एपको कोडले बनाएको हो, त्यसैले यसलाई सिधै सम्पादन गर्न सकिँदैन। बरु परिवर्तनको रूपमा पठाउने? यो एउटा परिवर्तनको रूपमा गनिन्छ।</string>
+    <string name="quick_edit_send_as_change">परिवर्तनको रूपमा पठाउनुहोस्</string>
+    <string name="quick_edit_save_failed">यो सम्पादन सेभ गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
+</resources>

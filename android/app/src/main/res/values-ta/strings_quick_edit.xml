@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">உரை அளவு</string>
+    <string name="quick_edit_smaller">சிறியதாக்கு</string>
+    <string name="quick_edit_larger">பெரியதாக்கு</string>
+    <string name="quick_edit_undo">செயல்தவிர்</string>
+    <string name="quick_edit_saved">சேமிக்கப்பட்டது</string>
+    <string name="quick_edit_hint">உரை, நிறம், அளவு திருத்தங்கள் உடனே சேமிக்கப்படும், அவை ஒரு மாற்றமாகக் கணக்கிடப்படாது.</string>
+    <string name="quick_edit_not_editable">இந்தப் பகுதி ஆப்ஸின் குறியீட்டால் உருவாக்கப்பட்டது, எனவே இதை நேரடியாகத் திருத்த முடியாது. பதிலாக மாற்றமாக அனுப்பவா? இது ஒரு மாற்றமாகக் கணக்கிடப்படும்.</string>
+    <string name="quick_edit_send_as_change">மாற்றமாக அனுப்பு</string>
+    <string name="quick_edit_save_failed">இந்தத் திருத்தத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+</resources>

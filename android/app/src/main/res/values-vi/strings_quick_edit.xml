@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Cỡ chữ</string>
+    <string name="quick_edit_smaller">Nhỏ hơn</string>
+    <string name="quick_edit_larger">Lớn hơn</string>
+    <string name="quick_edit_undo">Hoàn tác</string>
+    <string name="quick_edit_saved">Đã lưu</string>
+    <string name="quick_edit_hint">Các chỉnh sửa về chữ, màu và cỡ chữ được lưu ngay và không tính là một thay đổi.</string>
+    <string name="quick_edit_not_editable">Phần này do mã của ứng dụng tạo ra nên không thể chỉnh sửa trực tiếp. Gửi phần này dưới dạng một thay đổi nhé? Việc này được tính là một thay đổi.</string>
+    <string name="quick_edit_send_as_change">Gửi dưới dạng thay đổi</string>
+    <string name="quick_edit_save_failed">Không thể lưu chỉnh sửa này. Vui lòng thử lại.</string>
+</resources>

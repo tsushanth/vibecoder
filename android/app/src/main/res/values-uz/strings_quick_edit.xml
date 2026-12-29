@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Matn o‘lchami</string>
+    <string name="quick_edit_smaller">Kichikroq</string>
+    <string name="quick_edit_larger">Kattaroq</string>
+    <string name="quick_edit_undo">Bekor qilish</string>
+    <string name="quick_edit_saved">Saqlandi</string>
+    <string name="quick_edit_hint">Matn, rang va o‘lcham tahrirlari darhol saqlanadi va o‘zgarish sifatida hisoblanmaydi.</string>
+    <string name="quick_edit_not_editable">Bu qism ilovaning kodi bilan yaratilgan, shuning uchun uni to‘g‘ridan-to‘g‘ri tahrirlab bo‘lmaydi. Uning o‘rniga o‘zgarish sifatida yuborilsinmi? Bu bitta o‘zgarish sifatida hisoblanadi.</string>
+    <string name="quick_edit_send_as_change">O‘zgarish sifatida yuborish</string>
+    <string name="quick_edit_save_failed">Bu tahrirni saqlab bo‘lmadi. Qayta urinib ko‘ring.</string>
+</resources>

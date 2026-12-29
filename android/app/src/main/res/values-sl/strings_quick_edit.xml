@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Velikost besedila</string>
+    <string name="quick_edit_smaller">Manjše</string>
+    <string name="quick_edit_larger">Večje</string>
+    <string name="quick_edit_undo">Razveljavi</string>
+    <string name="quick_edit_saved">Shranjeno</string>
+    <string name="quick_edit_hint">Urejanja besedila, barve in velikosti se shranijo takoj in ne štejejo kot sprememba.</string>
+    <string name="quick_edit_not_editable">Ta del ustvari koda aplikacije, zato ga ni mogoče urejati neposredno. Ga želite namesto tega poslati kot spremembo? Šteje kot sprememba.</string>
+    <string name="quick_edit_send_as_change">Pošlji kot spremembo</string>
+    <string name="quick_edit_save_failed">Tega urejanja ni bilo mogoče shraniti. Poskusite znova.</string>
+</resources>

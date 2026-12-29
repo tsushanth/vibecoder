@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">ടെക്സ്റ്റ് വലുപ്പം</string>
+    <string name="quick_edit_smaller">ചെറുതാക്കുക</string>
+    <string name="quick_edit_larger">വലുതാക്കുക</string>
+    <string name="quick_edit_undo">പഴയപടിയാക്കുക</string>
+    <string name="quick_edit_saved">സംരക്ഷിച്ചു</string>
+    <string name="quick_edit_hint">ടെക്സ്റ്റ്, നിറം, വലുപ്പം എന്നിവയിലെ തിരുത്തലുകൾ ഉടൻ സംരക്ഷിക്കപ്പെടും, അവ ഒരു മാറ്റമായി കണക്കാക്കില്ല.</string>
+    <string name="quick_edit_not_editable">ഈ ഭാഗം ആപ്പിന്റെ കോഡ് നിർമ്മിച്ചതാണ്, അതിനാൽ നേരിട്ട് തിരുത്താനാകില്ല. പകരം ഒരു മാറ്റമായി അയയ്ക്കണോ? ഇത് ഒരു മാറ്റമായി കണക്കാക്കും.</string>
+    <string name="quick_edit_send_as_change">മാറ്റമായി അയയ്ക്കുക</string>
+    <string name="quick_edit_save_failed">ഈ തിരുത്തൽ സംരക്ഷിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+</resources>

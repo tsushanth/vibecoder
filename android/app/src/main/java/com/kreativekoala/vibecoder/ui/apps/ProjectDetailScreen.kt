@@ -200,7 +200,8 @@ fun ProjectDetailScreen(
             tweakOutcome = uiState.tweakOutcome,
             onTweakOutcomeDismissed = { viewModel.dismissTweakOutcome() },
             reportProjectId = uiState.project?.id,
-            reportSurface = com.kreativekoala.vibecoder.ui.report.ContentReport.SURFACE_PROJECT
+            reportSurface = com.kreativekoala.vibecoder.ui.report.ContentReport.SURFACE_PROJECT,
+            quickEdit = if (uiState.quickEdit && uiState.project?.id != null) viewModel::quickEdit else null
         )
         return
     }

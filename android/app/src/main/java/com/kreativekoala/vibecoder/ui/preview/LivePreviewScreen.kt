@@ -106,7 +106,10 @@ fun LivePreviewScreen(
     /** The saved project shown here: with it the menu offers Report (Play's AI-generated content policy). */
     reportProjectId: String? = null,
     /** Where the report was sent from (ContentReport.SURFACE_*). */
-    reportSurface: String = com.kreativekoala.vibecoder.ui.report.ContentReport.SURFACE_PREVIEW
+    reportSurface: String = com.kreativekoala.vibecoder.ui.report.ContentReport.SURFACE_PREVIEW,
+    /** Quick edit (only while GET api/projects/modes says quickEdit): saves the panel's text, colour and size edits without AI and
+     *  gives the result; the caller updates the stored bundle before it returns. Null = visual edit exactly as before. */
+    quickEdit: (suspend (com.kreativekoala.vibecoder.data.model.QuickEditRequest) -> QuickEditResult)? = null
 ) {
     var showReport by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -129,8 +132,13 @@ fun LivePreviewScreen(
     var pictureProblem by remember { mutableStateOf<com.kreativekoala.vibecoder.util.TweakPicture.Problem?>(null) }
     val pickPicture = rememberTweakPicturePicker { pictureProblem = it }
     DisposableEffect(Unit) { onDispose { com.kreativekoala.vibecoder.util.TweakPicture.clear() } }
-    var picking by remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { mutableStateOf(false) }
-    var picked by remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { mutableStateOf<PickedElement?>(null) }
+    // A new page clears the pick, except the reload after a quick edit: the panel stays (Saved, Undo) while a pick is shown in quick
+    // edit mode. Without quick edit the key changes with every reload, as before.
+    val pickHold = remember { PickHold() }
+    val pickKey = remember(bundleDir?.absolutePath, previewUrl, reloadTrigger) { if (!pickHold.hold) pickHold.key = Any(); pickHold.key }
+    var picking by remember(pickKey) { mutableStateOf(false) }
+    var picked by remember(pickKey) { mutableStateOf<PickedElement?>(null) }
+    SideEffect { pickHold.hold = quickEdit != null && visualEdit && picked != null }
     val onPick: ((PickedElement) -> Unit)? = if (visualEdit) { el -> picked = el; picking = false; showTweakBar = true } else null
     val tweakFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
@@ -686,7 +694,12 @@ fun LivePreviewScreen(
                 ) {
                     Column {
                         picked?.let { el ->
-                            VisualEditPanel(el, enabled = !isTweaking, onSend = { words -> picked = null; onTweak(words, VisualEdit.VIA) }, onClear = { picked = null })
+                            VisualEditPanel(el, enabled = !isTweaking, onSend = { words -> picked = null; onTweak(words, VisualEdit.VIA) }, onClear = { picked = null },
+                                quickEdit = quickEdit?.let { send ->
+                                    val reloading: suspend (com.kreativekoala.vibecoder.data.model.QuickEditRequest) -> QuickEditResult =
+                                        { req -> send(req).also { r -> if (r is QuickEditResult.Saved && !r.unchanged) reloadTrigger++ } }
+                                    reloading
+                                })
                         }
                         if (tweakPicture) TweakPictureRow(pictureProblem, onDismissProblem = { pictureProblem = null })
                         // Phase text during tweak
@@ -830,4 +843,10 @@ private fun CollapsedChangeBar(onOpen: () -> Unit, onVoice: () -> Unit) {
             }
         }
     }
+}
+
+/** Whether the pick outlives the next page load (quick edit's own reload), and the key the pick is remembered under. */
+private class PickHold {
+    var hold = false
+    var key: Any = Any()
 }

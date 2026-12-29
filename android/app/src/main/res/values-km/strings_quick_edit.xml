@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">ទំហំអក្សរ</string>
+    <string name="quick_edit_smaller">តូចជាង</string>
+    <string name="quick_edit_larger">ធំជាង</string>
+    <string name="quick_edit_undo">មិនធ្វើវិញ</string>
+    <string name="quick_edit_saved">បានរក្សាទុក</string>
+    <string name="quick_edit_hint">ការកែអក្សរ ពណ៌ និងទំហំ ត្រូវបានរក្សាទុកភ្លាមៗ ហើយមិនរាប់ជាការផ្លាស់ប្តូរទេ។</string>
+    <string name="quick_edit_not_editable">ផ្នែកនេះត្រូវបានបង្កើតដោយកូដរបស់កម្មវិធី ដូច្នេះមិនអាចកែដោយផ្ទាល់បានទេ។ ផ្ញើវាជាការផ្លាស់ប្តូរជំនួសវិញឬ? វានឹងរាប់ជាការផ្លាស់ប្តូរមួយ។</string>
+    <string name="quick_edit_send_as_change">ផ្ញើជាការផ្លាស់ប្តូរ</string>
+    <string name="quick_edit_save_failed">មិនអាចរក្សាទុកការកែនេះបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+</resources>

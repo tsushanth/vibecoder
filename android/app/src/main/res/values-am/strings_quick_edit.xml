@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">የጽሑፍ መጠን</string>
+    <string name="quick_edit_smaller">አሳንስ</string>
+    <string name="quick_edit_larger">አተልቅ</string>
+    <string name="quick_edit_undo">ቀልብስ</string>
+    <string name="quick_edit_saved">ተቀምጧል</string>
+    <string name="quick_edit_hint">የጽሑፍ፣ የቀለም እና የመጠን ማስተካከያዎች ወዲያውኑ ይቀመጣሉ፣ እንደ ለውጥም አይቆጠሩም።</string>
+    <string name="quick_edit_not_editable">ይህ ክፍል በመተግበሪያው ኮድ የተሠራ ስለሆነ በቀጥታ ሊስተካከል አይችልም። በምትኩ እንደ ለውጥ ይላክ? እንደ አንድ ለውጥ ይቆጠራል።</string>
+    <string name="quick_edit_send_as_change">እንደ ለውጥ ላክ</string>
+    <string name="quick_edit_save_failed">ይህን ማስተካከያ ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።</string>
+</resources>

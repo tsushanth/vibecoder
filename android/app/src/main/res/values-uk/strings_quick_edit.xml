@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Розмір тексту</string>
+    <string name="quick_edit_smaller">Менше</string>
+    <string name="quick_edit_larger">Більше</string>
+    <string name="quick_edit_undo">Скасувати</string>
+    <string name="quick_edit_saved">Збережено</string>
+    <string name="quick_edit_hint">Правки тексту, кольору й розміру зберігаються одразу й не вважаються зміною.</string>
+    <string name="quick_edit_not_editable">Цю частину створює код застосунку, тому її не можна редагувати напряму. Надіслати її як зміну? Це вважається зміною.</string>
+    <string name="quick_edit_send_as_change">Надіслати як зміну</string>
+    <string name="quick_edit_save_failed">Не вдалося зберегти цю правку. Спробуйте ще раз.</string>
+</resources>

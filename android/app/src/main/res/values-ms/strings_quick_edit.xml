@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Saiz teks</string>
+    <string name="quick_edit_smaller">Lebih kecil</string>
+    <string name="quick_edit_larger">Lebih besar</string>
+    <string name="quick_edit_undo">Buat asal</string>
+    <string name="quick_edit_saved">Disimpan</string>
+    <string name="quick_edit_hint">Suntingan teks, warna dan saiz disimpan serta-merta dan tidak dikira sebagai perubahan.</string>
+    <string name="quick_edit_not_editable">Bahagian ini dibuat oleh kod apl, jadi ia tidak boleh disunting secara terus. Hantar sebagai perubahan? Ia dikira sebagai satu perubahan.</string>
+    <string name="quick_edit_send_as_change">Hantar sebagai perubahan</string>
+    <string name="quick_edit_save_failed">Suntingan ini tidak dapat disimpan. Sila cuba lagi.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Madhësia e tekstit</string>
+    <string name="quick_edit_smaller">Më i vogël</string>
+    <string name="quick_edit_larger">Më i madh</string>
+    <string name="quick_edit_undo">Zhbëj</string>
+    <string name="quick_edit_saved">U ruajt</string>
+    <string name="quick_edit_hint">Redaktimet e tekstit, ngjyrës dhe madhësisë ruhen menjëherë dhe nuk llogariten si ndryshim.</string>
+    <string name="quick_edit_not_editable">Kjo pjesë krijohet nga kodi i aplikacionit, prandaj nuk mund të redaktohet drejtpërdrejt. Ta dërgosh si ndryshim? Kjo llogaritet si një ndryshim.</string>
+    <string name="quick_edit_send_as_change">Dërgoje si ndryshim</string>
+    <string name="quick_edit_save_failed">Ky redaktim nuk u ruajt dot. Provo përsëri.</string>
+</resources>

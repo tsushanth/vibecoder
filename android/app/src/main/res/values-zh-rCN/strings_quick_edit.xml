@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">文字大小</string>
+    <string name="quick_edit_smaller">缩小</string>
+    <string name="quick_edit_larger">放大</string>
+    <string name="quick_edit_undo">撤销</string>
+    <string name="quick_edit_saved">已保存</string>
+    <string name="quick_edit_hint">文字、颜色和大小的编辑会立即保存，不计为一次修改。</string>
+    <string name="quick_edit_not_editable">这部分由应用的代码生成，因此无法直接编辑。要改为作为修改发送吗？这会计为一次修改。</string>
+    <string name="quick_edit_send_as_change">作为修改发送</string>
+    <string name="quick_edit_save_failed">无法保存此编辑，请重试。</string>
+</resources>

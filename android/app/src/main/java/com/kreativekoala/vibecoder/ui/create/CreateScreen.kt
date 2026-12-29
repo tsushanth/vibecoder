@@ -220,7 +220,8 @@ fun CreateScreen(
                 onVersionHistoryClick = uiState.savedProjectId?.let { id -> { viewModel.versionHistory.open(id) } },
                 tweakOutcome = uiState.tweakOutcome,
                 onTweakOutcomeDismissed = { viewModel.dismissTweakOutcome() },
-                reportProjectId = uiState.savedProjectId
+                reportProjectId = uiState.savedProjectId,
+                quickEdit = if (uiState.modes.quickEdit && uiState.savedProjectId != null) viewModel::quickEdit else null
             )
 
             // The version chip: the same history and restore as on the project page.

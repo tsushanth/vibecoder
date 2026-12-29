@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Размер текста</string>
+    <string name="quick_edit_smaller">Меньше</string>
+    <string name="quick_edit_larger">Больше</string>
+    <string name="quick_edit_undo">Отменить</string>
+    <string name="quick_edit_saved">Сохранено</string>
+    <string name="quick_edit_hint">Правки текста, цвета и размера сохраняются сразу и не считаются изменением.</string>
+    <string name="quick_edit_not_editable">Эта часть создана кодом приложения, поэтому её нельзя изменить напрямую. Отправить её как изменение? Это считается изменением.</string>
+    <string name="quick_edit_send_as_change">Отправить как изменение</string>
+    <string name="quick_edit_save_failed">Не удалось сохранить эту правку. Попробуйте ещё раз.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Leturstærð</string>
+    <string name="quick_edit_smaller">Minna</string>
+    <string name="quick_edit_larger">Stærra</string>
+    <string name="quick_edit_undo">Afturkalla</string>
+    <string name="quick_edit_saved">Vistað</string>
+    <string name="quick_edit_hint">Lagfæringar á texta, lit og stærð vistast strax og teljast ekki sem breyting.</string>
+    <string name="quick_edit_not_editable">Þessi hluti er búinn til af kóða appsins og því er ekki hægt að breyta honum beint. Senda hann sem breytingu í staðinn? Það telst sem breyting.</string>
+    <string name="quick_edit_send_as_change">Senda sem breytingu</string>
+    <string name="quick_edit_save_failed">Ekki tókst að vista þessa lagfæringu. Reyndu aftur.</string>
+</resources>

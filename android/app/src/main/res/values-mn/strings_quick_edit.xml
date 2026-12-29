@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Текстийн хэмжээ</string>
+    <string name="quick_edit_smaller">Жижиг</string>
+    <string name="quick_edit_larger">Том</string>
+    <string name="quick_edit_undo">Буцаах</string>
+    <string name="quick_edit_saved">Хадгалсан</string>
+    <string name="quick_edit_hint">Текст, өнгө, хэмжээний засвар шууд хадгалагдах бөгөөд өөрчлөлтөд тооцогдохгүй.</string>
+    <string name="quick_edit_not_editable">Энэ хэсгийг аппын код үүсгэдэг тул шууд засах боломжгүй. Оронд нь өөрчлөлт болгон илгээх үү? Энэ нь нэг өөрчлөлтөд тооцогдоно.</string>
+    <string name="quick_edit_send_as_change">Өөрчлөлт болгон илгээх</string>
+    <string name="quick_edit_save_failed">Энэ засварыг хадгалж чадсангүй. Дахин оролдоно уу.</string>
+</resources>

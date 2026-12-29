@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Ukuran teks</string>
+    <string name="quick_edit_smaller">Lebih kecil</string>
+    <string name="quick_edit_larger">Lebih besar</string>
+    <string name="quick_edit_undo">Urungkan</string>
+    <string name="quick_edit_saved">Tersimpan</string>
+    <string name="quick_edit_hint">Edit teks, warna, dan ukuran langsung disimpan dan tidak dihitung sebagai perubahan.</string>
+    <string name="quick_edit_not_editable">Bagian ini dibuat oleh kode aplikasi, jadi tidak bisa diedit langsung. Kirim sebagai perubahan saja? Ini dihitung sebagai satu perubahan.</string>
+    <string name="quick_edit_send_as_change">Kirim sebagai perubahan</string>
+    <string name="quick_edit_save_failed">Edit ini tidak dapat disimpan. Coba lagi.</string>
+</resources>

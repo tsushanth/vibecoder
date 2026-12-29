@@ -82,6 +82,11 @@ interface VibeBuildApi {
     @GET("api/projects/modes")
     suspend fun getModes(): ModesResponse
 
+    /** Quick edit (bearer, owner only): text, colours or size of one element written straight into the app's HTML, no AI.
+     *  409 not_editable, 502 save_failed, 503 busy; 404 while the server's switch is off. */
+    @POST("api/projects/{id}/quick-edit")
+    suspend fun quickEdit(@Path("id") id: String, @Body body: QuickEditRequest): QuickEditResponse
+
     /** Whether a project is a slide deck (bearer). */
     @GET("api/projects/{id}/slides")
     suspend fun getSlidesInfo(@Path("id") id: String): SlidesInfoResponse

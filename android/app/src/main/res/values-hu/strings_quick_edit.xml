@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Szövegméret</string>
+    <string name="quick_edit_smaller">Kisebb</string>
+    <string name="quick_edit_larger">Nagyobb</string>
+    <string name="quick_edit_undo">Visszavonás</string>
+    <string name="quick_edit_saved">Mentve</string>
+    <string name="quick_edit_hint">A szöveg, a szín és a méret szerkesztése azonnal mentésre kerül, és nem számít módosításnak.</string>
+    <string name="quick_edit_not_editable">Ezt a részt az alkalmazás kódja hozza létre, ezért nem szerkeszthető közvetlenül. Elküldi inkább módosításként? Ez egy módosításnak számít.</string>
+    <string name="quick_edit_send_as_change">Küldés módosításként</string>
+    <string name="quick_edit_save_failed">Nem sikerült menteni ezt a szerkesztést. Kérjük, próbálja újra.</string>
+</resources>

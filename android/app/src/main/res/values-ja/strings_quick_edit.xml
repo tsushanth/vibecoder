@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">文字サイズ</string>
+    <string name="quick_edit_smaller">小さく</string>
+    <string name="quick_edit_larger">大きく</string>
+    <string name="quick_edit_undo">元に戻す</string>
+    <string name="quick_edit_saved">保存しました</string>
+    <string name="quick_edit_hint">テキスト・色・サイズの編集はすぐに保存され、変更としてカウントされません。</string>
+    <string name="quick_edit_not_editable">この部分はアプリのコードで作られているため、直接編集できません。代わりに変更として送信しますか？変更として1回カウントされます。</string>
+    <string name="quick_edit_send_as_change">変更として送信</string>
+    <string name="quick_edit_save_failed">この編集を保存できませんでした。もう一度お試しください。</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">متن کا سائز</string>
+    <string name="quick_edit_smaller">چھوٹا</string>
+    <string name="quick_edit_larger">بڑا</string>
+    <string name="quick_edit_undo">کالعدم کریں</string>
+    <string name="quick_edit_saved">محفوظ ہو گیا</string>
+    <string name="quick_edit_hint">متن، رنگ اور سائز کی ترامیم فوراً محفوظ ہو جاتی ہیں اور انہیں تبدیلی شمار نہیں کیا جاتا۔</string>
+    <string name="quick_edit_not_editable">یہ حصہ ایپ کے کوڈ سے بنا ہے، اس لیے اس میں براہ راست ترمیم نہیں کی جا سکتی۔ کیا اس کے بجائے اسے تبدیلی کے طور پر بھیجیں؟ یہ ایک تبدیلی شمار ہوگی۔</string>
+    <string name="quick_edit_send_as_change">تبدیلی کے طور پر بھیجیں</string>
+    <string name="quick_edit_save_failed">یہ ترمیم محفوظ نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔</string>
+</resources>

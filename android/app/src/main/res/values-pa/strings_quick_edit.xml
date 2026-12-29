@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">ਟੈਕਸਟ ਦਾ ਆਕਾਰ</string>
+    <string name="quick_edit_smaller">ਛੋਟਾ</string>
+    <string name="quick_edit_larger">ਵੱਡਾ</string>
+    <string name="quick_edit_undo">ਅਣਕੀਤਾ ਕਰੋ</string>
+    <string name="quick_edit_saved">ਸੁਰੱਖਿਅਤ ਕੀਤਾ</string>
+    <string name="quick_edit_hint">ਟੈਕਸਟ, ਰੰਗ ਅਤੇ ਆਕਾਰ ਦੇ ਸੰਪਾਦਨ ਤੁਰੰਤ ਸੁਰੱਖਿਅਤ ਹੋ ਜਾਂਦੇ ਹਨ ਅਤੇ ਬਦਲਾਅ ਵਜੋਂ ਨਹੀਂ ਗਿਣੇ ਜਾਂਦੇ।</string>
+    <string name="quick_edit_not_editable">ਇਹ ਹਿੱਸਾ ਐਪ ਦੇ ਕੋਡ ਨਾਲ ਬਣਿਆ ਹੈ, ਇਸ ਲਈ ਇਸਨੂੰ ਸਿੱਧਾ ਸੰਪਾਦਿਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ। ਕੀ ਇਸਦੀ ਬਜਾਏ ਬਦਲਾਅ ਵਜੋਂ ਭੇਜਣਾ ਹੈ? ਇਹ ਇੱਕ ਬਦਲਾਅ ਵਜੋਂ ਗਿਣਿਆ ਜਾਵੇਗਾ।</string>
+    <string name="quick_edit_send_as_change">ਬਦਲਾਅ ਵਜੋਂ ਭੇਜੋ</string>
+    <string name="quick_edit_save_failed">ਇਹ ਸੰਪਾਦਨ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+</resources>

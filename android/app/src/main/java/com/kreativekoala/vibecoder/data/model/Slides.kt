@@ -5,7 +5,7 @@ package com.kreativekoala.vibecoder.data.model
  * field, a 404 or any error reads as off (see [com.kreativekoala.vibecoder.data.repository.BuildModes]). Nullable, as Gson ignores
  * Kotlin defaults.
  */
-data class ModesResponse(val slides: Boolean? = null, val sourceDoc: Boolean? = null)
+data class ModesResponse(val slides: Boolean? = null, val sourceDoc: Boolean? = null, val quickEdit: Boolean? = null)
 
 /** "Attach a document": the picked file sent with POST api/projects/generate. [data] is base64 of the file (no data: prefix). */
 data class SourceDoc(val name: String, val data: String)

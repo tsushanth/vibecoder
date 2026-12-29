@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">حجم النص</string>
+    <string name="quick_edit_smaller">أصغر</string>
+    <string name="quick_edit_larger">أكبر</string>
+    <string name="quick_edit_undo">تراجع</string>
+    <string name="quick_edit_saved">تم الحفظ</string>
+    <string name="quick_edit_hint">تُحفظ تعديلات النص واللون والحجم فورًا ولا تُحتسب كتغيير.</string>
+    <string name="quick_edit_not_editable">هذا الجزء من صنع كود التطبيق، لذا لا يمكن تعديله مباشرةً. هل تريد إرساله كتغيير بدلاً من ذلك؟ سيُحتسب كتغيير.</string>
+    <string name="quick_edit_send_as_change">إرسال كتغيير</string>
+    <string name="quick_edit_save_failed">تعذّر حفظ هذا التعديل. يُرجى المحاولة مرة أخرى.</string>
+</resources>

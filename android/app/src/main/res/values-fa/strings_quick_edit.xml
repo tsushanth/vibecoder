@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">اندازه متن</string>
+    <string name="quick_edit_smaller">کوچک‌تر</string>
+    <string name="quick_edit_larger">بزرگ‌تر</string>
+    <string name="quick_edit_undo">واگرد</string>
+    <string name="quick_edit_saved">ذخیره شد</string>
+    <string name="quick_edit_hint">ویرایش‌های متن، رنگ و اندازه فوراً ذخیره می‌شوند و تغییر حساب نمی‌شوند.</string>
+    <string name="quick_edit_not_editable">این بخش با کد برنامه ساخته شده است، پس نمی‌توان آن را مستقیم ویرایش کرد. به‌جای آن به‌عنوان تغییر ارسال شود؟ یک تغییر حساب می‌شود.</string>
+    <string name="quick_edit_send_as_change">ارسال به‌عنوان تغییر</string>
+    <string name="quick_edit_save_failed">این ویرایش ذخیره نشد. لطفاً دوباره امتحان کنید.</string>
+</resources>

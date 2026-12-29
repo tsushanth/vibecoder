@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Размер на текста</string>
+    <string name="quick_edit_smaller">По-малък</string>
+    <string name="quick_edit_larger">По-голям</string>
+    <string name="quick_edit_undo">Отмяна</string>
+    <string name="quick_edit_saved">Запазено</string>
+    <string name="quick_edit_hint">Корекциите на текст, цвят и размер се запазват веднага и не се броят за промяна.</string>
+    <string name="quick_edit_not_editable">Тази част е създадена от кода на приложението, затова не може да се редактира директно. Да я изпратите ли като промяна? Тя се брои за промяна.</string>
+    <string name="quick_edit_send_as_change">Изпращане като промяна</string>
+    <string name="quick_edit_save_failed">Тази корекция не можа да бъде запазена. Опитайте отново.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Tekststørrelse</string>
+    <string name="quick_edit_smaller">Mindre</string>
+    <string name="quick_edit_larger">Større</string>
+    <string name="quick_edit_undo">Angre</string>
+    <string name="quick_edit_saved">Lagret</string>
+    <string name="quick_edit_hint">Redigeringer av tekst, farge og størrelse lagres med en gang og teller ikke som en endring.</string>
+    <string name="quick_edit_not_editable">Denne delen er laget av appens kode, så den kan ikke redigeres direkte. Vil du sende den som en endring i stedet? Det teller som en endring.</string>
+    <string name="quick_edit_send_as_change">Send som en endring</string>
+    <string name="quick_edit_save_failed">Kunne ikke lagre denne redigeringen. Prøv igjen.</string>
+</resources>

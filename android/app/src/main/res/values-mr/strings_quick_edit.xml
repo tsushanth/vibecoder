@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">मजकुराचा आकार</string>
+    <string name="quick_edit_smaller">लहान</string>
+    <string name="quick_edit_larger">मोठा</string>
+    <string name="quick_edit_undo">पूर्ववत करा</string>
+    <string name="quick_edit_saved">सेव्ह झाले</string>
+    <string name="quick_edit_hint">मजकूर, रंग आणि आकारातील संपादने लगेच सेव्ह होतात आणि ती बदल म्हणून मोजली जात नाहीत.</string>
+    <string name="quick_edit_not_editable">हा भाग ॲपच्या कोडने बनवलेला आहे, त्यामुळे तो थेट संपादित करता येत नाही. त्याऐवजी बदल म्हणून पाठवायचा? तो एक बदल म्हणून मोजला जाईल.</string>
+    <string name="quick_edit_send_as_change">बदल म्हणून पाठवा</string>
+    <string name="quick_edit_save_failed">हे संपादन सेव्ह करता आले नाही. कृपया पुन्हा प्रयत्न करा.</string>
+</resources>

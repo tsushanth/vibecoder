@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">අකුරු ප්‍රමාණය</string>
+    <string name="quick_edit_smaller">කුඩා</string>
+    <string name="quick_edit_larger">විශාල</string>
+    <string name="quick_edit_undo">අහෝසි කරන්න</string>
+    <string name="quick_edit_saved">සුරැකිණි</string>
+    <string name="quick_edit_hint">පෙළ, වර්ණ සහ ප්‍රමාණ සංස්කරණ වහාම සුරැකෙන අතර ඒවා වෙනසක් ලෙස ගණන් නොගැනේ.</string>
+    <string name="quick_edit_not_editable">මෙම කොටස යෙදුමේ කේතයෙන් සාදා ඇති නිසා එය සෘජුවම සංස්කරණය කළ නොහැක. ඒ වෙනුවට වෙනසක් ලෙස යවන්නද? එය එක් වෙනසක් ලෙස ගණන් ගැනේ.</string>
+    <string name="quick_edit_send_as_change">වෙනසක් ලෙස යවන්න</string>
+    <string name="quick_edit_save_failed">මෙම සංස්කරණය සුරැකිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+</resources>
