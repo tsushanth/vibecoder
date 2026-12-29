@@ -121,6 +121,12 @@ export const DIAGNOSE_ASK_RULE = `  If the report does not say what happens ("fi
  */
 export const BEST_DEFAULT_RULES = `- GO AHEAD WITH THE BEST DEFAULT. Never stop to ask the person anything before building: they are waiting for a result. When the request could mean more than one thing, or leaves out something that matters, build the most likely meaning now. When the request cannot be done as stated, build the closest real thing you can and say the limit in one line inside the app. If you are asked for a <notes> block, start "changed" with one short sentence saying what you assumed (for example "I took this to mean ..."), and put that same sentence in one more key, "assumed". Leave "assumed" out when you assumed nothing that matters.`;
 
+/**
+ * With bestDefault and notes, right after NOTES_RULES (29 Dec 2026: on luna the rule in the project rules alone was not followed; the
+ * notes rules that come later describe "changed" as what the app does, and the model kept to those).
+ */
+export const BEST_DEFAULT_NOTES_RULE = `  "assumed" (this build went ahead without asking): one sentence in the same language, starting like "I took this to mean ...", that says what you decided yourself because the request did not say it: what kind of app or business it is, who it is for, or its main content. A short request such as "an app for my shop" or "a tracker" always leaves these to you. Begin "changed" with that same sentence. Leave "assumed" out only when the request already said all of them, and in a change, when the request said exactly what to change.`;
+
 /** The project rules with BEST_DEFAULT_RULES added when the API asked for the best default (body.bestDefault === true). */
 export const withBestDefault = (rules, on) => (on ? `${rules}\n${BEST_DEFAULT_RULES}` : rules);
 
