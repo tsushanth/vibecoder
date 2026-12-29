@@ -82,21 +82,18 @@ fun ProjectDetailScreen(
         if (linkedTap?.projectId == projectId) viewModel.showLinkedIdeas(projectId)
     }
 
-    // Track APK export success as a rating-prompt action peak
-    var wasExportingApk by remember { mutableStateOf(false) }
-    LaunchedEffect(uiState.isExportingApk) {
-        if (wasExportingApk && !uiState.isExportingApk && uiState.errorMessage == null) {
-            (context as? android.app.Activity)?.let { com.kreativekoala.vibecoder.util.EnjoyPrompt.onSuccess(it, com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_EXPORT) }
-        }
-        wasExportingApk = uiState.isExportingApk
-    }
-
-    // A finished change or publish (shown once the preview is closed): the same success moment as an export.
-    LaunchedEffect(uiState.successMoment) {
-        val placement = uiState.successMoment ?: return@LaunchedEffect
-        (context as? android.app.Activity)?.let { com.kreativekoala.vibecoder.util.EnjoyPrompt.onSuccess(it, placement) }
-        viewModel.successMomentHandled()
-    }
+    // A finished change, publish or APK export runs its success moment while this screen (or its preview) shows the result, calm and
+    // with nothing on top: never during the export's download/install handoff (it waits for the return), a share sheet, a dialog or
+    // running work. RatingKit decides whether to ask; then "Enjoying VibeBuild?" may show (EnjoyPrompt).
+    com.kreativekoala.vibecoder.util.EnjoyMomentEffect(
+        pending = uiState.pendingEnjoy,
+        previewVisible = uiState.showPreview && (uiState.previewUrl != null || uiState.bundleDir != null),
+        resultVisible = uiState.project != null,
+        busy = uiState.isLoading || uiState.isLoadingPreview || uiState.isTweaking || uiState.isDeploying || uiState.isExportingApk || uiState.isReverting,
+        dialogOpen = uiState.showDeployDialog || uiState.errorMessage != null || uiState.showVersionHistory,
+        onResumed = { viewModel.onScreenResumed() },
+        onHandled = { viewModel.enjoyMomentHandled() },
+    )
 
     // Any visible error on this screen (preview, deploy, tweak, APK export): keep the rating prompt quiet for a while.
     LaunchedEffect(uiState.errorMessage) {

@@ -84,15 +84,6 @@ fun CreateScreen(
     // No longer forcing screen on — if connection drops, we poll for the result
 
     var showSaveSuccess by remember { mutableStateOf(false) }
-    // Ratings: the view model flags "the user has seen a finished build" (a magic moment, preview closed). RatingKit decides
-    // whether to ask; then "Enjoying VibeBuild?" may show (EnjoyPrompt). Its answer never decides whether Play's review card shows.
-    LaunchedEffect(uiState.showRatingPrompt) {
-        if (uiState.showRatingPrompt) {
-            (context as? Activity)?.let { com.kreativekoala.vibecoder.util.EnjoyPrompt.onSuccess(it, uiState.ratingPlacement) }
-            viewModel.dismissRatingPrompt()
-        }
-    }
-
     // Image picker
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -160,6 +151,19 @@ fun CreateScreen(
     var showClosePublishPrompt by remember { mutableStateOf(false) }
 
     val previewShown = uiState.showPreview && (uiState.bundleDir != null || uiState.previewUrl != null)
+    // Ratings: a finished build (activation), change or publish runs its success moment while the person is looking at the result:
+    // the build's preview, or (for a change or publish) the preview or the finished build thread, calm and with nothing on top.
+    // RatingKit decides whether to ask; then "Enjoying VibeBuild?" may show (EnjoyPrompt). Its answer never decides whether Play's
+    // review card shows.
+    com.kreativekoala.vibecoder.util.EnjoyMomentEffect(
+        pending = uiState.pendingEnjoy,
+        previewVisible = previewShown,
+        resultVisible = uiState.chatStage == ChatStage.Ready,
+        busy = uiState.isGenerating || uiState.isTweaking || uiState.isDeploying || uiState.isSaving || uiState.isAnswering,
+        dialogOpen = uiState.showDeployDialog || showClosePublishPrompt || uiState.showHardPaywall,
+        onResumed = {},
+        onHandled = { viewModel.enjoyMomentHandled() },
+    )
     val previewShownChange by rememberUpdatedState(onPreviewShownChange)
     DisposableEffect(previewShown) {
         previewShownChange(previewShown)

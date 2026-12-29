@@ -15,8 +15,10 @@ class EnjoyPromptTest {
         .filter { it.extension == "kt" && it.name != "EnjoyPrompt.kt" && it.readText().contains(text) }
         .map { it.name }.toSet()
 
-    @Test fun shownOnlyFromTheTwoCalmSuccessMoments() {
-        assertEquals(setOf("CreateScreen.kt", "ProjectDetailScreen.kt"), filesContaining("EnjoyPrompt.onSuccess"))
+    @Test fun shownOnlyFromTheCalmResultScreenEffect() {
+        // The only caller is the effect that waits for the result screen (EnjoyMoment.ready + dwell), used by the two screens.
+        assertEquals(setOf("EnjoyMomentEffect.kt"), filesContaining("EnjoyPrompt.onSuccess"))
+        assertEquals(setOf("CreateScreen.kt", "ProjectDetailScreen.kt"), filesContaining("EnjoyMomentEffect(").minus("EnjoyMomentEffect.kt"))
         // Nothing else calls the module's show directly (not splash, onboarding, paywall, preview or a running build).
         assertEquals(emptySet<String>(), filesContaining("Enjoy.maybeShow"))
     }
@@ -27,11 +29,24 @@ class EnjoyPromptTest {
             .forEach { assertFalse(it.name, it.readText().contains("EnjoyPrompt")) }
     }
 
-    @Test fun createScreenShowsOnlyAfterTheFinishedBuildMoment() {
-        val text = File(src, "ui/create/CreateScreen.kt").readText()
-        val call = text.indexOf("EnjoyPrompt.onSuccess")
-        val gate = text.lastIndexOf("if (uiState.showRatingPrompt)", call)
-        assertTrue("EnjoyPrompt must sit inside the showRatingPrompt effect", gate in 0 until call && call - gate < 300)
+    @Test fun theEffectShowsOnlyWhenReadyAfterTheDwell() {
+        val text = File(src, "util/EnjoyMomentEffect.kt").readText()
+        val ready = text.indexOf("if (!ready) return@LaunchedEffect")
+        val dwell = text.indexOf("delay(EnjoyMoment.DWELL_MS)")
+        val call = text.indexOf("EnjoyPrompt.onSuccess(it, moment.placement)")
+        assertTrue(ready in 0 until dwell && dwell < call)
+        assertTrue(text.contains("LaunchedEffect(ready, pending)")) // losing readiness during the dwell cancels it
+        assertTrue(text.contains("isWindowFocused")) // a share sheet, chooser or dialog on top blocks it
+    }
+
+    /** Owner 2026-12-29: the export moment waits for the person to come back from the download/install handoff. */
+    @Test fun exportWaitsForTheReturnFromTheHandoff() {
+        val vm = File(src, "ui/apps/ProjectDetailViewModel.kt").readText()
+        assertTrue(vm.contains("if (openInBrowser(link)) noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_EXPORT, awaitingReturn = true)"))
+        val screen = File(src, "ui/apps/ProjectDetailScreen.kt").readText()
+        assertTrue(screen.contains("onResumed = { viewModel.onScreenResumed() }"))
+        assertTrue(screen.contains("uiState.isExportingApk"))
+        assertFalse(screen.contains("wasExportingApk")) // the old "fires as the export ends" trigger
     }
 
     @Test fun placementsAreValidIds() {
@@ -49,11 +64,13 @@ class EnjoyPromptTest {
             val text = File(src, vm).readText()
             assertTrue(vm, text.contains("noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_CHANGE)"))
             assertTrue(vm, text.contains("noteSuccess(com.kreativekoala.vibecoder.util.EnjoyPrompt.PLACEMENT_AFTER_PUBLISH)"))
-            // never while the preview is on screen or a change is running
-            assertTrue(vm, text.contains("if (s.showPreview || s.isTweaking"))
         }
-        assertTrue(File(src, "ui/create/CreateScreen.kt").readText().contains("EnjoyPrompt.onSuccess(it, uiState.ratingPlacement)"))
-        assertTrue(File(src, "ui/apps/ProjectDetailScreen.kt").readText().contains("EnjoyPrompt.onSuccess(it, placement)"))
+        // never while a change is running, on both screens
+        for (screen in listOf("ui/create/CreateScreen.kt", "ui/apps/ProjectDetailScreen.kt")) {
+            val text = File(src, screen).readText()
+            assertTrue(screen, Regex("busy = [^\\n]*uiState.isTweaking").containsMatchIn(text))
+            assertTrue(screen, text.contains("pending = uiState.pendingEnjoy"))
+        }
     }
 
     /** Each success records Enjoy, then the review ask, then the question; the library owns eligibility. */
