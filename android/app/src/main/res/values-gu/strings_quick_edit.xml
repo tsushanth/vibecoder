@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">ટેક્સ્ટનું કદ</string>
+    <string name="quick_edit_smaller">નાનું</string>
+    <string name="quick_edit_larger">મોટું</string>
+    <string name="quick_edit_undo">પૂર્વવત્ કરો</string>
+    <string name="quick_edit_saved">સાચવ્યું</string>
+    <string name="quick_edit_hint">ટેક્સ્ટ, રંગ અને કદના સંપાદનો તરત સચવાય છે અને ફેરફાર તરીકે ગણાતા નથી.</string>
+    <string name="quick_edit_not_editable">આ ભાગ એપના કોડથી બનેલો છે, તેથી તેને સીધો સંપાદિત કરી શકાતો નથી. તેના બદલે ફેરફાર તરીકે મોકલવો છે? તે એક ફેરફાર તરીકે ગણાય છે.</string>
+    <string name="quick_edit_send_as_change">ફેરફાર તરીકે મોકલો</string>
+    <string name="quick_edit_save_failed">આ સંપાદન સાચવી શકાયું નહીં. કૃપા કરીને ફરી પ્રયાસ કરો.</string>
+</resources>

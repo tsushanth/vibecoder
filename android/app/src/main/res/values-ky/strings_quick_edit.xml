@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Тексттин өлчөмү</string>
+    <string name="quick_edit_smaller">Кичирээк</string>
+    <string name="quick_edit_larger">Чоңураак</string>
+    <string name="quick_edit_undo">Артка кайтаруу</string>
+    <string name="quick_edit_saved">Сакталды</string>
+    <string name="quick_edit_hint">Текст, түс жана өлчөм оңдоолору дароо сакталат жана өзгөртүү катары эсептелбейт.</string>
+    <string name="quick_edit_not_editable">Бул бөлүктү колдонмонун коду түзөт, ошондуктан аны түздөн-түз оңдоого болбойт. Анын ордуна өзгөртүү катары жөнөтөсүзбү? Бул бир өзгөртүү катары эсептелет.</string>
+    <string name="quick_edit_send_as_change">Өзгөртүү катары жөнөтүү</string>
+    <string name="quick_edit_save_failed">Бул оңдоону сактоо мүмкүн болгон жок. Кайра аракет кылыңыз.</string>
+</resources>

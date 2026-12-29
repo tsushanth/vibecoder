@@ -26,7 +26,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProjectDetailLinkedIdeasTest {
     private val suggestions = mockk<SuggestionRepository>(relaxed = true)
-    private fun vm() = ProjectDetailViewModel(mockk<Context>(relaxed = true), mockk<ProjectRepository>(relaxed = true), mockk<AuthRepository>(relaxed = true), mockk<DeployRepository>(relaxed = true), suggestions)
+    private fun vm() = ProjectDetailViewModel(mockk<Context>(relaxed = true), mockk<ProjectRepository>(relaxed = true), mockk<AuthRepository>(relaxed = true), mockk<DeployRepository>(relaxed = true), suggestions, mockk<com.kreativekoala.vibecoder.data.repository.BuildModes>(relaxed = true))
 
     @Before fun setUp() { Dispatchers.setMain(StandardTestDispatcher()); NextStepLink.take("p1") }
     @After fun tearDown() { NextStepLink.take("p1"); Dispatchers.resetMain() }

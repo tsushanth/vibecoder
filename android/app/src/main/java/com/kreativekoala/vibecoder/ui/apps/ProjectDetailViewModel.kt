@@ -74,7 +74,9 @@ data class ProjectDetailUiState(
     /** What the last change came back with: an answer in words, or the builder's notes. */
     val tweakOutcome: TweakOutcome? = null,
     /** A finished change, publish or APK export waiting to be shown on this screen once it is in front and calm (see EnjoyMoment). */
-    val pendingEnjoy: com.kreativekoala.vibecoder.util.EnjoyMoment.Pending? = null
+    val pendingEnjoy: com.kreativekoala.vibecoder.util.EnjoyMoment.Pending? = null,
+    /** The server offers quick edit (GET api/projects/modes); off = visual edit as before. */
+    val quickEdit: Boolean = false
 )
 
 @HiltViewModel
@@ -83,7 +85,8 @@ class ProjectDetailViewModel @Inject constructor(
     private val projectRepository: ProjectRepository,
     private val authRepository: AuthRepository,
     private val deployRepository: DeployRepository,
-    private val suggestions: com.kreativekoala.vibecoder.data.repository.SuggestionRepository
+    private val suggestions: com.kreativekoala.vibecoder.data.repository.SuggestionRepository,
+    private val buildModes: com.kreativekoala.vibecoder.data.repository.BuildModes
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProjectDetailUiState())
@@ -92,6 +95,7 @@ class ProjectDetailViewModel @Inject constructor(
     private var followJob: Job? = null
 
     fun loadProject(projectId: String) {
+        viewModelScope.launch { _uiState.update { it.copy(quickEdit = buildModes.refresh().quickEdit) } }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
@@ -194,6 +198,22 @@ class ProjectDetailViewModel @Inject constructor(
                 RiskPrompts.onMoment(appContext, Moment.PREVIEW_FAILED)
             }
         }
+    }
+
+    /**
+     * Quick edit from the preview's panel. A saved edit's bundle replaces the stored one and an open local preview's files, the same
+     * way a finished change does; the preview then reloads. Not a change: no version bump, nothing counted.
+     */
+    suspend fun quickEdit(body: com.kreativekoala.vibecoder.data.model.QuickEditRequest): com.kreativekoala.vibecoder.ui.preview.QuickEditResult {
+        val projectId = _uiState.value.project?.id ?: return com.kreativekoala.vibecoder.ui.preview.QuickEditResult.Failed(null)
+        val r = projectRepository.quickEdit(projectId, body)
+        if (r is com.kreativekoala.vibecoder.ui.preview.QuickEditResult.Saved && r.bundle != null) {
+            val dir = if (_uiState.value.bundleDir == null) null else try {
+                withContext(Dispatchers.IO) { ZipExtractor.extractBundle(r.bundle, appContext.cacheDir) }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            _uiState.update { it.copy(project = it.project?.copy(bundle = r.bundle), bundleDir = dir ?: it.bundleDir) }
+        }
+        return r
     }
 
     fun hidePreview() {

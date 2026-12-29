@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Testuaren tamaina</string>
+    <string name="quick_edit_smaller">Txikiagoa</string>
+    <string name="quick_edit_larger">Handiagoa</string>
+    <string name="quick_edit_undo">Desegin</string>
+    <string name="quick_edit_saved">Gordeta</string>
+    <string name="quick_edit_hint">Testuaren, kolorearen eta tamainaren edizioak berehala gordetzen dira eta ez dira aldaketatzat hartzen.</string>
+    <string name="quick_edit_not_editable">Atal hau aplikazioaren kodeak sortzen du, beraz, ezin da zuzenean editatu. Aldaketa gisa bidali nahi duzu? Aldaketa bat bezala zenbatzen da.</string>
+    <string name="quick_edit_send_as_change">Bidali aldaketa gisa</string>
+    <string name="quick_edit_save_failed">Ezin izan da edizio hau gorde. Saiatu berriro.</string>
+</resources>

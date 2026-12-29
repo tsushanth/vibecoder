@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Velikost textu</string>
+    <string name="quick_edit_smaller">Menší</string>
+    <string name="quick_edit_larger">Větší</string>
+    <string name="quick_edit_undo">Zpět</string>
+    <string name="quick_edit_saved">Uloženo</string>
+    <string name="quick_edit_hint">Úpravy textu, barvy a velikosti se ukládají hned a nepočítají se jako změna.</string>
+    <string name="quick_edit_not_editable">Tuto část vytváří kód aplikace, takže ji nelze upravit přímo. Chcete ji místo toho odeslat jako změnu? Počítá se jako změna.</string>
+    <string name="quick_edit_send_as_change">Odeslat jako změnu</string>
+    <string name="quick_edit_save_failed">Tuto úpravu se nepodařilo uložit. Zkuste to prosím znovu.</string>
+</resources>

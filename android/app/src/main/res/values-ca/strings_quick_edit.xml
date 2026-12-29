@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Mida del text</string>
+    <string name="quick_edit_smaller">Més petit</string>
+    <string name="quick_edit_larger">Més gran</string>
+    <string name="quick_edit_undo">Desfés</string>
+    <string name="quick_edit_saved">Desat</string>
+    <string name="quick_edit_hint">Les edicions de text, color i mida es desen a l\'instant i no compten com a canvi.</string>
+    <string name="quick_edit_not_editable">Aquesta part la crea el codi de l\'app, així que no es pot editar directament. Vols enviar-la com a canvi? Compta com un canvi.</string>
+    <string name="quick_edit_send_as_change">Envia com a canvi</string>
+    <string name="quick_edit_save_failed">No s\'ha pogut desar aquesta edició. Torna-ho a provar.</string>
+</resources>

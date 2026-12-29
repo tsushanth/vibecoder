@@ -706,6 +706,22 @@ class CreateViewModel @Inject constructor(
         saveDraftSoon(_uiState.value.prompt)
     }
 
+    /**
+     * Quick edit from the preview's panel (only while [CreateUiState.modes] offers it, on a saved project). A saved edit's bundle
+     * replaces the one on screen the same way a finished change does; the preview then reloads. Not a change: no version bump.
+     */
+    suspend fun quickEdit(body: com.kreativekoala.vibecoder.data.model.QuickEditRequest): com.kreativekoala.vibecoder.ui.preview.QuickEditResult {
+        val projectId = _uiState.value.savedProjectId ?: return com.kreativekoala.vibecoder.ui.preview.QuickEditResult.Failed(null)
+        val r = projectRepository.quickEdit(projectId, body)
+        if (r is com.kreativekoala.vibecoder.ui.preview.QuickEditResult.Saved && r.bundle != null) {
+            val dir = try {
+                withContext(Dispatchers.IO) { ZipExtractor.extractBundle(base64Bundle = r.bundle, cacheDir = appContext.cacheDir) }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            if (dir != null) _uiState.update { it.copy(bundleDir = dir, bundleBase64 = r.bundle) }
+        }
+        return r
+    }
+
     /** Asks the server which modes it offers; a mode it no longer offers is put back to how the screen was before. */
     fun refreshModes() {
         viewModelScope.launch {

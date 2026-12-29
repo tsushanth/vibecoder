@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Տեքստի չափը</string>
+    <string name="quick_edit_smaller">Փոքր</string>
+    <string name="quick_edit_larger">Մեծ</string>
+    <string name="quick_edit_undo">Հետարկել</string>
+    <string name="quick_edit_saved">Պահված է</string>
+    <string name="quick_edit_hint">Տեքստի, գույնի և չափի խմբագրումները պահվում են անմիջապես և չեն համարվում փոփոխություն։</string>
+    <string name="quick_edit_not_editable">Այս մասը ստեղծվում է հավելվածի կոդով, ուստի այն հնարավոր չէ ուղղակիորեն խմբագրել։ Ուղարկե՞լ այն որպես փոփոխություն։ Դա համարվում է մեկ փոփոխություն։</string>
+    <string name="quick_edit_send_as_change">Ուղարկել որպես փոփոխություն</string>
+    <string name="quick_edit_save_failed">Չհաջողվեց պահել այս խմբագրումը։ Խնդրում ենք նորից փորձել։</string>
+</resources>

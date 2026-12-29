@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Textgröße</string>
+    <string name="quick_edit_smaller">Kleiner</string>
+    <string name="quick_edit_larger">Größer</string>
+    <string name="quick_edit_undo">Rückgängig</string>
+    <string name="quick_edit_saved">Gespeichert</string>
+    <string name="quick_edit_hint">Bearbeitungen von Text, Farbe und Größe werden sofort gespeichert und zählen nicht als Änderung.</string>
+    <string name="quick_edit_not_editable">Dieser Teil wird vom Code der App erzeugt und kann daher nicht direkt bearbeitet werden. Stattdessen als Änderung senden? Das zählt als Änderung.</string>
+    <string name="quick_edit_send_as_change">Als Änderung senden</string>
+    <string name="quick_edit_save_failed">Diese Bearbeitung konnte nicht gespeichert werden. Bitte versuche es noch einmal.</string>
+</resources>

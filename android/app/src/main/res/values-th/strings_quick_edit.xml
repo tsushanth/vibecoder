@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">ขนาดข้อความ</string>
+    <string name="quick_edit_smaller">เล็กลง</string>
+    <string name="quick_edit_larger">ใหญ่ขึ้น</string>
+    <string name="quick_edit_undo">เลิกทำ</string>
+    <string name="quick_edit_saved">บันทึกแล้ว</string>
+    <string name="quick_edit_hint">การแก้ไขข้อความ สี และขนาดจะบันทึกทันทีและไม่นับเป็นการเปลี่ยนแปลง</string>
+    <string name="quick_edit_not_editable">ส่วนนี้สร้างโดยโค้ดของแอป จึงแก้ไขโดยตรงไม่ได้ ส่งเป็นการเปลี่ยนแปลงแทนไหม ระบบจะนับเป็นการเปลี่ยนแปลงหนึ่งครั้ง</string>
+    <string name="quick_edit_send_as_change">ส่งเป็นการเปลี่ยนแปลง</string>
+    <string name="quick_edit_save_failed">บันทึกการแก้ไขนี้ไม่ได้ โปรดลองอีกครั้ง</string>
+</resources>

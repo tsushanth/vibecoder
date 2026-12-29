@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Големина на текстот</string>
+    <string name="quick_edit_smaller">Помало</string>
+    <string name="quick_edit_larger">Поголемо</string>
+    <string name="quick_edit_undo">Врати</string>
+    <string name="quick_edit_saved">Зачувано</string>
+    <string name="quick_edit_hint">Уредувањата на текстот, бојата и големината се зачувуваат веднаш и не се сметаат за промена.</string>
+    <string name="quick_edit_not_editable">Овој дел го прави кодот на апликацијата, па не може директно да се уредува. Да се испрати како промена? Тоа се смета за промена.</string>
+    <string name="quick_edit_send_as_change">Испрати како промена</string>
+    <string name="quick_edit_save_failed">Ова уредување не можеше да се зачува. Обидете се повторно.</string>
+</resources>

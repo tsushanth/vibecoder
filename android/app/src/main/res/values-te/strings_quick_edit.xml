@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">టెక్స్ట్ పరిమాణం</string>
+    <string name="quick_edit_smaller">చిన్నది</string>
+    <string name="quick_edit_larger">పెద్దది</string>
+    <string name="quick_edit_undo">చర్యరద్దు</string>
+    <string name="quick_edit_saved">సేవ్ చేయబడింది</string>
+    <string name="quick_edit_hint">టెక్స్ట్, రంగు, పరిమాణం సవరణలు వెంటనే సేవ్ అవుతాయి, అవి మార్పుగా లెక్కించబడవు.</string>
+    <string name="quick_edit_not_editable">ఈ భాగం యాప్ కోడ్ ద్వారా రూపొందించబడింది, కాబట్టి దీన్ని నేరుగా సవరించలేరు. బదులుగా మార్పుగా పంపాలా? ఇది ఒక మార్పుగా లెక్కించబడుతుంది.</string>
+    <string name="quick_edit_send_as_change">మార్పుగా పంపండి</string>
+    <string name="quick_edit_save_failed">ఈ సవరణను సేవ్ చేయడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Dimensiunea textului</string>
+    <string name="quick_edit_smaller">Mai mic</string>
+    <string name="quick_edit_larger">Mai mare</string>
+    <string name="quick_edit_undo">Anulează</string>
+    <string name="quick_edit_saved">Salvat</string>
+    <string name="quick_edit_hint">Editările de text, culoare și dimensiune se salvează imediat și nu contează ca o modificare.</string>
+    <string name="quick_edit_not_editable">Această parte este creată de codul aplicației, așa că nu poate fi editată direct. O trimiți ca modificare? Contează ca o modificare.</string>
+    <string name="quick_edit_send_as_change">Trimite ca modificare</string>
+    <string name="quick_edit_save_failed">Editarea nu a putut fi salvată. Încearcă din nou.</string>
+</resources>

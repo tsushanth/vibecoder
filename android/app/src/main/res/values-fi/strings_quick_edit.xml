@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Tekstin koko</string>
+    <string name="quick_edit_smaller">Pienempi</string>
+    <string name="quick_edit_larger">Suurempi</string>
+    <string name="quick_edit_undo">Kumoa</string>
+    <string name="quick_edit_saved">Tallennettu</string>
+    <string name="quick_edit_hint">Tekstin, värin ja koon muokkaukset tallennetaan heti, eikä niitä lasketa muutokseksi.</string>
+    <string name="quick_edit_not_editable">Tämä osa on sovelluksen koodin tekemä, joten sitä ei voi muokata suoraan. Lähetetäänkö se muutoksena? Se lasketaan muutokseksi.</string>
+    <string name="quick_edit_send_as_change">Lähetä muutoksena</string>
+    <string name="quick_edit_save_failed">Muokkausta ei voitu tallentaa. Yritä uudelleen.</string>
+</resources>

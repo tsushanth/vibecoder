@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Tekststørrelse</string>
+    <string name="quick_edit_smaller">Mindre</string>
+    <string name="quick_edit_larger">Større</string>
+    <string name="quick_edit_undo">Fortryd</string>
+    <string name="quick_edit_saved">Gemt</string>
+    <string name="quick_edit_hint">Redigeringer af tekst, farve og størrelse gemmes med det samme og tæller ikke som en ændring.</string>
+    <string name="quick_edit_not_editable">Denne del er lavet af appens kode, så den kan ikke redigeres direkte. Vil du sende den som en ændring i stedet? Det tæller som en ændring.</string>
+    <string name="quick_edit_send_as_change">Send som en ændring</string>
+    <string name="quick_edit_save_failed">Redigeringen kunne ikke gemmes. Prøv igen.</string>
+</resources>

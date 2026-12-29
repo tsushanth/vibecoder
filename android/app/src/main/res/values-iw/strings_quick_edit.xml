@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">גודל טקסט</string>
+    <string name="quick_edit_smaller">קטן יותר</string>
+    <string name="quick_edit_larger">גדול יותר</string>
+    <string name="quick_edit_undo">ביטול</string>
+    <string name="quick_edit_saved">נשמר</string>
+    <string name="quick_edit_hint">עריכות של טקסט, צבע וגודל נשמרות מיד ולא נחשבות כשינוי.</string>
+    <string name="quick_edit_not_editable">החלק הזה נוצר על ידי הקוד של האפליקציה, ולכן אי אפשר לערוך אותו ישירות. לשלוח אותו כשינוי במקום? זה נחשב כשינוי.</string>
+    <string name="quick_edit_send_as_change">שליחה כשינוי</string>
+    <string name="quick_edit_save_failed">לא ניתן היה לשמור את העריכה. אפשר לנסות שוב.</string>
+</resources>

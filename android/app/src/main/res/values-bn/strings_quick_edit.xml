@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">লেখার আকার</string>
+    <string name="quick_edit_smaller">ছোট</string>
+    <string name="quick_edit_larger">বড়</string>
+    <string name="quick_edit_undo">পূর্বাবস্থায় ফেরান</string>
+    <string name="quick_edit_saved">সংরক্ষিত</string>
+    <string name="quick_edit_hint">লেখা, রং ও আকারের সম্পাদনা সঙ্গে সঙ্গে সংরক্ষিত হয় এবং পরিবর্তন হিসেবে গণ্য হয় না।</string>
+    <string name="quick_edit_not_editable">এই অংশটি অ্যাপের কোড দিয়ে তৈরি, তাই সরাসরি সম্পাদনা করা যাবে না। এর বদলে পরিবর্তন হিসেবে পাঠাবেন? এটি একটি পরিবর্তন হিসেবে গণ্য হবে।</string>
+    <string name="quick_edit_send_as_change">পরিবর্তন হিসেবে পাঠান</string>
+    <string name="quick_edit_save_failed">এই সম্পাদনা সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
+</resources>

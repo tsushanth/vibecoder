@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quick edit in the visual edit panel (shown only when GET api/projects/modes says quickEdit). Wording awaiting owner approval. -->
+    <string name="quick_edit_text_size">Text size</string>
+    <string name="quick_edit_smaller">Smaller</string>
+    <string name="quick_edit_larger">Larger</string>
+    <string name="quick_edit_undo">Undo</string>
+    <string name="quick_edit_saved">Saved</string>
+    <string name="quick_edit_hint">Text, colour and size edits are saved straight away and do not count as a change.</string>
+    <string name="quick_edit_not_editable">This part is made by the app\'s code, so it can\'t be edited directly. Send it as a change instead? It counts as a change.</string>
+    <string name="quick_edit_send_as_change">Send as a change</string>
+    <string name="quick_edit_save_failed">Could not save this edit. Please try again.</string>
+</resources>

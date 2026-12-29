@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Rozmiar tekstu</string>
+    <string name="quick_edit_smaller">Mniejszy</string>
+    <string name="quick_edit_larger">Większy</string>
+    <string name="quick_edit_undo">Cofnij</string>
+    <string name="quick_edit_saved">Zapisano</string>
+    <string name="quick_edit_hint">Edycje tekstu, koloru i rozmiaru zapisują się od razu i nie liczą się jako zmiana.</string>
+    <string name="quick_edit_not_editable">Ta część jest tworzona przez kod aplikacji, więc nie można jej edytować bezpośrednio. Wysłać ją zamiast tego jako zmianę? Liczy się jako zmiana.</string>
+    <string name="quick_edit_send_as_change">Wyślij jako zmianę</string>
+    <string name="quick_edit_save_failed">Nie udało się zapisać tej edycji. Spróbuj ponownie.</string>
+</resources>

@@ -15,13 +15,13 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Which build modes the server offers. Both off (the Create screen as before) unless the server says true. */
-data class Modes(val slides: Boolean = false, val sourceDoc: Boolean = false) {
+/** Which build modes the server offers. All off (the Create screen and visual edit as before) unless the server says true. */
+data class Modes(val slides: Boolean = false, val sourceDoc: Boolean = false, val quickEdit: Boolean = false) {
     companion object {
         val OFF = Modes()
 
         /** Only an explicit true switches a mode on: a missing body or field, a 404 or any error is off. */
-        fun parse(r: ModesResponse?): Modes = Modes(slides = r?.slides == true, sourceDoc = r?.sourceDoc == true)
+        fun parse(r: ModesResponse?): Modes = Modes(slides = r?.slides == true, sourceDoc = r?.sourceDoc == true, quickEdit = r?.quickEdit == true)
     }
 }
 
@@ -35,12 +35,12 @@ class BuildModes @Inject constructor(
     val state: StateFlow<Modes> = _state.asStateFlow()
 
     suspend fun refresh(): Modes {
-        val modes = if (debugForced()) Modes(slides = true, sourceDoc = true) else fetch(api::getModes)
+        val modes = if (debugForced()) Modes(slides = true, sourceDoc = true, quickEdit = true) else fetch(api::getModes)
         _state.value = modes
         return modes
     }
 
-    /** Debug builds only: `adb shell run-as <package> touch files/force_modes` shows both modes before the server offers them. */
+    /** Debug builds only: `adb shell run-as <package> touch files/force_modes` shows every mode (slides, documents, quick edit) before the server offers them. */
     private suspend fun debugForced(): Boolean =
         BuildConfig.DEBUG && withContext(Dispatchers.IO) { File(context.filesDir, FORCE_FILE).exists() }
 

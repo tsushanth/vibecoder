@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Teksto dydis</string>
+    <string name="quick_edit_smaller">Mažinti</string>
+    <string name="quick_edit_larger">Didinti</string>
+    <string name="quick_edit_undo">Anuliuoti</string>
+    <string name="quick_edit_saved">Išsaugota</string>
+    <string name="quick_edit_hint">Teksto, spalvos ir dydžio pataisymai išsaugomi iš karto ir neskaičiuojami kaip pakeitimas.</string>
+    <string name="quick_edit_not_editable">Šią dalį sukuria programos kodas, todėl jos negalima redaguoti tiesiogiai. Siųsti ją kaip pakeitimą? Tai skaičiuojama kaip pakeitimas.</string>
+    <string name="quick_edit_send_as_change">Siųsti kaip pakeitimą</string>
+    <string name="quick_edit_save_failed">Nepavyko išsaugoti šio pataisymo. Bandykite dar kartą.</string>
+</resources>

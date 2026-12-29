@@ -241,6 +241,10 @@ class ProjectRepository @Inject constructor(
         return response.versions
     }
 
+    /** Quick edit: one element's text, colours or size saved without AI; every outcome mapped (QuickEdit.send). */
+    suspend fun quickEdit(projectId: String, body: QuickEditRequest): com.kreativekoala.vibecoder.ui.preview.QuickEditResult =
+        com.kreativekoala.vibecoder.ui.preview.QuickEdit.send { api.quickEdit(projectId, body) }
+
     suspend fun revertToVersion(projectId: String, sha: String, userId: String): RevertResponse {
         return api.revertToVersion(projectId, sha, RevertRequest(userId))
     }

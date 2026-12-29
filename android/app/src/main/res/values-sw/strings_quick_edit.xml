@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Ukubwa wa maandishi</string>
+    <string name="quick_edit_smaller">Ndogo zaidi</string>
+    <string name="quick_edit_larger">Kubwa zaidi</string>
+    <string name="quick_edit_undo">Tendua</string>
+    <string name="quick_edit_saved">Imehifadhiwa</string>
+    <string name="quick_edit_hint">Uhariri wa maandishi, rangi na ukubwa huhifadhiwa papo hapo na hauhesabiwi kama badiliko.</string>
+    <string name="quick_edit_not_editable">Sehemu hii imetengenezwa na msimbo wa programu, kwa hivyo haiwezi kuhaririwa moja kwa moja. Ungependa kuituma kama badiliko badala yake? Inahesabiwa kama badiliko moja.</string>
+    <string name="quick_edit_send_as_change">Tuma kama badiliko</string>
+    <string name="quick_edit_save_failed">Imeshindwa kuhifadhi uhariri huu. Tafadhali jaribu tena.</string>
+</resources>

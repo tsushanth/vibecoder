@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Laki ng text</string>
+    <string name="quick_edit_smaller">Mas maliit</string>
+    <string name="quick_edit_larger">Mas malaki</string>
+    <string name="quick_edit_undo">I-undo</string>
+    <string name="quick_edit_saved">Na-save</string>
+    <string name="quick_edit_hint">Agad na nase-save ang mga edit sa text, kulay, at laki at hindi ito binibilang bilang pagbabago.</string>
+    <string name="quick_edit_not_editable">Ang bahaging ito ay gawa ng code ng app, kaya hindi ito direktang mae-edit. Ipadala na lang bilang pagbabago? Bibilangin ito bilang isang pagbabago.</string>
+    <string name="quick_edit_send_as_change">Ipadala bilang pagbabago</string>
+    <string name="quick_edit_save_failed">Hindi na-save ang edit na ito. Pakisubukang muli.</string>
+</resources>

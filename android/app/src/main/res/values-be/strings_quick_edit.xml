@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">Памер тэксту</string>
+    <string name="quick_edit_smaller">Меншы</string>
+    <string name="quick_edit_larger">Большы</string>
+    <string name="quick_edit_undo">Адрабіць</string>
+    <string name="quick_edit_saved">Захавана</string>
+    <string name="quick_edit_hint">Праўкі тэксту, колеру і памеру захоўваюцца адразу і не лічацца зменай.</string>
+    <string name="quick_edit_not_editable">Гэтая частка створана кодам праграмы, таму яе нельга змяніць напрамую. Адправіць яе як змену? Гэта лічыцца зменай.</string>
+    <string name="quick_edit_send_as_change">Адправіць як змену</string>
+    <string name="quick_edit_save_failed">Не ўдалося захаваць гэту праўку. Паспрабуйце яшчэ раз.</string>
+</resources>

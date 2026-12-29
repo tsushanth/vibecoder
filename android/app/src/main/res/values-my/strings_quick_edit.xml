@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_edit_text_size">စာလုံးအရွယ်အစား</string>
+    <string name="quick_edit_smaller">သေးရန်</string>
+    <string name="quick_edit_larger">ကြီးရန်</string>
+    <string name="quick_edit_undo">နောက်ပြန်ရန်</string>
+    <string name="quick_edit_saved">သိမ်းပြီး</string>
+    <string name="quick_edit_hint">စာသား၊ အရောင်နှင့် အရွယ်အစား ပြင်ဆင်မှုများကို ချက်ချင်းသိမ်းပြီး အပြောင်းအလဲအဖြစ် မရေတွက်ပါ။</string>
+    <string name="quick_edit_not_editable">ဤအပိုင်းကို အက်ပ်၏ကုဒ်က ပြုလုပ်ထားသောကြောင့် တိုက်ရိုက်ပြင်၍ မရပါ။ ၎င်းအစား အပြောင်းအလဲအဖြစ် ပို့မလား။ အပြောင်းအလဲတစ်ခုအဖြစ် ရေတွက်ပါမည်။</string>
+    <string name="quick_edit_send_as_change">အပြောင်းအလဲအဖြစ် ပို့ရန်</string>
+    <string name="quick_edit_save_failed">ဤပြင်ဆင်မှုကို သိမ်း၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+</resources>
