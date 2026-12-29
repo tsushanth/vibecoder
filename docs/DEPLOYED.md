@@ -29,7 +29,10 @@
 - **box231 worker 21:29:18**: server.js, lib/llm.js, lib/generate.js and lib/speed.js. Backup `/root/vb726.1798579758`. Method as before: flock, 3x activeGenerations 0, `node --check`, `pm2 restart`. All 78 runtime files are md5-equal to main b147f110. /health shows `stallWatchSupported` {45000, 30000, 1}.
 - **API v215**: image `deployment-01MB1VAQDVAVET445A0MPQDKV5`, from a clean detached worktree of main b147f110. Parity: the sha256 over lib/routes/services/server.js on the machine equals main (`e3ccdb675511`). /api/health 200. **v216**: new secret `CHANGE_STALL_WATCH=internal`. Nothing was overwritten.
 - **Test** (2 internal accounts x 14 changes, watch on): p50 21.4 s, p90 33.9 s, max 106 s, 0 errors. Of the 32 watched changes, 0 had a stall. First data had a median of 2.1 s and a max of 6.7 s (10.0 s per call); the largest gap was 1.6 s. The two slowest test changes (87 s, 106 s) were check-repair loops, not stalls; one of them went on to deepseek (65 s).
-- **Rollback**: unset is not needed. Set `CHANGE_STALL_WATCH` to anything other than on/internal (owner OK needed to overwrite), or copy the box backup files back.
+- **v218, about 23:18 UTC**: `CHANGE_STALL_WATCH` internal -> on for everyone. The owner answered Yes on card items/vb-stall-watch-all at 21:52:05Z, with the condition that the 2 h edit-repairs check come back clean.
+  - The 2 h check had 0 real-user changes since 21:15:30, so the real-user thresholds could not be judged. The worker log had 36 changes since then: all ok, 0 unresolved, 2.8% whole-file (before: 29.3%), 0 failed. Nothing tripped.
+  - Watch checks for this switch run at 2 h, 6 h and 24 h (`watch.sh "2026-12-29 23:18:00"`), with the same thresholds; it goes back to internal at once on any regression.
+- **Rollback**: set `CHANGE_STALL_WATCH=internal`, or copy the box backup files back.
 
 ## 2026-12-29 20:12 UTC Enjoying? context joins: API v213 (#720, main `8714c3b4`)
 - **What.** `app_open` now stores `props.install_hash` from the app's `x-install-hash` header (32 hex only, anything else dropped). An "Enjoying VibeBuild?" Yes/No row in kreativekoala `app_feedback` carries the same `install_hash`, so each answer joins to that user's build/change/export/publish/quick_edit events. Older app versions send no header (nothing changes for them). Only the first request of each UTC day writes `app_open`.
