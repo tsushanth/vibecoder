@@ -138,6 +138,11 @@ fun MainScreen(
         (context as? androidx.activity.ComponentActivity)?.let { com.kreativekoala.update.InAppUpdate.onHomeResumed(it) }
     }
 
+    // Leaving the main screen, or the preview / credits notice covering it, cancels this visit's pending card / Play prompt.
+    androidx.compose.runtime.DisposableEffect(whatsNewQuiet) {
+        onDispose { if (whatsNewQuiet) com.kreativekoala.update.InAppUpdate.onHomeLeft() }
+    }
+
     // Usage count: the banner is on screen (not when the maintenance bar replaces it). Once per app launch, see PromoEvents.
     LaunchedEffect(showTelegramBanner, isSystemDown, telegramBannerTabOk, rateOffer) {
         if (showTelegramBanner && !isSystemDown && telegramBannerTabOk && !rateOffer) PromoEvents.impression(PromoEvents.Surface.BANNER)
