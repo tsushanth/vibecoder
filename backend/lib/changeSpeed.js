@@ -8,6 +8,9 @@
 // CHANGE_EDIT_REPAIRS (unset: as before). 'on': a change whose first draft fails its checks is repaired with edit blocks instead of
 // whole files (worker lib/generate.js editRepairs); 'internal': only for internal accounts.
 //
+// CHANGE_STALL_WATCH (unset: as before). 'on': every model call of a change is streamed and watched; one that sends nothing for
+// 45 s, or stops for 30 s mid-reply, is dropped and asked again at once (worker lib/llm.js stallWatch). 'internal': internal accounts only.
+//
 // speedProps: the worker's `speed` summary of one change (calls, tokens, model milliseconds, repairs, how the edit was made) as
 // tweak_timing props. Counts and codes only.
 const EFFORTS = new Set(['low', 'medium']);
@@ -32,14 +35,21 @@ export function editRepairsMode(env = process.env) {
     return raw === 'on' ? { internalOnly: false } : raw === 'internal' ? { internalOnly: true } : null;
 }
 
-/** The speed fields to send with this change ({ effort?, editRepairs? }). isInternal() is asked at most once, and only when needed. */
+export function stallWatchMode(env = process.env) {
+    const raw = String(env.CHANGE_STALL_WATCH || '').trim().toLowerCase();
+    return raw === 'on' ? { internalOnly: false } : raw === 'internal' ? { internalOnly: true } : null;
+}
+
+/** The speed fields to send with this change ({ effort?, editRepairs?, stallWatch? }). isInternal() is asked at most once, and only when needed. */
 export async function changeSpeedFields({ env = process.env, isInternal = async () => false } = {}) {
     let known;
     const internal = async () => { if (known === undefined) { try { known = (await isInternal()) === true; } catch { known = false; } } return known; };
     const effort = await changeEffortFor({ env, isInternal: internal });
     const er = editRepairsMode(env);
     const editRepairs = !!er && (!er.internalOnly || await internal());
-    return { ...(effort && { effort }), ...(editRepairs && { editRepairs: true }) };
+    const sw = stallWatchMode(env);
+    const stallWatch = !!sw && (!sw.internalOnly || await internal());
+    return { ...(effort && { effort }), ...(editRepairs && { editRepairs: true }), ...(stallWatch && { stallWatch: true }) };
 }
 
 const EDIT_WHY = new Set(['not_found', 'ambiguous', 'unreadable', 'no_file', 'too_many', 'too_big', 'other']);
@@ -63,6 +73,9 @@ export function speedProps(speed) {
         edit_repairs: speed.editRepairs === true ? true : undefined,
         edit_why: EDIT_WHY.has(speed.editWhy) ? speed.editWhy : undefined,
         missed_edits: int(speed.missedEdits),
+        stall_watch: speed.stallWatch === true ? true : undefined,
+        stalls: speed.stallWatch === true ? int(speed.stalls) : undefined,
+        ms_first_byte: int(speed.firstByteMs),
     };
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
 }

@@ -73,6 +73,48 @@ export class OpenRouterClient {
     }
     /** What the call cost in dollars (OpenRouter reports it). */
     costOf(j, _model) { return j.usage?.cost || 0; }
+    /** Extra body fields for a streamed call (OpenRouter puts usage in the last chunk because of usage.include). */
+    streamBody() { return { stream: true }; }
+
+    /**
+     * Reads a streamed (SSE) reply into the same shape as a whole one: { choices: [{ message: { content }, finish_reason }], usage }.
+     * seen(kind) is called on every data event: 'first' for the first, 'data' for each one after it, and once more with 'content'
+     * when the reply's first words arrive (a reasoning model may send other data before that). Comment lines
+     * (OpenRouter's ": OPENROUTER PROCESSING" keep-alives) are not progress and are not counted. A data event carrying `error`
+     * (a provider failing mid-reply) throws a retryable ProviderError.
+     */
+    async readStream(res, seen) {
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '';
+        let content = '';
+        let finish = null;
+        let usage = null;
+        let any = false;
+        const take = (line) => {
+            if (!line.startsWith('data:')) return;
+            const data = line.slice(5).trim();
+            if (!data || data === '[DONE]') return;
+            let j;
+            try { j = JSON.parse(data); } catch { return; }
+            if (j.error) throw new ProviderError(`stream error: ${String(j.error?.message || j.error).slice(0, 60)}`, { retryable: true, status: j.error?.code });
+            seen(any ? 'data' : 'first');
+            any = true;
+            const c = j.choices?.[0];
+            if (typeof c?.delta?.content === 'string' && c.delta.content) { if (!content) seen('content'); content += c.delta.content; }
+            if (c?.finish_reason) finish = c.finish_reason;
+            if (j.usage) usage = j.usage;
+        };
+        for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            let i;
+            while ((i = buf.indexOf('\n')) >= 0) { take(buf.slice(0, i).replace(/\r$/, '')); buf = buf.slice(i + 1); }
+        }
+        if (buf) take(buf.trim());
+        return { choices: [{ message: { content }, finish_reason: finish }], usage: usage || {} };
+    }
 
     /**
      * Returns { text, finish, costUsd, usage }. Throws ProviderError or BudgetExceededError.
@@ -80,27 +122,45 @@ export class OpenRouterClient {
      * retryTimeouts:false: a call that ran into timeoutMs is not asked again, so the caller can turn to another model while there is time.
      * retryMinMs: a timed-out call is asked again only while at least this much time is left before the deadline.
      */
-    async chat({ model, messages, maxTokens = 24000, temperature = 0.4, timeoutMs = 150000, deadline = Infinity, maxAttempts = this.maxAttempts, breaker = true, retryTimeouts = true, retryMinMs = 0, extra = null }) {
+    async chat({ model, messages, maxTokens = 24000, temperature = 0.4, timeoutMs = 150000, deadline = Infinity, maxAttempts = this.maxAttempts, breaker = true, retryTimeouts = true, retryMinMs = 0, extra = null, watch = null }) {
         this.rollDay();
         if (this.spentToday > this.dailyBudgetUsd) throw new BudgetExceededError(`daily budget of $${this.dailyBudgetUsd} reached`);
+        const w = stallWatch(watch);
         let tokens = maxTokens;
         let lastErr = new ProviderError('no attempt made', { retryable: true });
-        for (let i = 0; i < maxAttempts; i++) {
-            const last = i === maxAttempts - 1;
+        let stalls = 0; // calls given up on because nothing came for too long (watch), each asked again at once
+        let tries = maxAttempts;
+        for (let i = 0; i < tries; i++) {
+            const last = i === tries - 1;
             // overall build deadline: never start (or keep waiting on) a call past it
             const remaining = deadline - this.now();
-            if (remaining < 3000) { const e = new ProviderError('deadline exceeded', { retryable: false }); e.deadline = true; throw e; }
+            if (remaining < 3000) { const e = new ProviderError('deadline exceeded', { retryable: false }); e.deadline = true; if (stalls) e.stalls = stalls; throw e; }
             const ctrl = new AbortController();
             const timer = setTimeout(() => ctrl.abort(), Math.min(timeoutMs, remaining));
+            // watch: a streamed call that sends nothing for firstMs, or stops sending for idleMs, is stalled: it is dropped and asked again
+            const t0 = this.now();
+            const st = { firstMs: null, contentMs: null, lastAt: t0, maxGapMs: 0, stalled: null };
+            const seen = (kind) => {
+                const t = this.now();
+                if (kind === 'content') { st.contentMs = t - t0; return; }
+                if (kind === 'first') st.firstMs = t - t0; else st.maxGapMs = Math.max(st.maxGapMs, t - st.lastAt);
+                st.lastAt = t;
+            };
+            const dog = w && setInterval(() => {
+                const t = this.now();
+                if (st.firstMs === null && t - t0 >= w.firstMs) st.stalled = 'first';
+                else if (st.firstMs !== null && t - st.lastAt >= w.idleMs) st.stalled = 'idle';
+                if (st.stalled) ctrl.abort();
+            }, w.tickMs);
             try {
                 const res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
                     method: 'POST',
                     headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify(this.requestBody({ model, messages, tokens, temperature, extra })),
+                    body: JSON.stringify({ ...this.requestBody({ model, messages, tokens, temperature, extra }), ...(w && this.streamBody()) }),
                     signal: ctrl.signal,
                 });
-                const raw = await res.text();
                 if (!res.ok) {
+                    const raw = await res.text();
                     const retryable = res.status === 429 || res.status >= 500;
                     const refused = this.isRefusal(res.status, raw);
                     lastErr = new ProviderError(`HTTP ${res.status}${refused ? ' account refused' : ''}`, { retryable: retryable && !refused, status: res.status });
@@ -109,7 +169,7 @@ export class OpenRouterClient {
                     if (!last) { await this.sleep(this.backoffMs(i)); continue; }
                     break;
                 }
-                const j = JSON.parse(raw);
+                const j = w ? await this.readStream(res, seen) : JSON.parse(await res.text());
                 const cost = this.costOf(j, model);
                 this.spentToday += cost;
                 const c = j.choices?.[0];
@@ -123,19 +183,49 @@ export class OpenRouterClient {
                     break;
                 }
                 this.recordSuccess(model);
-                return { text, finish: c.finish_reason, costUsd: cost, usage: j.usage || {} };
+                return { text, finish: c.finish_reason, costUsd: cost, usage: j.usage || {}, ...(w && { stream: { firstMs: st.firstMs, contentMs: st.contentMs, maxGapMs: st.maxGapMs, stalls } }) };
             } catch (e) {
                 if (e instanceof ProviderError && (!e.retryable || e.deadline)) throw e;
-                lastErr = e instanceof ProviderError ? e : new ProviderError(e?.name === 'AbortError' ? 'timeout' : String(e?.message || e), { retryable: true });
-                if (e?.name === 'AbortError' && (!retryTimeouts || (retryMinMs > 0 && deadline - this.now() < retryMinMs))) break; // retryMinMs: a retry that cannot finish before the deadline is not started
+                const aborted = e?.name === 'AbortError' || st.stalled;
+                if (st.stalled) {
+                    stalls += 1;
+                    lastErr = new ProviderError(st.stalled === 'first' ? `stalled: nothing in ${Math.round(w.firstMs / 1000)}s` : `stalled: nothing for ${Math.round(w.idleMs / 1000)}s mid-reply`, { retryable: true });
+                    lastErr.stall = st.stalled;
+                    lastErr.stalls = stalls;
+                    // asked again at once, with no backoff and without using up a try, while stall retries remain and the rest fits
+                    if (stalls <= w.retries && deadline - this.now() >= Math.max(retryMinMs, 15000)) { tries += 1; continue; }
+                    break;
+                }
+                lastErr = e instanceof ProviderError ? e : new ProviderError(aborted ? 'timeout' : String(e?.message || e), { retryable: true });
+                if (stalls) lastErr.stalls = stalls;
+                if (w) lastErr.stream = { firstMs: st.firstMs, contentMs: st.contentMs, quietMs: this.now() - st.lastAt }; // where a watched call was when it failed
+                if (aborted && (!retryTimeouts || (retryMinMs > 0 && deadline - this.now() < retryMinMs))) break; // retryMinMs: a retry that cannot finish before the deadline is not started
                 if (!last) { await this.sleep(this.backoffMs(i)); continue; }
             } finally {
                 clearTimeout(timer);
+                if (dog) clearInterval(dog);
             }
         }
         if (breaker) this.recordFailure(model);
         throw lastErr;
     }
+}
+
+/**
+ * The stall watch for one call ({ firstMs, idleMs, retries }), or null (not streamed, as before). firstMs: longest wait for the first
+ * data event; idleMs: longest silence once it has started; retries: how many stalled calls are asked again at once (then the
+ * caller turns to its next model). Out-of-range values fall back to the defaults.
+ */
+export const STALL_DEFAULTS = { firstMs: 45000, idleMs: 30000, retries: 1, tickMs: 1000 };
+export function stallWatch(watch) {
+    if (!watch) return null;
+    const pick = (v, lo, hi, d) => (Number.isFinite(v) && v >= lo && v <= hi ? v : d);
+    return {
+        firstMs: pick(watch.firstMs, 5000, 140000, STALL_DEFAULTS.firstMs),
+        idleMs: pick(watch.idleMs, 5000, 140000, STALL_DEFAULTS.idleMs),
+        retries: pick(watch.retries, 0, 2, STALL_DEFAULTS.retries),
+        tickMs: pick(watch.tickMs, 1, 5000, STALL_DEFAULTS.tickMs),
+    };
 }
 
 // gpt-5.6-luna straight from OpenAI (api.openai.com), the backup route while OpenRouter refuses openai/* for the account (25 Dec 2026).
@@ -167,6 +257,7 @@ export class OpenAIDirectClient extends OpenRouterClient {
         const { reasoning, provider, usage, ...rest } = extra || {};
         return { model, messages, max_completion_tokens: tokens, ...(reasoning?.effort && { reasoning_effort: reasoning.effort }), ...rest };
     }
+    streamBody() { return { stream: true, stream_options: { include_usage: true } }; } // OpenAI sends usage in a last chunk only when asked
     costOf(j, model) { return openAiCostUsd(model, j.usage); } // priced by the model asked for (a dated snapshot in j.model is the same price)
 }
 
@@ -216,10 +307,10 @@ export class ModelRouter {
         try {
             const res = await r.client.chat({ ...args, model: r.upstream });
             const u = res.usage || {};
-            line({ ok: true, costUsd: res.costUsd || 0, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0, cachedTokens: u.prompt_tokens_details?.cached_tokens || 0, reasoningTokens: u.completion_tokens_details?.reasoning_tokens || 0 });
+            line({ ok: true, costUsd: res.costUsd || 0, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0, cachedTokens: u.prompt_tokens_details?.cached_tokens || 0, reasoningTokens: u.completion_tokens_details?.reasoning_tokens || 0, ...(res.stream && { firstMs: res.stream.firstMs, contentMs: res.stream.contentMs, maxGapMs: res.stream.maxGapMs, ...(res.stream.stalls && { stalls: res.stream.stalls }) }) });
             return res;
         } catch (e) {
-            line({ ok: false, costUsd: e?.costUsd || 0, error: String(e?.message || e).slice(0, 80), ...(e?.status && { status: e.status }) });
+            line({ ok: false, costUsd: e?.costUsd || 0, error: String(e?.message || e).slice(0, 80), ...(e?.status && { status: e.status }), ...(e?.stalls && { stalls: e.stalls }), ...(e?.stall && { stall: e.stall }), ...(e?.stream && { firstMs: e.stream.firstMs, contentMs: e.stream.contentMs, quietMs: e.stream.quietMs }) });
             throw e;
         }
     }

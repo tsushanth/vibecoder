@@ -36,13 +36,13 @@ test('without an effort, and for a new app, the calls are exactly as before', as
 });
 
 test('the speed summary adds up the calls of one build, counts and milliseconds only', () => {
-    assert.deepEqual(speedSummary([]), { calls: 0, failedCalls: 0, modelMs: 0, lastCallMs: 0, promptTokens: 0, completionTokens: 0, reasoningTokens: 0, cachedTokens: 0 });
+    assert.deepEqual(speedSummary([]), { calls: 0, failedCalls: 0, modelMs: 0, lastCallMs: 0, promptTokens: 0, completionTokens: 0, reasoningTokens: 0, cachedTokens: 0, stalls: 0 });
     const s = speedSummary([
         { ok: false, ms: 1200.4, error: 'HTTP 403' },
         { ok: true, ms: 30000, promptTokens: 9000, completionTokens: 2500, reasoningTokens: 1800, cachedTokens: 4000 },
         { ok: true, ms: 12000, promptTokens: 12000, completionTokens: 600, reasoningTokens: 200, cachedTokens: 9000 },
     ]);
-    assert.deepEqual(s, { calls: 3, failedCalls: 1, modelMs: 43200, lastCallMs: 12000, promptTokens: 21000, completionTokens: 3100, reasoningTokens: 2000, cachedTokens: 13000 });
+    assert.deepEqual(s, { calls: 3, failedCalls: 1, modelMs: 43200, lastCallMs: 12000, promptTokens: 21000, completionTokens: 3100, reasoningTokens: 2000, cachedTokens: 13000, stalls: 0 });
     assert.equal(JSON.stringify(s).includes('403'), false);
 });
 

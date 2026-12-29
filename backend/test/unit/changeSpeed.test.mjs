@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { changeEffortMode, changeEffortFor, changeSpeedFields, editRepairsMode, speedProps } from '../../lib/changeSpeed.js';
+import { changeEffortMode, changeEffortFor, changeSpeedFields, editRepairsMode, stallWatchMode, speedProps } from '../../lib/changeSpeed.js';
 
 test('CHANGE_EFFORT modes', async () => {
     assert.equal(changeEffortMode({}), null);
@@ -34,4 +34,18 @@ test('CHANGE_EDIT_REPAIRS and the combined fields; the account is looked up at m
     assert.equal(asked, 1);
     assert.deepEqual(await changeSpeedFields({ env: { CHANGE_EDIT_REPAIRS: 'internal' }, isInternal: async () => false }), {});
     assert.deepEqual(speedProps({ editRepairs: true }), { edit_repairs: true });
+});
+
+test('CHANGE_STALL_WATCH: off unless on or internal; internal asks the account once; props only when watched', async () => {
+    assert.equal(stallWatchMode({}), null);
+    assert.equal(stallWatchMode({ CHANGE_STALL_WATCH: 'yes' }), null);
+    assert.deepEqual(stallWatchMode({ CHANGE_STALL_WATCH: 'ON' }), { internalOnly: false });
+    let asked = 0;
+    const isInternal = async () => { asked += 1; return true; };
+    assert.deepEqual(await changeSpeedFields({ env: { CHANGE_STALL_WATCH: 'internal', CHANGE_EDIT_REPAIRS: 'internal' }, isInternal }), { editRepairs: true, stallWatch: true });
+    assert.equal(asked, 1);
+    assert.deepEqual(await changeSpeedFields({ env: { CHANGE_STALL_WATCH: 'internal' }, isInternal: async () => false }), {});
+    assert.deepEqual(await changeSpeedFields({ env: { CHANGE_STALL_WATCH: 'on' } }), { stallWatch: true });
+    assert.deepEqual(speedProps({ stallWatch: true, stalls: 1, firstByteMs: 3200 }), { stall_watch: true, stalls: 1, ms_first_byte: 3200 });
+    assert.deepEqual(speedProps({ stalls: 0 }), {}, 'no stall count for an unwatched change');
 });
