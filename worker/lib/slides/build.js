@@ -7,7 +7,7 @@ Reply with ONLY one JSON object, no markdown, in this shape:
 {"title": string, "lang": BCP-47 code of the request's language, "theme": one of ${Object.keys(THEMES).map((t) => `"${t}"`).join(', ')}, "accent": optional "#rrggbb",
  "slides": [ { "layout": one of ${LAYOUTS.map((l) => `"${l}"`).join(', ')}, "title": string, "subtitle": optional string, "notes": speaker notes (2-4 sentences),
    "bullets": [strings] for bullets, "left"/"right": {"heading": string, "bullets": [strings]} for two_column, "quote" and "by" for quote,
-   "stat" (a short figure like "42%") and "label" for stat, "chart": {"type": one of ${CHART_TYPES.map((c) => `"${c}"`).join(', ')}, "labels": [strings], "values": [numbers], "unit": optional short string} for chart } ] }
+   "stat" (a short figure like "42%") and "label" for stat, "chart": {"type": one of ${CHART_TYPES.map((c) => `"${c}"`).join(', ')}, "labels": [strings], "values": [numbers], "unit": optional short unit such as "$", "%", "k" or "kg"} for chart } ] }
 Rules:
 - ${LIMITS.minSlides}-${LIMITS.maxSlides} slides; 6-10 unless the request says how many. Start with a "title" slide; end with a "closing" slide.
 - At most ${LIMITS.bullets} bullets per slide, each under ${LIMITS.bullet} characters and ideally under 70. Titles under 60 characters. No paragraphs on slides: details go in notes.

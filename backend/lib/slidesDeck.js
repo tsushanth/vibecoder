@@ -94,12 +94,19 @@ export function deckFromFiles(files) {
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n) => (Math.abs(n) >= 1000 ? n.toLocaleString('en-US', { maximumFractionDigits: 1 }) : String(Math.round(n * 100) / 100));
+const PREFIX_UNITS = new Set(['$', '€', '£', '¥', '₹', '₩', '₦', 'R$', 'A$', 'C$', 'US$']);
+/** A value with its unit, escaped: "$8,000", "62%", "12k", "8,000 dollars". */
+export function withUnit(n, unit) {
+    const v = fmt(n);
+    if (!unit) return v;
+    if (PREFIX_UNITS.has(unit)) return esc(unit) + v;
+    return /^\p{L}{2,}/u.test(unit) ? `${v} ${esc(unit)}` : v + esc(unit);
+}
 
 /** A chart as inline SVG (no script, no outside file). 1000 x 460 drawing area. */
 export function chartSvg(chart, colors) {
     const W = 1000, H = 460, pad = { l: 70, r: 20, t: 48, b: 60 };
     const { labels, values, unit } = chart;
-    const u = unit ? esc(unit) : '';
     if (chart.type === 'pie') {
         const total = values.reduce((a, b) => a + b, 0) || 1;
         const palette = [colors.accent, colors.fg, colors.muted, '#f59e0b', '#8b5cf6', '#10b981', '#ef4444', '#3b82f6'];
@@ -114,7 +121,7 @@ export function chartSvg(chart, colors) {
             a0 = a1;
             return p;
         }).join('');
-        const legend = labels.map((l, i) => `<rect x="540" y="${60 + i * 46}" width="26" height="26" rx="4" fill="${palette[i % palette.length]}"/><text x="580" y="${81 + i * 46}" font-size="26" fill="${colors.fg}">${esc(l)} · ${fmt(values[i])}${u}</text>`).join('');
+        const legend = labels.map((l, i) => `<rect x="540" y="${60 + i * 46}" width="26" height="26" rx="4" fill="${palette[i % palette.length]}"/><text x="580" y="${81 + i * 46}" font-size="26" fill="${colors.fg}">${esc(l)} · ${withUnit(values[i], unit)}</text>`).join('');
         return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${parts}${legend}</svg>`;
     }
     const max = Math.max(0, ...values), min = Math.min(0, ...values);
@@ -128,13 +135,13 @@ export function chartSvg(chart, colors) {
     if (chart.type === 'line') {
         const pts = values.map((v, i) => `${(x0 + step * (i + 0.5)).toFixed(1)},${y(v).toFixed(1)}`);
         marks = `<polyline points="${pts.join(' ')}" fill="none" stroke="${colors.accent}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`
-            + values.map((v, i) => `<circle cx="${(x0 + step * (i + 0.5)).toFixed(1)}" cy="${y(v).toFixed(1)}" r="9" fill="${colors.accent}"/><text x="${(x0 + step * (i + 0.5)).toFixed(1)}" y="${(y(v) - 20).toFixed(1)}" font-size="22" text-anchor="middle" fill="${colors.fg}">${fmt(v)}${u}</text>`).join('');
+            + values.map((v, i) => `<circle cx="${(x0 + step * (i + 0.5)).toFixed(1)}" cy="${y(v).toFixed(1)}" r="9" fill="${colors.accent}"/><text x="${(x0 + step * (i + 0.5)).toFixed(1)}" y="${(y(v) - 20).toFixed(1)}" font-size="22" text-anchor="middle" fill="${colors.fg}">${withUnit(v, unit)}</text>`).join('');
     } else {
         const bw = step * 0.6;
         marks = values.map((v, i) => {
             const top = Math.min(y(v), y(0)), h = Math.abs(y(v) - y(0));
             const bx = x0 + step * i + (step - bw) / 2;
-            return `<rect x="${bx.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 1).toFixed(1)}" rx="6" fill="${colors.accent}"/><text x="${(bx + bw / 2).toFixed(1)}" y="${(v >= 0 ? top - 12 : top + h + 30).toFixed(1)}" font-size="22" text-anchor="middle" fill="${colors.fg}">${fmt(v)}${u}</text>`;
+            return `<rect x="${bx.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 1).toFixed(1)}" rx="6" fill="${colors.accent}"/><text x="${(bx + bw / 2).toFixed(1)}" y="${(v >= 0 ? top - 12 : top + h + 30).toFixed(1)}" font-size="22" text-anchor="middle" fill="${colors.fg}">${withUnit(v, unit)}</text>`;
         }).join('');
     }
     return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${axis}${marks}${names}</svg>`;

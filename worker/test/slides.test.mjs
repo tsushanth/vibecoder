@@ -198,3 +198,13 @@ test('/slides/pdf is 404 while the switch is off, 400 for a bad deck, a PDF othe
     assert.equal(res.statusCode, 503);
     assert.equal(held, 0);
 });
+
+test('withUnit puts currency first, a space before a word, and nothing before a symbol', async () => {
+    const { withUnit } = await import('../lib/slides/deck.js');
+    assert.equal(withUnit(8000, '$'), '$8,000');
+    assert.equal(withUnit(62, '%'), '62%');
+    assert.equal(withUnit(12, 'k'), '12k');
+    assert.equal(withUnit(8000, 'dollars'), '8,000 dollars');
+    assert.equal(withUnit(3, ''), '3');
+    assert.equal(withUnit(3, '<b>'), '3&lt;b&gt;');
+});
