@@ -34,7 +34,18 @@
       "background": "Hintergrund",
       "apply": "Anwenden",
       "hint": "Jede Bearbeitung wird als Änderung für dieses Element gesendet und zählt als eine Änderung.",
-      "placeholder": "Beschreibe eine Änderung für dieses Element"
+      "placeholder": "Beschreibe eine Änderung für dieses Element",
+      "quickEdit": {
+        "textSize": "Textgröße",
+        "smaller": "Kleiner",
+        "larger": "Größer",
+        "undo": "Rückgängig",
+        "saved": "Gespeichert",
+        "hint": "Änderungen an Text, Farbe und Größe werden sofort gespeichert und zählen nicht als Änderung.",
+        "notEditable": "Dieser Teil wird vom Code der App erzeugt und kann daher nicht direkt bearbeitet werden. Stattdessen als Änderung senden? Das zählt als eine Änderung.",
+        "sendAsChange": "Als Änderung senden",
+        "saveFailed": "Diese Bearbeitung konnte nicht gespeichert werden. Bitte versuche es erneut."
+      }
     },
     "knowledge": {
       "title": "Anweisungen für jede Änderung",

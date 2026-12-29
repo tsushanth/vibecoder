@@ -34,7 +34,18 @@
       "background": "Background",
       "apply": "Apply",
       "hint": "Each edit is sent as a change to this element and counts as a change.",
-      "placeholder": "Describe a change for this element"
+      "placeholder": "Describe a change for this element",
+      "quickEdit": {
+        "textSize": "Text size",
+        "smaller": "Smaller",
+        "larger": "Larger",
+        "undo": "Undo",
+        "saved": "Saved",
+        "hint": "Text, colour and size edits are saved straight away and do not count as a change.",
+        "notEditable": "This part is made by the app's code, so it can't be edited directly. Send it as a change instead? It counts as a change.",
+        "sendAsChange": "Send as a change",
+        "saveFailed": "Could not save this edit. Please try again."
+      }
     },
     "knowledge": {
       "title": "Instructions for every change",

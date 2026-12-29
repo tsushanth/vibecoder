@@ -93,9 +93,9 @@ export function PreviewPane({ onClose, actions, projectId, publishedUrl, onFixEr
   const toolButton = 'flex h-10 w-10 items-center justify-center rounded-lg transition';
 
   // Visual edit (owner only, needs the reporter in the frame): ask the frame to pick the next tapped element.
-  const { picking, picked, setPicking, setPicked, clear: clearPick } = useVisualEditStore();
-  // a new page in the frame (a change landed, a reload) or leaving the pane: the pick is stale
-  useEffect(() => () => clearPick(), [frameKey, clearPick]);
+  const { picking, picked, setPicking, setPicked, frameChanged } = useVisualEditStore();
+  // a new page in the frame (a change landed, a reload) or leaving the pane: the pick is stale (a saved quick edit keeps it once)
+  useEffect(() => () => frameChanged(), [frameKey, frameChanged]);
   const frameOrigin = siteUrl ? new URL(siteUrl).origin : '*';
   useEffect(() => {
     if (!capture) return;
