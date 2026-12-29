@@ -10,6 +10,7 @@ import { ChangePlanCard } from '@/components/plan/ChangePlanCard';
 import { VisualEditCard } from '@/components/plan/VisualEditCard';
 import { useVisualEditStore } from '@/stores/visualEditStore';
 import { scopedChange } from '@/lib/visualEdit';
+import type { QuickEditBody, QuickEditOutcome } from '@/lib/quickEdit';
 import { api } from '@/lib/api';
 import { changeWithPlan, normalizeChangePlan, shouldPlanChange, type ChangePlan } from '@/lib/planEdit';
 import { TWEAK_PICTURE_UI, base64Of, pictureProblem, type PictureErrorKey } from '@/lib/tweakPicture';
@@ -31,12 +32,14 @@ interface ChatPanelProps {
   /** With both, a long change shows its plan first (POST /:id/change-plan); any failure makes the change directly. */
   projectId?: string;
   userId?: string;
+  /** Given only while the server turns quick edit on (GET /api/projects/modes): the visual edit card saves edits directly. */
+  onQuickEdit?: (body: QuickEditBody) => Promise<QuickEditOutcome>;
 }
 
 /** The longest change the server takes (POST /api/projects/:id/tweak answers 400 above it). */
 const MAX_CHARS = 2000;
 
-export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, userId }: ChatPanelProps) {
+export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, userId, onQuickEdit }: ChatPanelProps) {
   const t = useTranslations();
   const [input, setInput] = useState('');
   const [seenDraft, setSeenDraft] = useState<string | undefined>();
@@ -171,6 +174,7 @@ export function ChatPanel({ onTweak, onNextStep, disabled, draft, projectId, use
           disabled={isGenerating || !!disabled || isReverting}
           onSend={(w) => { clearPick(); onTweak(w, 'visual_edit'); }}
           onClear={clearPick}
+          onQuickEdit={onQuickEdit}
         />
       )}
       {planning && (

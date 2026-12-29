@@ -34,7 +34,18 @@
       "background": "Arrière-plan",
       "apply": "Appliquer",
       "hint": "Chaque modification est envoyée comme un changement pour cet élément et compte comme un changement.",
-      "placeholder": "Décrivez un changement pour cet élément"
+      "placeholder": "Décrivez un changement pour cet élément",
+      "quickEdit": {
+        "textSize": "Taille du texte",
+        "smaller": "Plus petit",
+        "larger": "Plus grand",
+        "undo": "Annuler",
+        "saved": "Enregistré",
+        "hint": "Les modifications de texte, de couleur et de taille sont enregistrées immédiatement et ne comptent pas comme un changement.",
+        "notEditable": "Cette partie est générée par le code de l'app, elle ne peut donc pas être modifiée directement. L'envoyer plutôt comme un changement ? Cela compte comme un changement.",
+        "sendAsChange": "Envoyer comme changement",
+        "saveFailed": "Impossible d'enregistrer cette modification. Veuillez réessayer."
+      }
     },
     "knowledge": {
       "title": "Instructions pour chaque modification",

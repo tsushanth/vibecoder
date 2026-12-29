@@ -46,6 +46,8 @@ import { ShareKit } from '@/components/project/ShareKit';
 import { DeckActions } from '@/components/builder/DeckActions';
 import { useModes } from '@/lib/useModes';
 import { slidesErrorKey } from '@/lib/slides';
+import { requestQuickEdit, type QuickEditBody } from '@/lib/quickEdit';
+import { useVisualEditStore } from '@/stores/visualEditStore';
 import type {
   DomainStatusResponse,
   ForkResponse,
@@ -465,6 +467,27 @@ export default function ProjectBuilderPage() {
     [user, id, store]
   );
 
+  /** Quick edit (only while the server turns it on): saved without AI; a saved edit reloads the preview the way a finished change does. */
+  const handleQuickEdit = useCallback(
+    async (body: QuickEditBody) => {
+      if (!id) return { kind: 'failed' as const };
+      const outcome = await requestQuickEdit((p, b) => api.post<unknown>(p, b), id, body);
+      if (outcome.kind === 'saved') {
+        const files = await extractBundle(outcome.bundle);
+        store.setExtractedFiles(files, buildFileTree(files));
+        store.setBundle(outcome.bundle);
+        const html = createPreviewHtml(files);
+        // the card stays to show "Saved" and Undo (only when the frame will really reload, so the next reload still clears the pick)
+        if (html !== useProjectStore.getState().previewHtml) useVisualEditStore.getState().keepPickOnNextReload();
+        store.setPreviewHtml(html);
+        if (outcome.commitSha) store.setActiveVersion(outcome.commitSha);
+        api.get<VersionsResponse>(`/api/projects/${id}/versions?limit=50`).then((v) => store.setVersions(v.versions)).catch(() => {});
+      }
+      return outcome;
+    },
+    [id, store]
+  );
+
   const [mode, setMode] = useState<'overview' | 'build'>('overview');
   // Ideas carried by a notification or email link (?chips=1&ns=<token>): the tap is recorded, the ideas show once at the top of the app's page.
   const [linkedIdeas, setLinkedIdeas] = useState<NextStep[]>([]);
@@ -727,7 +750,7 @@ export default function ProjectBuilderPage() {
             </Panel>
             <Separator className="h-1 bg-border hover:bg-accent transition" />
             <Panel defaultSize="45%" minSize="25%" maxSize="75%">
-              <ChatPanel onTweak={(text, via, picture) => handleTweak(text, undefined, via, picture)} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
+              <ChatPanel onTweak={(text, via, picture) => handleTweak(text, undefined, via, picture)} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} onQuickEdit={modes.quickEdit && isOwner ? handleQuickEdit : undefined} />
             </Panel>
           </Group>
         </div>
@@ -738,7 +761,7 @@ export default function ProjectBuilderPage() {
             <PreviewPane visualEdit={isOwner} projectId={isOwner ? id : null} reportProjectId={id} publishedUrl={project.publishedUrl} onFixErrors={isOwner ? fixErrors : undefined} fixDisabled={genStore.isGenerating || store.isReverting} />
           </div>
           <div className="shrink-0 h-[45vh] border-t border-border flex flex-col">
-            <ChatPanel onTweak={(text, via, picture) => handleTweak(text, undefined, via, picture)} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} />
+            <ChatPanel onTweak={(text, via, picture) => handleTweak(text, undefined, via, picture)} onNextStep={(text, via) => handleTweak(text, undefined, via)} onLoadVersion={handleLoadVersion} disabled={!isOwner} draft={changeDraft} projectId={isOwner ? id : undefined} userId={isOwner ? user?.id : undefined} onQuickEdit={modes.quickEdit && isOwner ? handleQuickEdit : undefined} />
           </div>
         </div>
 

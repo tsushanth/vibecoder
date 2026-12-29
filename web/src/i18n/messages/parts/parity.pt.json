@@ -34,7 +34,18 @@
       "background": "Fundo",
       "apply": "Aplicar",
       "hint": "Cada edição é enviada como uma alteração para este elemento e conta como uma alteração.",
-      "placeholder": "Descreva uma alteração para este elemento"
+      "placeholder": "Descreva uma alteração para este elemento",
+      "quickEdit": {
+        "textSize": "Tamanho do texto",
+        "smaller": "Menor",
+        "larger": "Maior",
+        "undo": "Desfazer",
+        "saved": "Salvo",
+        "hint": "Edições de texto, cor e tamanho são salvas na hora e não contam como uma alteração.",
+        "notEditable": "Esta parte é criada pelo código do app, por isso não pode ser editada diretamente. Enviar como uma alteração? Isso conta como uma alteração.",
+        "sendAsChange": "Enviar como alteração",
+        "saveFailed": "Não foi possível salvar esta edição. Tente novamente."
+      }
     },
     "knowledge": {
       "title": "Instruções para cada alteração",

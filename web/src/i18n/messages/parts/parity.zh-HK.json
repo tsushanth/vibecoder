@@ -34,7 +34,18 @@
       "background": "背景",
       "apply": "套用",
       "hint": "每次編輯都會作為對此元素的更改傳送,並計為一次更改。",
-      "placeholder": "描述對此元素的更改"
+      "placeholder": "描述對此元素的更改",
+      "quickEdit": {
+        "textSize": "文字大小",
+        "smaller": "縮小",
+        "larger": "放大",
+        "undo": "復原",
+        "saved": "已儲存",
+        "hint": "文字、顏色和大小的編輯會即時儲存,不計為一次更改。",
+        "notEditable": "這部分由應用程式的程式碼生成,無法直接編輯。改為作為更改傳送?這會計為一次更改。",
+        "sendAsChange": "作為更改傳送",
+        "saveFailed": "無法儲存此編輯。請再試一次。"
+      }
     },
     "knowledge": {
       "title": "每次修改都適用的指示",

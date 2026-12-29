@@ -7,7 +7,8 @@ export const PICK_START = { vb: 'pick-start' } as const;
 export const PICK_STOP = { vb: 'pick-stop' } as const;
 const MAX_CHANGE = 2000;
 
-export interface PickedElement { tag: string; text: string; path: string; html: string; color: string; bg: string }
+/** `size` is the computed font size ("24px"), sent by newer preview reporters only. */
+export interface PickedElement { tag: string; text: string; path: string; html: string; color: string; bg: string; size?: string }
 
 const flat = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max * 2).replace(/[\u0000-\u001f\u007f\u2028\u2029\u202a-\u202e\u2066-\u2069]+/g, ' ').trim().slice(0, max) : '');
 
@@ -18,7 +19,8 @@ export function readPickMessage(data: unknown): PickedElement | null {
   if (d.vb !== 'picked') return null;
   const tag = flat(d.tag, 20).toLowerCase();
   if (!/^[a-z][a-z0-9-]*$/.test(tag)) return null;
-  return { tag, text: flat(d.text, 200), path: flat(d.path, 200), html: flat(d.html, 500), color: flat(d.color, 40), bg: flat(d.bg, 40) };
+  const size = flat(d.size, 20);
+  return { tag, text: flat(d.text, 200), path: flat(d.path, 200), html: flat(d.html, 500), color: flat(d.color, 40), bg: flat(d.bg, 40), ...(/^\d{1,4}(?:\.\d+)?px$/.test(size) && { size }) };
 }
 
 /** A short name for the element, for the chip above the change box. */

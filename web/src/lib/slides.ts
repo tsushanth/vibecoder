@@ -4,24 +4,26 @@
 export interface Modes {
   slides: boolean;
   sourceDoc: boolean;
+  /** Quick edit in the visual edit card (lib/quickEdit.ts). */
+  quickEdit: boolean;
 }
 
-export const MODES_OFF: Modes = { slides: false, sourceDoc: false };
+export const MODES_OFF: Modes = { slides: false, sourceDoc: false, quickEdit: false };
 
 /**
  * Which optional modes the API takes right now. Any failure (a 404 from an API that predates the route, a network error, a
- * changed shape) is "both off". `override` is a development-only switch (NEXT_PUBLIC_MODES_OVERRIDE=slides,sourceDoc) for
+ * changed shape) is "both off". `override` is a development-only switch (NEXT_PUBLIC_MODES_OVERRIDE=slides,sourceDoc,quickEdit) for
  * seeing the controls before the server turns them on; it is ignored in production builds.
  */
 export async function loadModes(get: (path: string) => Promise<unknown>, override?: string | null, dev = false): Promise<Modes> {
   if (dev && override) {
     const on = override.split(',').map((s) => s.trim());
-    return { slides: on.includes('slides'), sourceDoc: on.includes('sourceDoc') };
+    return { slides: on.includes('slides'), sourceDoc: on.includes('sourceDoc'), quickEdit: on.includes('quickEdit') };
   }
   try {
     const r = (await get('/api/projects/modes')) as Record<string, unknown> | null;
     if (!r || typeof r !== 'object') return MODES_OFF;
-    return { slides: r.slides === true, sourceDoc: r.sourceDoc === true };
+    return { slides: r.slides === true, sourceDoc: r.sourceDoc === true, quickEdit: r.quickEdit === true };
   } catch {
     return MODES_OFF;
   }
