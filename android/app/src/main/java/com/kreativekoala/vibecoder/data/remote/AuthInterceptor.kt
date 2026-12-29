@@ -18,6 +18,8 @@ class AuthInterceptor @Inject constructor(
             // previews run a project's files away from this app's own (WebViewComposable), so the server may send anyone's
             .addHeader("x-preview-isolated", "1")
             .addHeader("Content-Type", "application/json")
+        // Random-id hash (SessionTrail) so the server's app_open row can join this install's "Enjoying?" answers to its own events.
+        com.kreativekoala.enjoy.SessionTrail.installHash()?.let { builder.header("x-install-hash", it) }
         // A caller that set its own Authorization keeps it. A lookup failure behaves like being signed out.
         if (original.header("Authorization") == null) {
             val token = try { tokens.tokenFor(original.url.host) } catch (e: Exception) { null }

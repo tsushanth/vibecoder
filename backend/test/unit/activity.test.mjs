@@ -61,3 +61,15 @@ test('a failed write is tried again; a row that already exists counts as done; t
     const throwing = createActivityRecorder({ verify: async () => { throw new Error('auth down'); } });
     await throwing.note(req());
 });
+
+test('app_open keeps a valid x-install-hash (joins an Enjoying? answer to this person\'s events) and drops anything else', async () => {
+    const h = '0123456789abcdef0123456789abcdef';
+    const s = setup();
+    await s.r.note(req({ headers: { 'x-install-hash': h } }));
+    assert.deepEqual(s.rows[0][1].props, { source: 'android', app_version: '2.7.5', install_hash: h });
+    assert.deepEqual(buildRow({ event: 'app_open', userId: ID, props: s.rows[0][1].props }).props.install_hash, h);
+    const bad = setup();
+    await bad.r.note(req({ headers: { 'x-install-hash': 'someone@example.com' } }));
+    assert.equal('install_hash' in bad.rows[0][1].props, false);
+    assert.equal(buildRow({ event: 'app_open', userId: ID, props: { install_hash: 'ABC' } }).props.install_hash, undefined);
+});

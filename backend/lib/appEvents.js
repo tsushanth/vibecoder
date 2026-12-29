@@ -313,6 +313,10 @@ const PROP_VALIDATORS = Object.freeze({
     edit_repairs: bool,
     edit_why: oneOf(['not_found', 'ambiguous', 'unreadable', 'no_file', 'too_many', 'too_big', 'other']),
     missed_edits: intIn(0, 20),
+    // sha256 of a random id made on the phone (Android RatingKit SessionTrail, header x-install-hash), never an account or device id.
+    // On app_open only (lib/activity.js): it joins an install's "Enjoying VibeBuild?" answer (kreativekoala.llc app_feedback.install_hash)
+    // to this person's own build/change/publish/export/quick_edit events (owner request 2026-12-29).
+    install_hash: (v) => (typeof v === 'string' && /^[0-9a-f]{32}$/.test(v) ? v : undefined),
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));
 

@@ -47,7 +47,8 @@ export function createActivityRecorder({ verify = verifiedUserId, record = appEv
             const userId = await verify(req);
             if (userId !== claimed) { keep(refused, digest, now() + RETRY_AFTER_MS, maxKeys); return; }
             const version = req.headers?.['x-app-version'];
-            const r = await record('app_open', { userId, props: { source: channelFromRequest(req), ...(version && { app_version: version }) } });
+            const installHash = String(req.headers?.['x-install-hash'] ?? '');
+            const r = await record('app_open', { userId, props: { source: channelFromRequest(req), ...(version && { app_version: version }), ...(/^[0-9a-f]{32}$/.test(installHash) && { install_hash: installHash }) } });
             if (r?.ok || r?.reason === 'duplicate') keep(counted, key, true, maxKeys);
         } catch { /* counting must never affect a request */ } finally {
             if (key) pending.delete(key);
