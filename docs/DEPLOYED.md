@@ -1,5 +1,16 @@
 # Deployed releases (Play)
 
+## 2026-12-29 16:28 UTC API v205: the question sweep never fills the worker (PR #702, main `44233d5a`); 16:10 UTC API v202: a change right after ready waits for the repo link, questions settled on every channel (PR #699, main `ace4cee3`)
+- **v202**: image `registry.fly.io/vibecoder-api:deployment-01MB194V1XQYJ5X73VGQV7QQB6`, from a clean detached worktree of origin/main ace4cee3. Parity: the sha256 of `lib/ routes/ services/` .js files plus server.js on the machine matches origin/main (`aa9c9f4ae9b8`). /api/health 200.
+  - A change sent within seconds of ready no longer gets 500 "Failed to initialize project repository". It waits for the build's repo link: a link running in the same process is awaited, and otherwise the API waits for the recorded repo, up to 10 x 1.5 s. A real repo failure still returns 500.
+  - The auto-answer sweep now covers every channel. Non-Android channels are built quietly: no push, no chat message.
+- **Sweep result on v202**: 10 open questions (9 Telegram, 1 web). 6 Telegram questions were built and came back ready. 2 were closed as QUESTION_SUPERSEDED (1 Telegram, 1 web). 2 Telegram questions (bc1ffef2, 5ebec758) failed DISPATCH_ERROR because the worker refused them with 429. The sweep had sent them in the same burst as the rest, past the worker's slots. No Telegram message was sent: there is no approved text, and the builds were quiet. Neither failed person was told either; the chat poller stops after 12 min.
+- **v205**: image `registry.fly.io/vibecoder-api:deployment-01MB1A3D8R0W7RGAM5H0BW0Y85`, from a clean detached worktree of origin/main 44233d5a. That main also holds #689 (`/api/projects/modes`), which v203/v204 had already shipped. Parity: `88ab479c18fd` on the machine matches origin/main. /api/health 200.
+  - The sweep starts at most 1 auto-build per run; closing superseded questions continues.
+  - If the worker answers 429/502/503 or refuses the connection, the question goes back exactly as it was, for the next run. That case logs no build_started, question_auto_answered or build_failed event, and a console warning names it. Any other refusal still fails the build.
+- **Data fix after v205**: bc1ffef2 and 5ebec758 were put back to status `question` (error_reason cleared, created_at set back to askedAt, the auto answer removed). The sweep built them at 16:42:51 and 16:43:51 UTC, one per run, and both came back ready. Open questions: 0.
+- Worker PR #703 (best default: the notes always state the assumption) is merged. The box deploy is with the agent that holds the box. Rollback: `flyctl releases rollback v204 -a vibecoder-api`.
+
 ## 2026-12-29 16:3x UTC API v204 from main `19f4a7fe` (#689 modes endpoint)
 - **vibecoder-api** v204, image `registry.fly.io/vibecoder-api:deployment-01MB19Y9K0SX94DSEDQ1X285J2`, deployed from a clean detached worktree of origin/main `19f4a7fe` (also carries #701, which v203 already had). No secrets changed.
 - New: public `GET /api/projects/modes` returns `{"slides":false,"sourceDoc":false}` (checked live). Web v78 (#692) and Android #698 (not yet released) show Slides / Attach a document only when these turn true.
