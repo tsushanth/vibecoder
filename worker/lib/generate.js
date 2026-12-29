@@ -99,9 +99,11 @@ async function evaluate({ text, kind, original = null, existing, check, scan, as
     if (edits && kind !== 'generate' && /<edit\s+path=/.test(text || '')) {
         const parsed = parseEdits(text);
         const done = parsed ? applyEdits(existing || {}, parsed) : { ok: false, problem: 'an edit block could not be read' };
+        // which tags an unreadable reply had, in order (tag names only: no paths, no text), so the next unreadable form can be seen
+        const shape = parsed ? null : (String(text).match(/<\/?(?:edit|find|replace|file)\b[^>]*>/g) || []).slice(0, 30).map((t) => t.replace(/\s[^>]*/, '')).join('');
         if (!done.ok) {
             const part = some && parsed ? applySomeEdits(existing || {}, parsed) : null; // editRepairs: which blocks applied, which missed
-            return { ok: false, cause: 'edit_failed', problems: [done.problem], files: {}, editProblem: done.problem, ...(part?.applied && part.failed.length && part.failed.length <= 5 && { someApplied: part }) };
+            return { ok: false, cause: 'edit_failed', problems: [done.problem], files: {}, editProblem: done.problem, ...(shape && { editShape: shape.slice(0, 400) }), ...(part?.applied && part.failed.length && part.failed.length <= 5 && { someApplied: part }) };
         }
         loose = done.loose || 0;
         edited = { ...done.files, ...files }; // a <file> block in the same reply replaces or adds a whole file
@@ -235,6 +237,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         let draft = existing; // the project a repair's files or edits are laid over: the last draft that could be checked (edit mode only)
         let fixes = 0;
         const editWhy = outcome.cause === 'edit_failed' ? editProblemCode(outcome.editProblem) : null;
+        const editShape = outcome.editShape || null;
         const auto = new Set(outcome.auto); const loose = outcome.loose;
         const repairMs = []; // how long each repair call took
         let extraHere = false;
@@ -279,7 +282,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
             if (notes) written = parseNotes(res.text) || written;
             if (outcome.soft) usable = { ...outcome, notes: written };
         }
-        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes, ...(auto.size && { auto: [...auto] }), ...(loose && { loose }), ...(editWhy && { editWhy }), ...(repairMs.length && { repairMs }), ...(extraHere && { extraRepair: true }), ...(wholeAfterEdits && { wholeAfterEdits: wholeAfterEdits === 'used' }), ...(missedEdits && { missedEdits }), ms: now() - startedAt });
+        attempts.push({ model, ok: outcome.ok, cause: outcome.ok ? 'ok' : outcome.cause, problems: (outcome.problems || []).slice(0, 3), fixes, ...(auto.size && { auto: [...auto] }), ...(loose && { loose }), ...(editWhy && { editWhy }), ...(editShape && { editShape }), ...(repairMs.length && { repairMs }), ...(extraHere && { extraRepair: true }), ...(wholeAfterEdits && { wholeAfterEdits: wholeAfterEdits === 'used' }), ...(missedEdits && { missedEdits }), ms: now() - startedAt });
         if (!outcome.ok && usable) { outcome = { ok: true, files: usable.files, merged: usable.merged, unresolved: usable.problems }; written = usable.notes; }
         if (outcome.reply) return { ok: true, reply: outcome.reply, model, attempts, costUsd, fixes, ...(outcome.nothingChanged && { nothingChanged: true }) };
         if (outcome.question) return { ok: true, question: outcome.question, model, attempts, costUsd, fixes, ...(image ? { imageUsed: !!sentImage } : {}) };

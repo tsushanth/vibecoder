@@ -146,3 +146,10 @@ test('editRepairs: when no block applies, the whole-file retry is as before', as
     assert.equal(r.ok, true); assert.equal(calls.length, 2); assert.equal(r.edits, 'fallback');
     assert.match(calls[1].messages.at(-1).content, /could not be applied \(quoted text is not in the file\)/);
 });
+
+test('an unreadable edit reply records the order of its tags only (no paths, no text)', async () => {
+    const whole = `<file path="index.html">\n${HTML.replace('#fff', '#111')}\n</file>`;
+    const { r } = await run(['<edit path="secret/name.html">\n<find>\nprivate words\n</find>\n<edit path="x">', whole]);
+    assert.equal(r.attempts[0].editWhy, 'unreadable');
+    assert.equal(r.attempts[0].editShape, '<edit><find></find><edit>');
+});
