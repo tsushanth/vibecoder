@@ -99,13 +99,15 @@ test('editRepairs: a repair may quote text the first draft wrote', async () => {
     assert.equal(r.ok, true, JSON.stringify(r.attempts));
 });
 
-test('editRepairs: repair edit blocks that do not apply get one whole-file repair, then it is delivered', async () => {
+test('editRepairs: repair edit blocks that do not apply are asked again once, then one whole-file repair, then it is delivered', async () => {
     let n = 0;
     const check = async (files) => (n++ === 0 ? { ok: false, problems: ['css broken'] } : files['style.css'].includes('blue') && files['index.html'].includes('#111') ? { ok: true } : { ok: false, problems: ['still broken'] });
     const whole = '<file path="style.css">\np { margin: 0 }\nh1 { color: blue }\n</file>';
-    const { r, calls } = await run([edit('index.html', 'background:#fff', 'background:#111'), edit('style.css', 'not there', 'x'), whole], { check, editRepairs: true });
-    assert.equal(r.ok, true, JSON.stringify(r.attempts)); assert.equal(calls.length, 3); assert.equal(r.fixes, 2);
-    assert.match(calls[2].messages.at(-1).content, /could not be applied/);
+    const { r, calls } = await run([edit('index.html', 'background:#fff', 'background:#111'), edit('style.css', 'h1 { color: rd }', 'x'), edit('style.css', 'still not there', 'x'), whole], { check, editRepairs: true });
+    assert.equal(r.ok, true, JSON.stringify(r.attempts)); assert.equal(calls.length, 4); assert.equal(r.fixes, 3);
+    assert.match(calls[2].messages.at(-1).content, /None of your edit blocks could be applied/);
+    assert.match(calls[2].messages.at(-1).content, /The file has these lines near there now:\n[^]*h1 \{ color: red \}/, 'the real lines are shown');
+    assert.match(calls[3].messages.at(-1).content, /could not be applied/);
     assert.equal(r.attempts[0].wholeAfterEdits, true);
     assert.ok(r.files['index.html'].includes('#111'), 'the first draft is kept under the whole-file repair');
 });
@@ -140,10 +142,15 @@ test('editRepairs: when the second try at the missed blocks also misses, one who
     assert.ok(r.files['style.css'].includes('blue'));
 });
 
-test('editRepairs: when no block applies, the whole-file retry is as before', async () => {
+test('editRepairs: when no block applies, the blocks are asked again first (a short reply), and a good answer is delivered as patched', async () => {
+    const { r, calls } = await run([edit('index.html', 'background: #fff', 'background:#111').replace('background: #fff', 'backgrnd:#fff'), edit('index.html', 'background:#fff', 'background:#111')], { editRepairs: true });
+    assert.equal(r.ok, true, JSON.stringify(r.attempts)); assert.equal(calls.length, 2); assert.equal(r.edits, 'patched');
+    assert.match(calls[1].messages.at(-1).content, /None of your edit blocks could be applied/);
+});
+
+test('without editRepairs, a first draft whose blocks miss still gets the whole-file retry', async () => {
     const whole = `<file path="index.html">\n${HTML.replace('#fff', '#111')}\n</file>`;
-    const { r, calls } = await run([edit('index.html', 'not in the file', 'x'), whole], { editRepairs: true });
-    assert.equal(r.ok, true); assert.equal(calls.length, 2); assert.equal(r.edits, 'fallback');
+    const { calls } = await run([edit('index.html', 'not in the file', 'x'), whole]);
     assert.match(calls[1].messages.at(-1).content, /could not be applied \(quoted text is not in the file\)/);
 });
 
@@ -151,5 +158,5 @@ test('an unreadable edit reply records the order of its tags only (no paths, no 
     const whole = `<file path="index.html">\n${HTML.replace('#fff', '#111')}\n</file>`;
     const { r } = await run(['<edit path="secret/name.html">\n<find>\nprivate words\n</find>\n<edit path="x">', whole]);
     assert.equal(r.attempts[0].editWhy, 'unreadable');
-    assert.equal(r.attempts[0].editShape, '<edit><find></find><edit>');
+    assert.equal(r.attempts[0].editShape, '<edit path><find></find><edit path>');
 });

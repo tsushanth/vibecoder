@@ -55,5 +55,9 @@ test('parseEdits reads the forms models write besides the exact one, and still r
     // still refused: a find with no replace, a pair cut off, an opening tag that cannot be read
     assert.equal(parseEdits('<edit path="a.html">\n<find>\nx\n</find>\n<replace>\ny\n</replace>\n<find>\nz\n</find>\n</edit>'), null);
     assert.equal(parseEdits('<edit path="a.html">\n<find>\nx\n'), null);
-    assert.equal(parseEdits('<edit path=a.html>\n<find>\nx\n</find>\n<replace>\ny\n</replace>'), null);
+    assert.equal(parseEdits('<edit file="a.html">\n<find>\nx\n</find>\n<replace>\ny\n</replace>'), null, 'no path');
+    // other attributes and spacing, an unquoted path, and a <find> closed by mistake with </replace>
+    assert.deepEqual(parseEdits('<edit path="a.html" mode="replace" >\n<find >\nx\n</find>\n<replace >\ny\n</replace>\n</edit>'), [{ path: 'a.html', find: 'x', replace: 'y' }]);
+    assert.deepEqual(parseEdits('<edit path=a.html>\n<find>\nx\n</find>\n<replace>\ny\n</replace>'), [{ path: 'a.html', find: 'x', replace: 'y' }]);
+    assert.deepEqual(parseEdits('<edit path="a.html">\n<find>\nx\n</replace>\n<replace>\ny\n</replace>\n</edit>'), [{ path: 'a.html', find: 'x', replace: 'y' }]);
 });
