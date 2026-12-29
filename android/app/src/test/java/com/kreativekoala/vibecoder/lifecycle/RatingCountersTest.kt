@@ -22,6 +22,39 @@ class RatingCountersTest {
         assertEquals("rating_blocked_ask_gate" to "ignored", RatingCounters.forRating(RatingEvent.Blocked(Source.TRACK_ACTION, RatingEvent.BlockReason.ASK_GATE)))
     }
 
+    @Test fun flowTimeBuckets() {
+        val cases = mapOf(0L to "lt300", 299L to "lt300", 300L to "300_700", 699L to "300_700", 700L to "700_1000", 999L to "700_1000",
+            1_000L to "1_2s", 1_999L to "1_2s", 2_000L to "2_3s", 2_999L to "2_3s", 3_000L to "3_5s", 4_999L to "3_5s",
+            5_000L to "5_10s", 9_999L to "5_10s", 10_000L to "gt10s", 60_000L to "gt10s")
+        for ((ms, b) in cases) assertEquals("$ms", b, RatingCounters.flowBucket(ms))
+    }
+
+    @Test fun finishedFlowAlsoCountsItsTimeBucket() {
+        assertEquals(listOf("rating_card" to "ignored", "rating_flow_ms_2_3s" to "shown"),
+            RatingCounters.countersFor(RatingEvent.FlowResult(Source.TRACK_ACTION, 2_400, false)))
+        assertEquals(listOf("rating_ask" to "shown"), RatingCounters.countersFor(RatingEvent.AskAttempted(Source.TRACK_ACTION, 1)))
+        // Bucket triggers pass the server pattern, also with the robot and test tags.
+        for (ms in listOf(0L, 400L, 800L, 1_500L, 2_500L, 4_000L, 7_000L, 20_000L)) {
+            val t = RatingCounters.tag(RatingCounters.FLOW_MS_PREFIX + RatingCounters.flowBucket(ms), "emulator", true)
+            assertTrue(t, Regex("^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$").matches(t))
+        }
+    }
+
+    @Test fun eachBlockReasonCountsOncePerSession() {
+        val seen = mutableSetOf<RatingEvent.BlockReason>()
+        val first: (RatingEvent.BlockReason) -> Boolean = { seen.add(it) }
+        val retry = RatingEvent.Blocked(Source.TRACK_ACTION, RatingEvent.BlockReason.RETRY_LATER)
+        val err = RatingEvent.Blocked(Source.TRACK_ACTION, RatingEvent.BlockReason.RECENT_ERROR)
+        assertEquals(listOf("rating_blocked_retry_later" to "ignored"), RatingCounters.countersFor(retry, first))
+        assertEquals(emptyList<Pair<String, String>>(), RatingCounters.countersFor(retry, first))
+        assertEquals(listOf("rating_blocked_recent_error" to "ignored"), RatingCounters.countersFor(err, first))
+        assertEquals(emptyList<Pair<String, String>>(), RatingCounters.countersFor(err, first))
+        // Moments are never de-duplicated.
+        val m = RatingEvent.MomentRecorded(Source.TRACK_ACTION, 3)
+        assertEquals(listOf("rating_moment" to "shown"), RatingCounters.countersFor(m, first))
+        assertEquals(listOf("rating_moment" to "shown"), RatingCounters.countersFor(m, first))
+    }
+
     @Test fun enjoyAnswersBecomeCounters() {
         assertEquals("enjoy" to "shown", RatingCounters.forEnjoy("enjoy_prompt_shown"))
         assertEquals("enjoy_yes" to "answered", RatingCounters.forEnjoy("enjoy_yes"))

@@ -4,6 +4,7 @@ import com.kreativekoala.ratingkit.RatingPolicy
 import com.kreativekoala.ratingkit.RatingPolicy.Decision
 import com.kreativekoala.ratingkit.RatingPolicy.Trigger
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.TimeUnit
@@ -24,6 +25,23 @@ class RatingConfigTest {
         assertEquals(2, cfg.errorQuietHours)
         assertEquals(3, cfg.maxAttempts)
         assertEquals(listOf(30, 60), cfg.gapsDays)
+        assertEquals(3_000L, cfg.shownMinMillis)
+    }
+
+    @Test fun likely_shown_needs_three_seconds_for_vibebuild_only() {
+        assertFalse(com.kreativekoala.ratingkit.RatingEvent.likelyShown(2_999L, cfg))
+        assertTrue(com.kreativekoala.ratingkit.RatingEvent.likelyShown(3_000L, cfg))
+        // The shared RatingKit default (every other app) is untouched: 1 s.
+        assertEquals(1_000L, RatingPolicy.Config().shownMinMillis)
+        assertTrue(com.kreativekoala.ratingkit.RatingEvent.likelyShown(1_500L, RatingPolicy.Config()))
+    }
+
+    @Test fun a_flow_under_three_seconds_keeps_the_attempt_and_retries_in_7_days() {
+        val s = state()
+        val after = RatingPolicy.afterFlow(s, t0, 2_000L, cfg)
+        assertEquals(0, after.attempts)
+        assertEquals(t0 + 7 * day, after.notBefore)
+        assertEquals(1, RatingPolicy.afterFlow(s, t0, 3_500L, cfg).attempts)
     }
 
     @Test fun one_moment_in_the_first_session_asks() {

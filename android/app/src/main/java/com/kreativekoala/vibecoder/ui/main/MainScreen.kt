@@ -86,6 +86,15 @@ fun MainScreen(
 
     val isSystemDown by viewModel.isSystemDown.collectAsState()
     val rateOffer by com.kreativekoala.vibecoder.util.RatingFallback.offer.collectAsState()
+    // "Rate VibeBuild" banner: offered once, 3 days after any review dialog (util/RatingFallback decides; checked on each resume).
+    val rateLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(rateLifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) com.kreativekoala.vibecoder.util.RatingFallback.check(context)
+        }
+        rateLifecycle.lifecycle.addObserver(observer)
+        onDispose { rateLifecycle.lifecycle.removeObserver(observer) }
+    }
 
     // The app preview (Create tab) gets the whole screen: no promo banners, no tab bar. It closes with its own X or Back.
     var previewShown by remember { mutableStateOf(false) }
@@ -199,7 +208,7 @@ fun MainScreen(
                 }
             }
 
-            // Play skipped its review dialog (quota): a "Rate VibeBuild" banner opens the Play listing instead (util/RatingFallback).
+            // 3 days after a review dialog: a "Rate VibeBuild" banner opens the Play listing (util/RatingFallback).
             // Same text as the Settings row. Hidden over the full-screen preview and the maintenance bar; the Telegram banner waits.
             AnimatedVisibility(visible = rateOffer && !isSystemDown && !previewFullScreen) {
                 Row(

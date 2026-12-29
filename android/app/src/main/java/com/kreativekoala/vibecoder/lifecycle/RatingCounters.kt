@@ -35,6 +35,38 @@ object RatingCounters {
         is RatingEvent.Eligible -> null
     }
 
+    /**
+     * How long launchReviewFlow took, as a fixed bucket (2026-12-29): the "likely shown" guess is a timing threshold, so the spread of
+     * real timings tells whether Play really drew the card. Buckets: lt300, 300_700, 700_1000, 1_2s, 2_3s, 3_5s, 5_10s, gt10s.
+     */
+    fun flowBucket(elapsedMs: Long): String = when {
+        elapsedMs < 300 -> "lt300"
+        elapsedMs < 700 -> "300_700"
+        elapsedMs < 1_000 -> "700_1000"
+        elapsedMs < 2_000 -> "1_2s"
+        elapsedMs < 3_000 -> "2_3s"
+        elapsedMs < 5_000 -> "3_5s"
+        elapsedMs < 10_000 -> "5_10s"
+        else -> "gt10s"
+    }
+
+    const val FLOW_MS_PREFIX = "rating_flow_ms_"
+
+    /**
+     * Every counter one RatingKit event adds: [forRating], plus a "rating_flow_ms_<bucket>" counter for a finished flow. A Blocked
+     * reason is counted once per app session ([firstBlockThisSession]): RatingKit re-checks its policy at every success moment, so
+     * one install that keeps building while it waits out a quiet period or a retry date used to add one block per change (29 Dec:
+     * 94 blocks from ~8 real installs, 96 moments). The counter now means "sessions that hit this wait". Firebase still gets every event.
+     */
+    fun countersFor(event: RatingEvent, firstBlockThisSession: (RatingEvent.BlockReason) -> Boolean = { true }): List<Pair<String, String>> {
+        if (event is RatingEvent.Blocked && !firstBlockThisSession(event.reason)) return emptyList()
+        val main = forRating(event) ?: return emptyList()
+        return if (event is RatingEvent.FlowResult) listOf(main, (FLOW_MS_PREFIX + flowBucket(event.elapsedMs)) to "shown") else listOf(main)
+    }
+
+    /** Block reasons already counted in this process (one app session). */
+    private val blocksCounted = java.util.Collections.synchronizedSet(mutableSetOf<RatingEvent.BlockReason>())
+
     /** (trigger, event) for a RatingKit-Android :enjoy event, or null when it is not counted. [params] carries `step` for enjoy_abandoned. */
     fun forEnjoy(name: String, params: Map<String, String> = emptyMap()): Pair<String, String>? = when (name) {
         "enjoy_prompt_shown" -> "enjoy" to "shown"
@@ -75,7 +107,7 @@ object RatingCounters {
         enabled = !BuildConfig.DEBUG && LifecycleSender(BuildConfig.LIFECYCLE_BASE_URL, BuildConfig.LIFECYCLE_APP_KEY).configured
     }
 
-    fun onRating(event: RatingEvent) { forRating(event)?.let { send(it) } }
+    fun onRating(event: RatingEvent) { countersFor(event) { blocksCounted.add(it) }.forEach { send(it) } }
 
     fun onEnjoy(name: String, params: Map<String, String> = emptyMap()) { forEnjoy(name, params)?.let { send(it) } }
 
