@@ -107,3 +107,14 @@ test('pdf: printed by the worker from the normalised deck; worker trouble is a c
     assert.equal((await (await get(`/${DECK_ID}/slides.pdf`, `tok-${OWNER}`)).json()).code, 'pdf_failed');
     assert.equal((await get(`/${DECK_ID}/slides.pdf`, `tok-${STRANGER}`)).status, 404);
 });
+
+test('modes: always answers which optional modes are on, with no sign-in', async (t) => {
+    t.after(() => { delete process.env.SOURCE_DOC_ENABLED; });
+    assert.deepEqual(await (await get('/modes')).json(), { slides: false, sourceDoc: false });
+    process.env.SLIDES_MODE_ENABLED = 'true';
+    assert.deepEqual(await (await get('/modes')).json(), { slides: true, sourceDoc: false });
+    process.env.SOURCE_DOC_ENABLED = 'true';
+    const r = await get('/modes');
+    assert.deepEqual(await r.json(), { slides: true, sourceDoc: true });
+    assert.equal(r.headers.get('cache-control'), 'public, max-age=60');
+});
