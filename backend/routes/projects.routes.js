@@ -1,5 +1,5 @@
 import { changeSpeedFields, speedProps } from '../lib/changeSpeed.js';
-import { wantsSlides, SLIDES_OUTLINE_SYSTEM, outlineFrom } from '../lib/slides.js';
+import { wantsSlides, slidesEnabled, deckFromBundle, SLIDES_OUTLINE_SYSTEM, outlineFrom } from '../lib/slides.js';
 import { sourceDocEnabled, extractSourceText, withSourceText } from '../lib/sourceDoc.js';
 import { clientIp } from '../lib/clientIp.js';
 import { onceRefund, refundsFailedChange } from '../lib/allowanceRefund.js';
@@ -1165,7 +1165,8 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Use async callback path — close SSE after queued event, app polls for result
         // Old app versions (stream:true) still get the SSE proxy path for compatibility
         const clientWantsStream = req.body.stream === true;
-        const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, placeholderProjectId); // off for the account or the app: no ideas
+        // a deck gets no change ideas (they are written for apps: "add a dark mode"), and no model call is spent on them
+        const wantNextSteps = !slidesBuild && mayNextSteps(req) && await suggestionPrefs.allowed(userId, placeholderProjectId); // off for the account or the app: no ideas
         if (wantNextSteps) tailoredSteps.prepare({ projectId: placeholderProjectId, request: req.body?.prompt }); // chips written while the app builds
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${placeholderProjectId}/build-complete${questionPushFlag(req, askThisBuild)}`;
         // the outline the person confirmed: this machine's memory, else the signed copy the web sends back (lib/planToken.js)
@@ -3246,7 +3247,10 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         const knowledge = await readKnowledge(supabase, id); // the maker's standing instructions; '' = none (fail-soft)
         if (knowledge) appEvents.emit('knowledge_sent', { userId, props: { source: tweakSource, chars: knowledge.length } });
 
-        const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, id);
+        // a change to a deck gets no change ideas either (the worker sends none for it): no model call for them
+        let isDeck = false;
+        try { isDeck = slidesEnabled() && !!project.bundle && !!deckFromBundle(project.bundle).deck; } catch { /* unreadable bundle: treated as an app, as before */ }
+        const wantNextSteps = !isDeck && mayNextSteps(req) && await suggestionPrefs.allowed(userId, id);
         if (wantNextSteps) tailoredSteps.prepare({ projectId: id, bundle: project.bundle }); // chips written while the change runs
         // CHANGE_EFFORT (lib/changeSpeed.js): the reasoning effort the model is asked to spend on this change; unset: as before
         const speedFields = await changeSpeedFields({ isInternal: async () => (await supabase.from('users').select('is_internal').eq('user_id', userId).maybeSingle())?.data?.is_internal === true }); // CHANGE_EDIT_REPAIRS too

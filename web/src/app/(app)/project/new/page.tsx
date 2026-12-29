@@ -1011,7 +1011,7 @@ export default function NewProjectPage() {
                 <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-success" aria-hidden />
-                    <p className="font-display text-xl font-semibold text-foreground">{t('create.ready.title')}</p>
+                    <p className="font-display text-xl font-semibold text-foreground">{deck ? t('create.build.stage.done') : t('create.ready.title')}</p>
                   </div>
                   <p className="mt-1.5 text-muted">
                     {saveError
@@ -1100,8 +1100,9 @@ export default function NewProjectPage() {
                           {t('create.ready.openApp')}
                         </button>
                       )}
+                      {/* a deck is not an app: the neutral "Create" instead of "Start a new app" */}
                       <button type="button" onClick={handleNewApp} className={quietButton}>
-                        {t('create.ready.newApp')}
+                        {deck ? t('nav.create') : t('create.ready.newApp')}
                       </button>
                     </div>
                   </div>
