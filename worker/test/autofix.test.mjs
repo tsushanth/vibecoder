@@ -223,7 +223,8 @@ test('a block without its closing tag is read; one without a replacement is not;
     const b = (end) => `<edit path='app.js'>\n<find>\nstop();\n</find>\n<replace>\nhalt();\n</replace>${end}`;
     assert.equal(parseEdits(`${b('\n')}${b('\n</edit>')}`).length, 2); assert.equal(parseEdits(b('')).length, 1);
     assert.equal(parseEdits('<edit path="app.js">\n<find>\nx\n</find>\n</edit>'), null);
-    assert.equal(parseEdits(`${b('\nand some words')}`), null);
+    // words after a complete pair are not part of it (29 Dec 2026: such replies were refused whole and rewritten file by file)
+    assert.deepEqual(parseEdits(`${b('\nand some words')}`), [{ path: 'app.js', find: 'stop();', replace: 'halt();' }]);
     assert.deepEqual(['quoted text is not in the file', 'quoted text occurs more than once', 'an edit block could not be read', 'no such file: secret-name.js', 'too many edits', 'the edits replace too much of the file', '?'].map(editProblemCode), ['not_found', 'ambiguous', 'unreadable', 'no_file', 'too_many', 'too_big', 'other']);
 });
 

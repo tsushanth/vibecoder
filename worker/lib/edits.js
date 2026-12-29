@@ -17,14 +17,32 @@ what goes there instead
 </edit>
 The text in <find> must be copied character for character from the current file, including indentation, and must occur in it exactly once: keep it as short as it can be while still occurring once. Do not reformat, shorten or rewrite anything you are not fixing. To add code, find the line next to it and repeat that line in <replace>. No text outside the edit blocks.`;
 
-// the closing </edit> may be missing when the next block or the end of the reply follows
-const BLOCK = /<edit\s+path=(["'])([^"']+)\1\s*>\s*<find>\r?\n?([\s\S]*?)\r?\n?<\/find>\s*<replace>\r?\n?([\s\S]*?)\r?\n?<\/replace>\s*(?:<\/edit>|(?=<edit\s)|(?=<file\s)|$)/g;
+// Each <edit path="..."> runs to its </edit>, or to the next <edit> or <file> block, or to the end of the reply. Inside it, one or more
+// <find>...</find><replace>...</replace> pairs (29 Dec 2026: 80 of 1,360 changes in 7 days fell back to rewriting every file because a
+// reply could not be read; replies with several pairs in one block, or without a closing </replace>, were refused whole). A pair may
+// close its <replace> with </replace>, or end where the next <find> or the block ends; <replace/> is an empty replacement.
+const OPENER = /<edit\s+path=(["'])([^"']+)\1\s*>/g;
+const PAIR = /<find>\r?\n?([\s\S]*?)\r?\n?<\/find>\s*(?:<replace>\r?\n?([\s\S]*?)\r?\n?(?:<\/replace>|(?=\s*<find>)|\s*$)|<replace\s*\/>)/g;
 
 /** [{ path, find, replace }] from a reply, or null when there is an edit block that cannot be read. */
 export function parseEdits(reply) {
     const text = String(reply || '');
-    const edits = [...text.matchAll(BLOCK)].map((m) => ({ path: m[2].trim().replace(/^\.?\//, ''), find: m[3], replace: m[4] }));
-    return edits.length === (text.match(/<edit\s+path=/g) || []).length ? edits : null;
+    const opens = [...text.matchAll(OPENER)];
+    if (opens.length !== (text.match(/<edit\s+path=/g) || []).length) return null; // an opening tag that cannot be read
+    const edits = [];
+    for (const [i, m] of opens.entries()) {
+        const from = m.index + m[0].length;
+        let chunk = text.slice(from, i + 1 < opens.length ? opens[i + 1].index : text.length);
+        const file = chunk.search(/<file\s/);
+        if (file >= 0) chunk = chunk.slice(0, file);
+        const close = chunk.indexOf('</edit>');
+        if (close >= 0) chunk = chunk.slice(0, close);
+        const pairs = [...chunk.matchAll(PAIR)];
+        if (!pairs.length || pairs.length !== (chunk.match(/<find>/g) || []).length) return null; // a <find> without its pair
+        const path = m[2].trim().replace(/^\.?\//, '');
+        for (const q of pairs) edits.push({ path, find: q[1], replace: q[2] ?? '' });
+    }
+    return edits;
 }
 
 const MAX_EDITS = 20;

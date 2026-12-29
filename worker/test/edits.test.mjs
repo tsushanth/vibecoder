@@ -41,3 +41,19 @@ test('applySomeEdits: applies what it can, lists quotes that missed, refuses oth
     assert.equal(applySomeEdits(files, [{ path: 'b.html', find: 'one', replace: 'x' }]), null, 'no such file: the whole set again');
     assert.equal(applySomeEdits(files, [{ path: 'a.html', find: 'zzz', replace: 'x' }]).applied, 0);
 });
+
+test('parseEdits reads the forms models write besides the exact one, and still refuses a half block', () => {
+    // several find/replace pairs inside one edit block
+    assert.deepEqual(parseEdits('<edit path="index.html">\n<find>\na\n</find>\n<replace>\nA\n</replace>\n<find>\nb\n</find>\n<replace>\nB\n</replace>\n</edit>'),
+        [{ path: 'index.html', find: 'a', replace: 'A' }, { path: 'index.html', find: 'b', replace: 'B' }]);
+    // no closing </replace>: ends at </edit>, at the next block or at the end
+    assert.deepEqual(parseEdits('<edit path="a.html">\n<find>\nx\n</find>\n<replace>\ny\n</edit>\n<edit path="b.css">\n<find>\np\n</find>\n<replace>\nq\n'),
+        [{ path: 'a.html', find: 'x', replace: 'y' }, { path: 'b.css', find: 'p', replace: 'q' }]);
+    // an empty replacement written short; a whole file after an edit block
+    assert.deepEqual(parseEdits('<edit path="a.html">\n<find>\nx\n</find>\n<replace/>\n</edit>'), [{ path: 'a.html', find: 'x', replace: '' }]);
+    assert.deepEqual(parseEdits('<edit path="a.html">\n<find>\nx\n</find>\n<replace>\ny\n</replace>\n<file path="n.js">\n1\n</file>'), [{ path: 'a.html', find: 'x', replace: 'y' }]);
+    // still refused: a find with no replace, a pair cut off, an opening tag that cannot be read
+    assert.equal(parseEdits('<edit path="a.html">\n<find>\nx\n</find>\n<replace>\ny\n</replace>\n<find>\nz\n</find>\n</edit>'), null);
+    assert.equal(parseEdits('<edit path="a.html">\n<find>\nx\n'), null);
+    assert.equal(parseEdits('<edit path=a.html>\n<find>\nx\n</find>\n<replace>\ny\n</replace>'), null);
+});
