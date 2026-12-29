@@ -32,7 +32,7 @@ export const NOTES_EDIT_RULE = `  This is a change to an app the person already 
 
 export const NOTES_AGAIN = ' After the files, add the <notes> block again. Describe the project against what the person had before this request (nothing, for a new app): they never saw your earlier draft, so do not mention these checks or what you repaired because of them.';
 
-const NOTE_KEYS = ['changed', 'unchecked', 'next'];
+const NOTE_KEYS = ['changed', 'unchecked', 'next', 'assumed']; // assumed: only with bestDefault (BEST_DEFAULT_RULES); logged by the API, not shown on its own
 const NOTE_MAX = 400;
 
 /** Model text shown to the person: one line, no control characters, no links, bounded. */
@@ -114,6 +114,18 @@ export const DIAGNOSE_RULES = `- WHEN THE PERSON REPORTS A PROBLEM ("fix it", "i
 
 /** With a client that can show a reply: a vague complaint with no findable cause gets a question back, not an invented fix. */
 export const DIAGNOSE_ASK_RULE = `  If the report does not say what happens ("fix it", "it doesn't work"), change files only for a defect you can point to in the code that a person using the app would actually run into; a precaution, a rare edge case or a polish is not that. Without such a defect, change nothing: reply with only a <reply> block (as described above) saying that you read the code and found no clear fault, and asking what they pressed and what they saw.`;
+
+/**
+ * "Go ahead with the best default" (the API sends body.bestDefault === true while its BEST_DEFAULT_ENABLED switch is on): nothing is
+ * asked before a build or change. Added to the project rules of new builds and changes; the API also stops asking for a question.
+ */
+export const BEST_DEFAULT_RULES = `- GO AHEAD WITH THE BEST DEFAULT. Never stop to ask the person anything before building: they are waiting for a result. When the request could mean more than one thing, or leaves out something that matters, build the most likely meaning now. When the request cannot be done as stated, build the closest real thing you can and say the limit in one line inside the app. If you are asked for a <notes> block, start "changed" with one short sentence saying what you assumed (for example "I took this to mean ..."), and put that same sentence in one more key, "assumed". Leave "assumed" out when you assumed nothing that matters.`;
+
+/** The project rules with BEST_DEFAULT_RULES added when the API asked for the best default (body.bestDefault === true). */
+export const withBestDefault = (rules, on) => (on ? `${rules}\n${BEST_DEFAULT_RULES}` : rules);
+
+/** With BEST_DEFAULT_RULES, in place of DIAGNOSE_ASK_RULE: a vague problem report gets the most likely fix, not a question back. */
+export const BEST_DEFAULT_DIAGNOSE_RULE = `  If the report does not say what happens ("fix it", "it doesn't work"), do not ask what they pressed: find the fault a person using the app is most likely to run into, starting from the automatic run above, and fix it; in the notes say what you took the problem to be. Only when the code has no plausible fault at all, change nothing and reply with only a <reply> block (as described above) saying that you read the code and found no clear fault.`;
 
 /** What an automatic run of the app as it is found, as leads for the change. */
 export const diagnosisLeads = (problems) => (problems?.length

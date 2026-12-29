@@ -14,7 +14,7 @@
 // that was used before it (edit blocks, then whole files), so a change never ends worse than without the loop. No tool reaches the
 // disk, a shell or the network. Everything a tool returns is project data and is marked so for the model.
 import { BUILD_RULES } from './generate.js';
-import { ANSWER_RULES, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOCHANGE_RULES, NOTES_EDIT_RULE, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNoChange, parseNotes, parseReply } from './collab.js';
+import { ANSWER_RULES, BEST_DEFAULT_DIAGNOSE_RULE, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOCHANGE_RULES, NOTES_EDIT_RULE, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNoChange, parseNotes, parseReply } from './collab.js';
 import { TOOL_LIMITS, createToolbox, parseTurn } from './looptools.js';
 
 const number = (v, fallback, lo, hi) => { const n = Number(v); return Number.isFinite(n) && v !== '' && v != null ? Math.min(hi, Math.max(lo, n)) : fallback; };
@@ -92,7 +92,7 @@ Rules for the tools:
 // what the rules above say about "files" means the tools here
 const TOOL_NOTE = 'Any instruction above to read all existing files first does not apply here: read only what the change needs (a few reads, then the edit), never the whole project. In this task, wherever the rules say to return files, change the project with the tools instead. A <notes> block goes in the same reply as finish. A <reply> or <nochange> block, when the rules allow one, is your whole reply, without any tool block.';
 
-const closingRules = ({ honest, screen, notes, answer, diagnose, nochange, data }) => [
+const closingRules = ({ honest, screen, notes, answer, diagnose, nochange, data, bestDefault = false }) => [
     data ? BUILD_RULES.replace(data.replace[0], data.replace[1]) : BUILD_RULES,
     screen && SCREEN_RULES,
     honest && (typeof honest === 'string' ? honest : HONEST_RULES),
@@ -100,7 +100,7 @@ const closingRules = ({ honest, screen, notes, answer, diagnose, nochange, data 
     notes && NOTES_EDIT_RULE,
     answer && ANSWER_RULES,
     diagnose && DIAGNOSE_RULES,
-    diagnose && answer && DIAGNOSE_ASK_RULE,
+    diagnose && answer && (bestDefault ? BEST_DEFAULT_DIAGNOSE_RULE : DIAGNOSE_ASK_RULE),
     nochange && NOCHANGE_RULES,
     data?.rule,
 ].filter(Boolean).join('\n');
@@ -126,7 +126,7 @@ export function loopMessages({ rules, config, prompt, answer, diagnose, closing,
  */
 export async function runToolLoop({
     prompt, existing, llm, rules, check, scan = null, config = toolLoopConfig(), ledger = createDayLedger(), deadline = Infinity,
-    now = () => Date.now(), emit = () => {}, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null,
+    now = () => Date.now(), emit = () => {}, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, bestDefault = false,
 }) {
     const start = now();
     const end = Math.min(deadline - config.reserveMs, start + config.maxMs);
@@ -134,7 +134,7 @@ export async function runToolLoop({
     const names = box.visible().map((p) => ({ path: p, lines: existing[p] === '' ? 0 : existing[p].split('\n').length, bytes: Buffer.byteLength(existing[p]) }));
     const projectBytes = names.reduce((n, f) => n + f.bytes, 0);
     const report = { stop: 'running', steps: 0, costUsd: 0, ms: 0, files: names.length, bytes: projectBytes, fallback_reason: null, gateRuns: 0, gateRepairs: 0, duplicates: 0 };
-    const closing = closingRules({ honest, screen, notes, answer, diagnose, nochange, data });
+    const closing = closingRules({ honest, screen, notes, answer, diagnose, nochange, data, bestDefault });
     const messages = loopMessages({ rules, config, prompt, answer, diagnose, closing, names });
     emit('tool_loop_started', { files: names.length, bytes: projectBytes, large: projectBytes > 120_000, maxSteps: config.maxSteps, maxUsd: config.maxUsd });
 
@@ -311,9 +311,9 @@ export async function changeWithToolLoop({ loop, generate, canFallback = true, d
 export function generateOrLoop(args, { generateApp, config, ledger, emit = () => {}, oversize = false, now = () => Date.now() }) {
     // a change with a reference picture goes to the generator, which can send the picture; the loop has no picture input
     if (!config.enabled || args.kind !== 'tweak' || !args.existing || (args.image && !oversize)) return generateApp(args);
-    const { prompt, existing, llm, rules, check, scan, honest, screen, notes, answer, diagnose, nochange, data } = args;
+    const { prompt, existing, llm, rules, check, scan, honest, screen, notes, answer, diagnose, nochange, data, bestDefault } = args;
     return changeWithToolLoop({
-        loop: { prompt, existing, llm, rules, check, scan, config, ledger, emit, honest, screen, notes, answer, diagnose, nochange, data },
+        loop: { prompt, existing, llm, rules, check, scan, config, ledger, emit, honest, screen, notes, answer, diagnose, nochange, data, bestDefault },
         generate: (ms) => generateApp({ ...args, deadlineMs: ms }),
         canFallback: !oversize,
         deadline: now() + (args.deadlineMs ?? 480000),

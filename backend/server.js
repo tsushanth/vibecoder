@@ -59,7 +59,7 @@ import { buildFailureRate } from './lib/buildFailureRateInstance.js';
 import { startFailureRateSweep } from './lib/buildFailureRate.js';
 import { createTweakReminder, startTweakReminderSweep } from './lib/tweakReminder.js';
 import { startNextStepNotifySweep } from './lib/nextStepNotifySweep.js';
-import { askEnabled, createAskSweep } from './lib/askFlow.js';
+import { askEnabled, bestDefaultEnabled, createAskSweep } from './lib/askFlow.js';
 import { appEvents } from './lib/appEventsInstance.js';
 import { sendPushToUser } from './services/pushService.js';
 import { startMakerAiNotices } from './services/makerAiNotices.js';
@@ -287,4 +287,5 @@ if (process.env.NODE_ENV !== 'test') startAutopilotSweep(autopilot);
 // Questions asked before a build and left unanswered for a day are counted once (lib/askFlow.js). Only while the feature is on.
 if (process.env.NODE_ENV !== 'test' && askEnabled()) { const t = setInterval(createAskSweep({ client: supabase, emit: appEvents.emit }), 30 * 60_000); t.unref?.(); }
 // Android questions still open after 30 minutes are settled: the latest built with its first option, older ones closed (routes/projects.routes.js).
-if (process.env.NODE_ENV !== 'test' && askEnabled()) { const t = setInterval(() => { void answerStaleQuestions(); }, 5 * 60_000); t.unref?.(); }
+// With BEST_DEFAULT_ENABLED the wait is 3 minutes, so the sweep runs every minute (a question then waits 3 to 4 minutes, not 3 to 8).
+if (process.env.NODE_ENV !== 'test' && askEnabled()) { const t = setInterval(() => { void answerStaleQuestions(); }, (bestDefaultEnabled() ? 1 : 5) * 60_000); t.unref?.(); }

@@ -53,7 +53,7 @@ before(async () => {
     await new Promise((r) => setTimeout(r, 100));
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
-beforeEach(() => { rows = new Map(); events = []; sent = []; noColumn = false; worker = () => new Response('{}', { status: 202 }); process.env.ASK_THEN_BUILD_ENABLED = 'true'; });
+beforeEach(() => { rows = new Map(); events = []; sent = []; noColumn = false; worker = () => new Response('{}', { status: 202 }); process.env.ASK_THEN_BUILD_ENABLED = 'true'; delete process.env.BEST_DEFAULT_ENABLED; delete process.env.BEST_DEFAULT_TIMEOUT_MS; });
 
 const quiet = async (fn) => { const { error, log, warn } = console; console.error = console.log = console.warn = () => {}; try { return await fn(); } finally { Object.assign(console, { error, log, warn }); } };
 const post = (p, body, headers = {}) => quiet(() => realFetch(`${srv.base}${p}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }));
@@ -378,4 +378,56 @@ test('an ordinary build still fails as before', async () => {
     await settle();
     assert.equal(rows.get(id).status, 'failed');
     void g;
+});
+
+// ---------------------------------------------------------------- go ahead with the best default (BEST_DEFAULT_ENABLED)
+test('best default off: no build carries bestDefault, and capable clients are still asked', async () => {
+    const g = await generate(newUser(), ANDROID_NEW);
+    assert.equal(g.body.ask, true); assert.equal('bestDefault' in g.body, false);
+});
+
+test('best default on: no client is asked to ask; every build goes ahead and the worker is told to use the best default', async () => {
+    process.env.BEST_DEFAULT_ENABLED = 'true';
+    const clients = [[ANDROID_NEW, {}], [{ headers: { 'x-platform': 'web' }, caps: { capabilities: ['ask'] } }, {}], [{ headers: {}, caps: { capabilities: ['ask'] } }, { source: 'telegram' }], [ANDROID_OLD, {}]];
+    for (const [client, extra] of clients) {
+        const g = await generate(newUser(), client, REQUEST, extra);
+        assert.equal('ask' in g.body, false, JSON.stringify(client));
+        assert.equal(g.body.bestDefault, true);
+        assert.equal(new URL(g.body.callbackUrl).search, '', 'no "question waiting" push is asked for');
+    }
+});
+
+test('best default on: a question already open is built with its first option after 3 minutes (not 30), and that is logged', async () => {
+    const { id } = await asked(); // asked while the switch was off
+    process.env.BEST_DEFAULT_ENABLED = 'true';
+    assert.deepEqual(await sweepAt(2 * 60_000), { built: 0, closed: 0 }, 'not before 3 minutes');
+    const n = sent.length;
+    assert.deepEqual(await sweepAt(3 * 60_000 + 5000), { built: 1, closed: 0 });
+    await until(() => sent.length > n);
+    assert.equal(sent.at(-1).projectId, id); assert.equal(sent.at(-1).bestDefault, true);
+    assert.ok(sent.at(-1).prompt.includes('The person chose: Checklist'), 'the default used is the first option, as before');
+    await settle();
+    const [auto] = named('question_auto_answered');
+    assert.equal(auto.props.option_index, 0); assert.equal(auto.props.best_default, true); assert.ok(auto.props.duration_ms >= 3 * 60_000);
+    assert.ok(rows.get(id).build_question.autoAnsweredAt, 'the question and the option chosen stay on the project');
+});
+
+test('best default on: a timeout outside 1 to 30 minutes falls back to 3 minutes', async () => {
+    const { autoAnswerAfterMs, AUTO_ANSWER_AFTER_MS, BEST_DEFAULT_TIMEOUT_MS } = await import('../../lib/askFlow.js');
+    assert.equal(autoAnswerAfterMs({}), AUTO_ANSWER_AFTER_MS);
+    assert.equal(autoAnswerAfterMs({ BEST_DEFAULT_ENABLED: 'true' }), BEST_DEFAULT_TIMEOUT_MS);
+    assert.equal(autoAnswerAfterMs({ BEST_DEFAULT_ENABLED: 'true', BEST_DEFAULT_TIMEOUT_MS: '120000' }), 120000);
+    for (const bad of ['1000', '99999999', 'x']) assert.equal(autoAnswerAfterMs({ BEST_DEFAULT_ENABLED: 'true', BEST_DEFAULT_TIMEOUT_MS: bad }), BEST_DEFAULT_TIMEOUT_MS);
+});
+
+test('best default on: the builder\'s assumption is logged (length only) and not shown on its own', async () => {
+    process.env.BEST_DEFAULT_ENABLED = 'true';
+    const g = await generate(newUser(), { headers: { 'x-platform': 'android' }, caps: { capabilities: ['notes'] } });
+    const notes = { changed: 'I took this to mean a checklist. It lists your lights.', unchecked: 'Try it.', next: 'Add rooms.', assumed: 'I took this to mean a checklist.' };
+    const url = new URL(g.body.callbackUrl);
+    assert.equal((await post(url.pathname + url.search, { status: 'ready', bundle: 'UEsDBA==', notes, userId: g.body.userId, secret: g.body.callbackSecret })).status, 200);
+    await settle();
+    const [used] = named('best_default_used');
+    assert.equal(used.props.assumed, true); assert.equal(used.props.assumption_chars, notes.assumed.length); assert.equal(used.props.build_kind, 'new');
+    assert.ok(!JSON.stringify(used).includes('checklist'), 'the sentence itself is not stored in events');
 });

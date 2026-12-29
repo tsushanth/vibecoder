@@ -43,7 +43,7 @@ import { createBuildExtras, extrasFlags } from './lib/buildextras.js';
 import { withDeviceNote } from './lib/devicenotice.js';
 import { inboxOn } from './lib/inbox.js';
 import { nextStepsOn, nextStepsFor } from './lib/nextsteps.js';
-import { HONEST_RULES_INBOX } from './lib/collab.js';
+import { HONEST_RULES_INBOX, withBestDefault } from './lib/collab.js';
 import { loadPackHooks, injectHooks, withHooksRules, splitPlatformFiles, packFlagOn } from './lib/packhooks.js';
 import { scanGenerated, allowedHostsFor, userMessageForCause } from './lib/scan.js';
 import { requireSecret } from './lib/requireSecret.js';
@@ -217,7 +217,8 @@ async function runSlides({ kind, prompt, outline = null, source = null, projectD
     return { success: true, slides: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd };
 }
 
-async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null, knowledge = null, userId = null, routeTest = null, retryAttempt = 0 }) {
+async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null, knowledge = null, userId = null, routeTest = null, bestDefault = false, retryAttempt = 0 }) {
+    if (bestDefault) ask = false; // go ahead with the best default (lib/collab.js BEST_DEFAULT_RULES): nothing is asked before building
     const MODELS = modelsForTry(DIRECT_MODELS, retryAttempt); // an automatic retry from the API starts with another model
     let existing = null;
     let oversize = false; // over the whole-project limit: only the tool loop can take it
@@ -255,7 +256,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     // pictures made for a new app are offered only while this person and the day still have room for one (else the app draws its own art)
     const aiImagesUser = aiImagesFor(AI_IMAGES, userId);
     const aiImagesHere = aiImagesUser && kind === 'generate' && !!process.env.OPENROUTER_API_KEY && AI_IMAGES_LEDGER.room(userId).ok;
-    const rules = withAiImageRules(withKnowledge(extras.rules(plan ? plan.rules(baseRules) : baseRules), knowledge), aiImagesHere); // the maker's standing instructions (lib/knowledge.js), below the platform rules
+    const rules = withAiImageRules(withKnowledge(withBestDefault(extras.rules(plan ? plan.rules(baseRules) : baseRules), bestDefault), knowledge), aiImagesHere); // the maker's standing instructions (lib/knowledge.js), below the platform rules
     const browser = {}; // what the last browser check could do (lib/browsercheck.js checkSummary); stored on the project
     const checks = withAdminCheck((files) => fullChecks(files, { vibe: VIBE_ON, verify: VERIFY_ON, packs: PACK_ON, packConfig, screenValues: SCREEN_ON, authCode: AUTH_CODE_ON, payHonest: PAY_HONEST_ON, payKnownText, payChangedPaths: payChanged(files), status: browser }), { on: ADMIN_ON, maker: MAKER_ON });
     const checkDraft = extras.wrapCheck(plan ? async (files, at) => plan.check(files, await checks(files), at?.pass) : checks);
@@ -266,7 +267,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) });
     const deadlineMs = parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10);
     const deadline = Date.now() + deadlineMs;
-    const genArgs = { diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: MODELS, rules, data: withAiImageTurn(plan?.turn, aiImagesHere, safePrompt), edits: EDIT_CHANGES_ON, check, scan, deadlineMs, fallbackMinMs: kind === 'tweak' ? DIRECT_FALLBACK_MIN_MS : 0, timeouts: DIRECT_MODEL_TIMEOUTS };
+    const genArgs = { bestDefault, diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: MODELS, rules, data: withAiImageTurn(plan?.turn, aiImagesHere, safePrompt), edits: EDIT_CHANGES_ON, check, scan, deadlineMs, fallbackMinMs: kind === 'tweak' ? DIRECT_FALLBACK_MIN_MS : 0, timeouts: DIRECT_MODEL_TIMEOUTS };
     // a change whose models failed (provider error, refusal, cut off) gets one more try inside the same deadline (lib/generate.js retryChange);
     // the second try goes straight to the generator (the tool loop already had its turn)
     const r = await retryChange(
@@ -664,7 +665,7 @@ app.get('/ai-images/stats', authMiddleware, (req, res) => res.json({ enabled: AI
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, fallbackModel: TOOL_LOOP.fallbackModel, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, progressText: PROGRESS_TEXT_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, timeouts: DIRECT_MODEL_TIMEOUTS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)), openaiDirect: !!openAiDirectLlm, dailyBudgetUsd: directLlm?.dailyBudgetUsd ?? null, spentTodayUsd: directLlm ? Number(directLlm.spentToday.toFixed(4)) : null, changeRetry: Number.isFinite(CHANGE_RETRY_MIN_MS) ? { minMs: CHANGE_RETRY_MIN_MS } : false }, vibe: { enabled: VIBE_ON }, slides: SLIDES_ON });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, bestDefaultSupported: true, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, fallbackModel: TOOL_LOOP.fallbackModel, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, progressText: PROGRESS_TEXT_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, timeouts: DIRECT_MODEL_TIMEOUTS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)), openaiDirect: !!openAiDirectLlm, dailyBudgetUsd: directLlm?.dailyBudgetUsd ?? null, spentTodayUsd: directLlm ? Number(directLlm.spentToday.toFixed(4)) : null, changeRetry: Number.isFinite(CHANGE_RETRY_MIN_MS) ? { minMs: CHANGE_RETRY_MIN_MS } : false }, vibe: { enabled: VIBE_ON }, slides: SLIDES_ON });
 });
 
 // ============================================
@@ -678,6 +679,7 @@ app.post('/generate', authMiddleware, async (req, res) => {
     const open = req.body.openQuestions === true; // the client shows open questions after the build: nothing is asked before it (lib/openquestions.js)
     const notes = req.body.notes === true; // likewise: what changed, what was not checked, a next step
     const answer = req.body.answer === true; // likewise: a greeting or a question may be answered instead of built
+    const bestDefault = req.body.bestDefault === true; // the API's BEST_DEFAULT_ENABLED: build the most likely meaning, never ask first
     console.log(`[ENTRY] /generate: userId=${userId}, hasCallback=${!!callbackUrl}, promptLen=${prompt?.length}`);
 
     if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
@@ -794,7 +796,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
         const result = slides
             ? await runSlides({ kind: 'generate', prompt, outline: Array.isArray(req.body.outline) ? req.body.outline.slice(0, 12) : null, source: typeof req.body.sourceText === 'string' ? req.body.sourceText : null, projectDir, requestId })
             : direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId, requestId, routeTest, retryAttempt: req.body.retryAttempt })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId, requestId, routeTest, bestDefault, retryAttempt: req.body.retryAttempt })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
 
@@ -1123,7 +1125,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         const result = slidesEdit
             ? await runSlides({ kind: 'tweak', prompt: tweakDescription, projectDir, requestId })
             : direct
-            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true, knowledge: req.body.knowledge, referenceImage: typeof req.body.referenceImage === 'string' ? req.body.referenceImage : null, retryAttempt: req.body.retryAttempt })
+            ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true, bestDefault: req.body.bestDefault === true, knowledge: req.body.knowledge, referenceImage: typeof req.body.referenceImage === 'string' ? req.body.referenceImage : null, retryAttempt: req.body.retryAttempt })
             : await runClaudeCommand(claudePath, tweakPrompt, projectDir, requestId, 12);
         outcome.run = result;
 

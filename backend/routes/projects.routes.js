@@ -91,7 +91,7 @@ import { suggestionPrefs } from '../lib/suggestionPrefsInstance.js';
 import { createTailoredNextSteps } from '../lib/tailoredNextSteps.js';
 import { NOTES_TTL_MS, clientCan, mayNote, mayNextSteps, nextStepsPayload, normalizeNotes, createTtlStore, createAnswerLedger, cleanReply, createPlanMemory, planEnabled, withPlan, PLAN_SYSTEM } from '../lib/collabFlow.js';
 import { readyAppName, readyPushText } from '../lib/readyPush.js';
-import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion, autoAnswerEnabled, staleQuestionAction, AUTO_ANSWER_AFTER_MS, AUTO_ANSWER_PUSH_MAX_MS, SUPERSEDED_REASON, autoChoice, autoNoticeText, changedState, restoredAfterFailedChange } from '../lib/askFlow.js';
+import { MAX_ANSWER_CHARS, mayAsk, mayAskAgain, clientCanAsk, normalizeQuestion, askedState, answeredState, composePrompt, publicQuestion, readQuestion, autoAnswerEnabled, staleQuestionAction, AUTO_ANSWER_AFTER_MS, AUTO_ANSWER_PUSH_MAX_MS, SUPERSEDED_REASON, autoChoice, autoNoticeText, changedState, restoredAfterFailedChange, bestDefaultEnabled, autoAnswerAfterMs, assumedFrom } from '../lib/askFlow.js';
 import { mayOpen, clientCanOpen, openQuestionsEnabled, normalizeReport, initialState, readOpenQuestions, writeOpenQuestions, publicQuestions, planAnswer, withItem, answerChange, createProjectQueue } from '../lib/openQuestions/index.js';
 import { createTweakGuard } from '../lib/tweakGuard.js';
 import { cleanRuntimeErrors, withRuntimeErrors, withoutRuntimeErrors } from '../lib/runtimeErrors.js';
@@ -325,6 +325,37 @@ setInterval(() => {
 // is a fixed value per stage (it only moves when the stage does).
 // ============================================
 const PROGRESS_TTL_MS = 60 * 60 * 1000;
+
+/** With BEST_DEFAULT_ENABLED (lib/askFlow.js): the builder's reported assumption is logged once (best_default_used), never shown alone. */
+function logBestDefault(userId, notes, props) {
+    if (!bestDefaultEnabled()) return;
+    const assumed = assumedFrom(notes);
+    appEvents.emit('best_default_used', { userId: userId || null, props: { ...props, assumed: Boolean(assumed), ...(assumed && { assumption_chars: assumed.length }) } });
+}
+/**
+ * Where the time of one change went. The build server streams a status for each step (its set-up, then the real stages generating /
+ * checking / repairing, then "package" while it commits and packs); `trace.marks` keeps when each one arrived. Pure.
+ * Returns the tweak_timing props: ms_dispatch, ms_prepare, ms_generating, ms_checking, ms_repairing, ms_saving, ms_after (only those seen).
+ */
+export function noteStage(trace, parsed, now = Date.now()) {
+    const key = WORKER_STAGES.includes(parsed?.stage) ? parsed.stage : parsed?.phase === 'package' ? 'saving' : 'prepare';
+    trace.marks ??= [];
+    if (trace.marks.at(-1)?.key !== key) trace.marks.push({ key, at: now });
+}
+export function changeTiming({ startedAt, acceptedAt, marks = [], resultAt, deliveredAt }) {
+    const out = {};
+    const add = (k, ms) => { if (Number.isFinite(ms) && ms >= 0) out[k] = (out[k] || 0) + Math.round(ms); };
+    if (acceptedAt) add('ms_dispatch', acceptedAt - startedAt);
+    const from = acceptedAt || startedAt;
+    if (marks.length) add('ms_prepare', marks[0].at - from);
+    marks.forEach((m, i) => add(`ms_${m.key}`, (marks[i + 1]?.at ?? resultAt ?? m.at) - m.at));
+    if (resultAt && deliveredAt) add('ms_after', deliveredAt - resultAt);
+    if (marks.some((m) => m.key === 'repairing')) out.repaired = true;
+    return out;
+}
+
+/** The worker field that asks for the best default, only while the switch is on. */
+const bestDefaultField = () => (bestDefaultEnabled() ? { bestDefault: true } : {});
 
 /** A worker status event as the client gets it on the stream; this app's own line (stageText) only with the switch on. */
 function streamStatus(parsed) {
@@ -809,12 +840,14 @@ async function proxyWorkerSSE(workerResponse, res, {
                         }
 
                         if (parsed.type === 'status') {
+                            if (trace) noteStage(trace, parsed);
                             if (progressId && WORKER_STAGES.includes(parsed.stage)) progressRecord(progressId, { stage: parsed.stage, message: parsed.message, text: parsed.stageText });
                             const st = streamStatus(parsed);
                             if (progress && typeof st.progressPercent === 'number') { progress.max = Math.max(progress.max || 0, st.progressPercent); st.progressPercent = progress.max; }
                             safeWrite(`data: ${JSON.stringify(st)}\n\n`);
                         } else if (parsed.type === 'result') {
                             resultReceived = true;
+                            if (trace) trace.resultAt = Date.now();
                             if (onResult) {
                                 // Always call onResult to save to DB, even if client disconnected
                                 await onResult(parsed, res);
@@ -1113,6 +1146,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             ...(mayNote(req) && { notes: true }),
             ...(wantNextSteps && { nextSteps: true }),
             ...(placeholderProjectId && answers.may(req, userId) && { answer: true }),
+            ...bestDefaultField(), // go ahead with the best default: nothing asked first (lib/askFlow.js)
             ...(!clientWantsStream && { callbackUrl, callbackSecret: WORKER_SECRET })
         };
         if (referenceImage && typeof referenceImage === 'string' && !slidesBuild) {
@@ -1228,6 +1262,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
                 const noted = mayNote(req) ? withBuildReport(normalizeNotes(parsed.notes), parsed.check) : null; // what it does, what nobody checked, a next step
                 const told = tested && !listed ? notesWithSelfTest(noted, tested, selfTestLanguage(tested, req)) : noted;
                 if (told) buildEvents.notesSent(placeholderProjectId, { userId, source: sourceFromRequest(req), unchanged: told.unchanged });
+                logBestDefault(userId, parsed.notes, { source: sourceFromRequest(req), build_kind: 'new' });
                 const steps = wantNextSteps ? await withTailored(nextStepsPayload(parsed), { projectId: placeholderProjectId, bundle: parsed.bundle, request: req.body?.prompt }) : null; // up to 3 ideas to tap: tailored for the app, else the worker's
                 if (steps) { nextStepsHandedOut.set(placeholderProjectId, true); buildEvents.nextStepsSent(placeholderProjectId, { userId, source: sourceFromRequest(req), count: steps.nextSteps.length }); }
                 buildEvents.buildReady(placeholderProjectId, { userId, source: sourceFromRequest(req), bundle: parsed.bundle });
@@ -1606,7 +1641,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
         // Dispatch to worker with callback URL — worker POSTs result back when done
         // This avoids Cloud Run killing the long-running SSE stream after response is sent
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${questionPushFlag(req, askThisBuild)}`;
-        const workerBody = { prompt: retryPrompt, userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET, ...(askThisBuild && { ask: true }), ...(mayNote(req) && { notes: true }) };
+        const workerBody = { prompt: retryPrompt, userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET, ...(askThisBuild && { ask: true }), ...(mayNote(req) && { notes: true }), ...bestDefaultField() };
         console.log(`[retry] Dispatching to worker for ${id}`);
         fetchWorkerWithRetry(`${WORKER_URL}/generate`, {
             method: 'POST',
@@ -1736,6 +1771,7 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
             ...(askThisBuild && { ask: true }),
             ...(mayNote(req) && { notes: true }),
             ...(wantNextSteps && { nextSteps: true }),
+            ...bestDefaultField(),
             ...(typeof referenceImage === 'string' && referenceImage && { referenceImage }),
         };
         const failed = (info) => markProjectFailed(supabase, id, FAIL_CLASS.DISPATCH_ERROR, { path: 'answer', ...info }).catch(() => {});
@@ -1767,7 +1803,8 @@ export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, 
     const done = { built: 0, closed: 0 };
     if (!autoAnswerEnabled()) return done;
     try {
-        const cutoff = new Date(now() - AUTO_ANSWER_AFTER_MS).toISOString();
+        const afterMs = autoAnswerAfterMs(); // 30 minutes, or BEST_DEFAULT_TIMEOUT_MS (3 minutes) with the best default on
+        const cutoff = new Date(now() - afterMs).toISOString();
         const { data, error } = await db.from('projects').select('id, creator_id, created_at, build_question')
             .eq('status', 'question').eq('source_channel', 'android').lt('created_at', cutoff).order('created_at', { ascending: true }).limit(limit);
         if (error || !Array.isArray(data)) return done;
@@ -1775,7 +1812,7 @@ export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, 
             const state = row.build_question;
             const later = await db.from('projects').select('id').eq('creator_id', row.creator_id).gt('created_at', row.created_at).limit(1);
             if (later.error) continue;
-            const action = staleQuestionAction(state, { newer: (later.data || []).some((p) => p.id !== row.id), now: now() });
+            const action = staleQuestionAction(state, { newer: (later.data || []).some((p) => p.id !== row.id), now: now(), afterMs });
             if (action === 'wait') continue;
             const props = { source: 'android', option_count: state.options.length, count: state.round };
             const stamp = new Date(now()).toISOString();
@@ -1797,10 +1834,10 @@ export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, 
             const prompt = composePrompt(next);
             progressStart(row.id);
             buildEvents.buildStarted({ projectId: row.id, userId: row.creator_id, source: 'android', prompt, kind: 'answer' });
-            appEvents.emit('question_auto_answered', { userId: row.creator_id, props: { ...props, option_index: 0, duration_ms: waited } });
+            appEvents.emit('question_auto_answered', { userId: row.creator_id, props: { ...props, option_index: 0, duration_ms: waited, ...(bestDefaultEnabled() && { best_default: true }) } });
             const quiet = waitedLong ? '?quiet=1' : '?auto=1'; // auto: the ready push says the first option was built (autoNoticeText)
             const workerBody = {
-                prompt, userId: row.creator_id, framework: 'react', stream: false, projectId: row.id, callbackSecret: WORKER_SECRET,
+                prompt, userId: row.creator_id, framework: 'react', stream: false, projectId: row.id, callbackSecret: WORKER_SECRET, ...bestDefaultField(),
                 callbackUrl: `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${row.id}/build-complete${quiet}`,
             };
             const failed = (info) => markProjectFailed(db, row.id, FAIL_CLASS.DISPATCH_ERROR, { path: 'auto_answer', ...info }).catch(() => {});
@@ -1847,6 +1884,7 @@ router.post('/:id/build-complete', async (req, res) => {
             }
         } else if (bundle && status === 'ready') {
             const told = normalizeNotes(req.body.notes);
+            logBestDefault(typeof userId === 'string' ? userId : null, req.body.notes, { build_kind: 'new' });
             if (told) buildNotes.set(id, told); else buildNotes.delete(id); // before the row reads as ready
             const steps = await withTailored(nextStepsPayload(req.body), { projectId: id, bundle }); // the worker only sends them when this API asked (switch on, client able)
             if (steps) buildNextSteps.set(id, steps); else buildNextSteps.delete(id);
@@ -3172,6 +3210,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             ...(wantNextSteps && { nextSteps: true }),
                 ...(mayAnswerHere && { answer: true }),
                 ...(mayChangeNothing && { nochange: true }),
+                ...bestDefaultField(), // a vague problem report gets the most likely fix, not a question back
                 ...(attempt > 1 && { retryAttempt: attempt - 1 }) // an automatic retry: the worker starts with another model (lib/autoRetry.js)
             }),
             signal: AbortSignal.timeout(600000)
@@ -3225,7 +3264,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         });
 
         // Stream SSE from worker to client
-        let tweakTrace = {};
+        let tweakTrace = { acceptedAt: Date.now() }; // the build server answered: from here its streamed steps are timed (tweak_timing)
         const tweakSse = {
             label: 'tweak',
             // A question about the app: answered, nothing changed, and the change it was counted as is given back.
@@ -3267,12 +3306,13 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     updateData.published_commit = parsed.commitSha;
                 }
 
-                await supabase
-                    .from('projects')
-                    .update(updateData)
-                    .eq('id', id);
-
-                console.log(`[tweak] Bundle updated for project ${id} (commit: ${parsed.commitSha || 'none'})`);
+                // Saving the row and updating the app's live address do not depend on each other: they run together, and the result
+                // goes to the person once both are done (as before, so the live address already shows the change). The next-step ideas
+                // start at the same time.
+                const savingRow = Promise.resolve(supabase.from('projects').update(updateData).eq('id', id))
+                    .then(() => console.log(`[tweak] Bundle updated for project ${id} (commit: ${parsed.commitSha || 'none'})`), (e) => console.error(`[tweak] Bundle save failed: ${e?.message}`));
+                const tailoring = wantNextSteps ? withTailored(nextStepsPayload(parsed), { projectId: id, bundle: parsed.bundle, used: tweakDescription }) : null;
+                const redeploying = (async () => {
 
                 // Re-push the new bundle to the deploy-server so the live URL
                 // serves the updated content. Without this step the DB row
@@ -3290,9 +3330,9 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                         const sub = u.replace(/^https?:\/\//, '').split('.')[0];
                         if (sub && !subdomains.includes(sub)) subdomains.push(sub);
                     }
-                    for (const sub of subdomains) {
+                    await Promise.all(subdomains.map(async (sub) => {
                         try {
-                            if (await heldByAnotherProject(supabase, sub, id)) { console.warn(`[tweak] Redeploy skipped for ${id}: the stored address is held by another project`); continue; }
+                            if (await heldByAnotherProject(supabase, sub, id)) { console.warn(`[tweak] Redeploy skipped for ${id}: the stored address is held by another project`); return; }
                             const dr = await fetch(`${DEPLOY_SERVER_URL}/deploy`, {
                                 method: 'POST',
                                 headers: deployServerHeaders({ 'Content-Type': 'application/json' }),
@@ -3308,10 +3348,12 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                         } catch (e) {
                             console.error(`[tweak] Redeploy ${sub} failed: ${e.message}`);
                         }
-                    }
+                    }));
                 } catch (e) {
                     console.error(`[tweak] Could not look up project URLs for redeploy: ${e.message}`);
                 }
+                })();
+                await Promise.all([savingRow, redeploying]);
 
                 const result = {
                     type: 'result',
@@ -3323,10 +3365,11 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                     tier: limitCheck.tier,
                     ...allowance(!givenBack),
                     ...(mayNote(req) && normalizeNotes(parsed.notes) && { notes: normalizeNotes(parsed.notes) }),
-                    ...(wantNextSteps && await withTailored(nextStepsPayload(parsed), { projectId: id, bundle: parsed.bundle, used: tweakDescription }))
+                    ...(tailoring && await tailoring)
                 };
                 if (result.nextSteps) { nextStepsHandedOut.set(id, true); appEvents.emit('next_steps_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', count: result.nextSteps.length } }); }
                 if (result.notes) appEvents.emit('notes_sent', { userId, props: { source: tweakSource, build_kind: 'tweak', unchanged: result.notes.unchanged === true } });
+                if (!unchanged) logBestDefault(userId, parsed.notes, { source: tweakSource, build_kind: 'tweak' });
                 if (clientLeft) console.log(`[tweak] Client left before the result for project ${id}; kept for a repeat of the same change`);
                 if (opened) {
                     opened.done = true;
@@ -3337,6 +3380,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 run.finish(result, !clientLeft);
                 change.applied(result.notes);
                 res.write(`data: ${JSON.stringify(result)}\n\n`);
+                appEvents.emit('tweak_timing', { userId, props: { source: tweakSource, ...changeTiming({ startedAt: tweakStartedAt, acceptedAt: tweakTrace.acceptedAt, marks: tweakTrace.marks, resultAt: tweakTrace.resultAt, deliveredAt: Date.now() }) } });
             }
         };
         // Automatic retry (lib/autoRetry.js, AUTO_RETRY_ENABLED, off by default): a change the worker reports as failed, that did not
@@ -3360,7 +3404,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             let again;
             try { again = await dispatch(retryJob.tries); } catch (e) { console.warn(`[tweak] Automatic retry dispatch failed: ${e?.name || 'error'}`); break; }
             if (!again.ok) { console.warn(`[tweak] Automatic retry refused by the worker: HTTP ${again.status}`); break; }
-            tweakTrace = {};
+            tweakTrace = { acceptedAt: Date.now() };
             resultReceived = await proxyWorkerSSE(again, res, { ...tweakSse, trace: tweakTrace, holdError: true, progress });
             // the retry's stream ended with neither a result nor an error (a dropped connection): it may still be running, so no further
             // try and no refund, exactly as for a first try that ended this way
