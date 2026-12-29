@@ -43,6 +43,9 @@ import { OwnerAppLink } from '@/components/project/OwnerAppLink';
 import { useCreatorVisits } from '@/lib/useCreatorVisits';
 import { ownerHref } from '@/lib/visits';
 import { ShareKit } from '@/components/project/ShareKit';
+import { DeckActions } from '@/components/builder/DeckActions';
+import { useModes } from '@/lib/useModes';
+import { slidesErrorKey } from '@/lib/slides';
 import type {
   DomainStatusResponse,
   ForkResponse,
@@ -393,7 +396,7 @@ export default function ProjectBuilderPage() {
               // the build server could not take it: the translated "at capacity" message, not the server's English sentence
               content: event.systemBusy
                 ? `${t('create.build.busyTitle')}. ${ALL_FREE ? t('create.build.busyBodyFree') : t('create.build.busyBody')}`
-                : `Error: ${event.error}`,
+                : slidesErrorKey(event.error) ? t(slidesErrorKey(event.error)!) : `Error: ${event.error}`,
               timestamp: Date.now(),
               kind: 'error',
             });
@@ -484,6 +487,17 @@ export default function ProjectBuilderPage() {
   const [remixError, setRemixError] = useState<string | null>(null);
 
   const isOwner = store.project?.creatorId === user?.id;
+  // A slide deck (Slides mode): asked only while the API has the mode on, and only by the owner (the downloads are theirs).
+  const modes = useModes();
+  const [isDeck, setIsDeck] = useState(false);
+  useEffect(() => {
+    if (!modes.slides || !isOwner || !id) return;
+    let live = true;
+    api.get<{ isDeck?: boolean }>(`/api/projects/${encodeURIComponent(id)}/slides`)
+      .then((r) => { if (live) setIsDeck(r?.isDeck === true); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [modes.slides, isOwner, id]);
   const visits = useCreatorVisits(isOwner ? user?.id : null, `${publishOpenCount}:${store.project?.publishedUrl ?? ''}`);
 
   // Surface a one-time nudge right after a successful generation finishes,
@@ -784,6 +798,10 @@ export default function ProjectBuilderPage() {
               </span>
             )}
           </div>
+
+          {isOwner && isDeck && (
+            <DeckActions className="mt-4" projectId={id} publishedUrl={liveUrl} onPresentFallback={() => setMode('build')} disabled={genStore.isGenerating} />
+          )}
 
           {isOwner && user && <PayBanner projectId={id} reloadKey={panelsReloadKey} />}
 

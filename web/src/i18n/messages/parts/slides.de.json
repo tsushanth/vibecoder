@@ -1,0 +1,30 @@
+{
+  "slides": {
+    "picker": {
+      "app": "App",
+      "slides": "Folien"
+    },
+    "hint": "Wofür ist die Präsentation? Wer wird sie sehen?",
+    "outlineTitle": "Deine Foliengliederung",
+    "build": "Folien erstellen",
+    "present": "Präsentieren",
+    "downloadPptx": "PowerPoint herunterladen",
+    "downloadPdf": "PDF herunterladen",
+    "errors": {
+      "build": "Die Folien konnten nicht erstellt werden. Bitte versuche es erneut.",
+      "change": "Die Änderung konnte nicht auf die Folien angewendet werden. Bitte versuche es erneut.",
+      "pdf": "Das PDF kann gerade nicht erstellt werden. Bitte versuche es erneut.",
+      "notDeck": "Dieses Projekt ist keine Präsentation"
+    },
+    "doc": {
+      "attach": "Dokument anhängen",
+      "hint": "PDF, PowerPoint, Word oder Text. Wir verwenden nur den Text zum Erstellen; die Datei wird nicht gespeichert.",
+      "errors": {
+        "type": "Bitte hänge eine PDF-, PowerPoint- (.pptx), Word- (.docx) oder Textdatei an.",
+        "tooLarge": "Dieses Dokument ist zu groß. Bitte hänge eines unter 10 MB an.",
+        "unreadable": "Das Dokument konnte nicht gelesen werden. Bitte versuche eine andere Datei.",
+        "empty": "In diesem Dokument wurde kein Text gefunden (ein gescanntes PDF enthält keinen). Bitte versuche eine andere Datei."
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "slides": {
+    "picker": {
+      "app": "應用程式",
+      "slides": "投影片"
+    },
+    "hint": "這份簡報有甚麼用途？誰會看到？",
+    "outlineTitle": "你的投影片大綱",
+    "build": "製作投影片",
+    "present": "播放簡報",
+    "downloadPptx": "下載 PowerPoint",
+    "downloadPdf": "下載 PDF",
+    "errors": {
+      "build": "未能製作投影片。請再試一次。",
+      "change": "未能將更改套用到投影片。請再試一次。",
+      "pdf": "現時未能製作 PDF。請再試一次。",
+      "notDeck": "此項目不是投影片簡報"
+    },
+    "doc": {
+      "attach": "附加文件",
+      "hint": "支援 PDF、PowerPoint、Word 或文字檔。我們只會用其中的文字來製作；不會保留檔案。",
+      "errors": {
+        "type": "請附加 PDF、PowerPoint (.pptx)、Word (.docx) 或文字檔。",
+        "tooLarge": "該文件太大。請附加小於 10 MB 的文件。",
+        "unreadable": "未能讀取該文件。請換另一個檔案再試。",
+        "empty": "該文件中找不到文字（掃描的 PDF 沒有文字）。請換另一個檔案再試。"
+      }
+    }
+  }
+}

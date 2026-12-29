@@ -10,6 +10,7 @@ import { LANGUAGE_FIRST, type ChipLocale, type LocaleChip } from '@/lib/localeCh
 import { useChipSets } from '@/lib/useChipSets';
 import { tapOnce } from '@/lib/landingArm';
 import type { ChipPick } from '@/lib/promptSource';
+import { checkSourceFile, MODES_OFF, SOURCE_ACCEPT, sourceErrorKey, type Modes, type OutputType, type SourceDoc } from '@/lib/slides';
 
 const LOCALE_BCP47: Record<string, string> = {
   en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', ja: 'ja-JP',
@@ -43,7 +44,7 @@ function cleanIdeas(list: unknown): Idea[] {
 
 interface PromptInputProps {
   /** `chip` is set only with the language-first flag on: the starter chip the text began as (the page works out chip / edited / typed). */
-  onSubmit: (prompt: string, referenceImage?: string, chip?: ChipPick | null) => void;
+  onSubmit: (prompt: string, referenceImage?: string, chip?: ChipPick | null, extras?: ComposerExtras) => void;
   isGenerating: boolean;
   /** Text to start the composer with (a prompt carried over from the landing page, or the prompt being edited). */
   initialPrompt?: string;
@@ -52,6 +53,17 @@ interface PromptInputProps {
   /** Language-first flag only: the chip behind `initialPrompt`, kept when the person goes back to edit a prompt that began as a chip. */
   initialChip?: ChipPick | null;
   autoFocus?: boolean;
+  /** Which optional modes the API takes (GET /api/projects/modes). Both off: the composer is exactly as before. */
+  modes?: Modes;
+  /** Kept when the person goes back to edit their prompt. */
+  initialOutputType?: OutputType;
+  initialDoc?: SourceDoc;
+}
+
+/** Slides mode and the attached document; only set while the API has the mode on. */
+export interface ComposerExtras {
+  outputType: OutputType;
+  sourceDoc?: SourceDoc;
 }
 
 const QUESTION_STARTERS = [
@@ -80,8 +92,15 @@ function looksOffTopic(prompt: string): boolean {
   return false;
 }
 
-export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImage, initialChip, autoFocus }: PromptInputProps) {
+export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImage, initialChip, autoFocus, modes = MODES_OFF, initialOutputType, initialDoc }: PromptInputProps) {
   const [prompt, setPrompt] = useState(initialPrompt ?? '');
+  const [outputType, setOutputType] = useState<OutputType>(initialOutputType ?? 'app');
+  const [sourceDoc, setSourceDoc] = useState<SourceDoc | undefined>(initialDoc);
+  const [docError, setDocError] = useState<string | null>(null);
+  const docRef = useRef<HTMLInputElement>(null);
+  // a mode the server turned off since is not sent
+  const slides = modes.slides && outputType === 'slides';
+  const doc = modes.sourceDoc ? sourceDoc : undefined;
   const [apiSuggestions, setApiSuggestions] = useState<Idea[]>([]);
   const [referenceImage, setReferenceImage] = useState<string | undefined>(initialImage);
   // Language-first (flag off: never set, never rendered). The chip set for this visitor's language and the chip the text began as.
@@ -151,7 +170,9 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
   function submit() {
     if (!canBuild) return;
     recognitionRef.current?.stop();
-    if (LANGUAGE_FIRST) onSubmit(prompt.trim(), referenceImage, chipRef.current);
+    const extras: ComposerExtras | undefined = slides || doc ? { outputType: slides ? 'slides' : 'app', ...(doc && { sourceDoc: doc }) } : undefined;
+    if (LANGUAGE_FIRST) onSubmit(prompt.trim(), referenceImage, chipRef.current, extras);
+    else if (extras) onSubmit(prompt.trim(), referenceImage, undefined, extras);
     else onSubmit(prompt.trim(), referenceImage);
   }
 
@@ -176,6 +197,27 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
       const base64 = (reader.result as string).split(',')[1];
       setReferenceImage(base64);
     };
+    reader.readAsDataURL(file);
+  }
+
+  /** A document for the build: only its text is used (by the API); checked here for type and size first. */
+  function handleDocUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const bad = checkSourceFile(file.name, file.size);
+    if (bad) {
+      setDocError(t(sourceErrorKey(bad) ?? 'slides.doc.errors.unreadable'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const data = String(reader.result || '').split(',')[1];
+      if (!data) { setDocError(t('slides.doc.errors.unreadable')); return; }
+      setDocError(null);
+      setSourceDoc({ name: file.name, data });
+    };
+    reader.onerror = () => setDocError(t('slides.doc.errors.unreadable'));
     reader.readAsDataURL(file);
   }
 
@@ -250,6 +292,23 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
       <p className="mt-3 max-w-[60ch] text-muted">{t('create.hero.help')}</p>
 
       <form onSubmit={handleSubmit} className="mt-8">
+        {modes.slides && (
+          <div className="mb-3 inline-flex rounded-lg border border-border bg-surface p-1" role="group">
+            {(['app', 'slides'] as const).map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => setOutputType(kind)}
+                aria-pressed={outputType === kind}
+                disabled={isGenerating}
+                className={`min-h-9 rounded-md px-4 text-sm font-medium transition ${outputType === kind ? 'bg-accent text-white' : 'text-muted hover:text-foreground'}`}
+              >
+                {t(`slides.picker.${kind}`)}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* The composer is the one big thing on this screen: input, attachments and Build live in one surface. */}
         <div className="rounded-2xl border border-border bg-card transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10">
           <label htmlFor="create-prompt" className="sr-only">
@@ -261,7 +320,7 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={t('create.composer.placeholder')}
+            placeholder={slides ? t('slides.hint') : t('create.composer.placeholder')}
             maxLength={MAX_CHARS}
             rows={5}
             className="block min-h-[148px] w-full resize-none bg-transparent px-5 pt-5 pb-2 text-[17px] leading-relaxed text-foreground outline-none placeholder:text-subtle sm:min-h-[168px]"
@@ -346,7 +405,47 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
           </div>
         </div>
 
-        {!isGenerating && looksOffTopic(prompt) && (
+        {modes.sourceDoc && (
+          <div className="mt-3">
+            {doc ? (
+              <div className="flex items-center gap-3 rounded-lg border border-border bg-surface p-2 pl-3 pr-1">
+                <svg className="h-5 w-5 shrink-0 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{doc.name}</p>
+                <button
+                  type="button"
+                  onClick={() => { setSourceDoc(undefined); setDocError(null); }}
+                  className={iconButton}
+                  aria-label={`${t('common.remove')}: ${doc.name}`}
+                  title={t('common.remove')}
+                  disabled={isGenerating}
+                >
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => docRef.current?.click()}
+                disabled={isGenerating}
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3.5 text-sm font-medium text-foreground transition hover:bg-surface disabled:opacity-60"
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                </svg>
+                {t('slides.doc.attach')}
+              </button>
+            )}
+            <input ref={docRef} type="file" accept={SOURCE_ACCEPT} className="hidden" onChange={handleDocUpload} />
+            <p className="mt-1.5 text-sm text-muted">{t('slides.doc.hint')}</p>
+            {docError && <p className="mt-1.5 text-sm text-danger" role="alert">{docError}</p>}
+          </div>
+        )}
+
+        {!isGenerating && !slides && looksOffTopic(prompt) && (
           <p className="mt-3 text-sm text-warning">{t('create.composer.offTopic')}</p>
         )}
 

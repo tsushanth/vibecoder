@@ -1,0 +1,30 @@
+{
+  "slides": {
+    "picker": {
+      "app": "App",
+      "slides": "Slides"
+    },
+    "hint": "Para que serve a apresentação? Quem vai vê-la?",
+    "outlineTitle": "Seu roteiro de slides",
+    "build": "Criar slides",
+    "present": "Apresentar",
+    "downloadPptx": "Baixar PowerPoint",
+    "downloadPdf": "Baixar PDF",
+    "errors": {
+      "build": "Não foi possível criar os slides. Tente novamente.",
+      "change": "Não foi possível aplicar a alteração aos slides. Tente novamente.",
+      "pdf": "Não é possível criar o PDF agora. Tente novamente.",
+      "notDeck": "Este projeto não é uma apresentação de slides"
+    },
+    "doc": {
+      "attach": "Anexar um documento",
+      "hint": "PDF, PowerPoint, Word ou texto. Usamos só o texto para criar; o arquivo não é guardado.",
+      "errors": {
+        "type": "Anexe um arquivo PDF, PowerPoint (.pptx), Word (.docx) ou de texto.",
+        "tooLarge": "Esse documento é grande demais. Anexe um com menos de 10 MB.",
+        "unreadable": "Não foi possível ler o documento. Tente outro arquivo.",
+        "empty": "Nenhum texto foi encontrado nesse documento (um PDF digitalizado não tem). Tente outro arquivo."
+      }
+    }
+  }
+}

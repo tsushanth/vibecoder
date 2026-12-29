@@ -1,0 +1,30 @@
+{
+  "slides": {
+    "picker": {
+      "app": "App",
+      "slides": "Slide"
+    },
+    "hint": "A cosa serve la presentazione? Chi la vedrà?",
+    "outlineTitle": "La tua scaletta delle slide",
+    "build": "Crea le slide",
+    "present": "Presenta",
+    "downloadPptx": "Scarica PowerPoint",
+    "downloadPdf": "Scarica PDF",
+    "errors": {
+      "build": "Non è stato possibile creare le slide. Riprova.",
+      "change": "Non è stato possibile applicare la modifica alle slide. Riprova.",
+      "pdf": "Al momento non è possibile creare il PDF. Riprova.",
+      "notDeck": "Questo progetto non è una presentazione"
+    },
+    "doc": {
+      "attach": "Allega un documento",
+      "hint": "PDF, PowerPoint, Word o testo. Usiamo solo il testo per creare; il file non viene conservato.",
+      "errors": {
+        "type": "Allega un file PDF, PowerPoint (.pptx), Word (.docx) o di testo.",
+        "tooLarge": "Il documento è troppo grande. Allegane uno inferiore a 10 MB.",
+        "unreadable": "Non è stato possibile leggere il documento. Prova un altro file.",
+        "empty": "Nel documento non è stato trovato alcun testo (un PDF scansionato non ne contiene). Prova un altro file."
+      }
+    }
+  }
+}
