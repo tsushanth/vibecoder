@@ -25,21 +25,40 @@ export const AUTO_ANSWER_PUSH_MAX_MS = 24 * 60 * 60 * 1000;
 export const SUPERSEDED_REASON = 'QUESTION_SUPERSEDED';
 
 export const askEnabled = (env = process.env) => env.ASK_THEN_BUILD_ENABLED === 'true';
+
+// "Go ahead with the best default" (owner, 29 Dec 2026). Off unless BEST_DEFAULT_ENABLED is exactly "true". When on:
+//   - no build is asked to ask (mayAsk is false for every client); the worker gets bestDefault: true and builds the most likely meaning,
+//     saying what it assumed in the notes ("changed", plus an "assumed" key that the API logs as best_default_used and does not show);
+//   - a vague problem report on a change gets the most likely fix instead of a question back (worker BEST_DEFAULT_DIAGNOSE_RULE);
+//   - a question that is still open (asked before the switch, or by a worker that still asks) is settled after BEST_DEFAULT_TIMEOUT_MS
+//     instead of 30 minutes, logged as question_auto_answered with the option used, exactly as before.
+// Timeout from the data (30 days to 29 Dec, real users): of 99 questions people answered themselves, 86 were answered within 2 minutes,
+// 93 within 3, 95 within 5 and all within 10; median 48 s. 3 minutes keeps 94% of human answers and ends the 30-minute waits.
+export const BEST_DEFAULT_TIMEOUT_MS = 3 * 60 * 1000;
+export const bestDefaultEnabled = (env = process.env) => env.BEST_DEFAULT_ENABLED === 'true';
+/** How long an open question waits before the sweep builds its first option. */
+export function autoAnswerAfterMs(env = process.env) {
+    if (!bestDefaultEnabled(env)) return AUTO_ANSWER_AFTER_MS;
+    const n = Number.parseInt(env.BEST_DEFAULT_TIMEOUT_MS ?? '', 10);
+    return Number.isFinite(n) && n >= 60_000 && n <= AUTO_ANSWER_AFTER_MS ? n : BEST_DEFAULT_TIMEOUT_MS;
+}
+/** The assumption the builder reported with best default on (notes.assumed), cleaned, or null. Logged, never shown on its own. */
+export const assumedFrom = (notes) => clean(notes?.assumed, ASK_LIMITS.result) || null;
 export const autoAnswerEnabled = (env = process.env) => askEnabled(env) && String(env.QUESTION_AUTO_ANSWER || '').toLowerCase() !== 'off';
 
 /**
  * What to do with an open question: 'wait' (not stale yet, or not readable), 'close' (the person started another build after it),
  * or 'build' (build its first option). `state` is the stored build_question; `newer` says whether the creator has a later project.
  */
-export function staleQuestionAction(state, { newer, now = Date.now() } = {}) {
+export function staleQuestionAction(state, { newer, now = Date.now(), afterMs = AUTO_ANSWER_AFTER_MS } = {}) {
     if (!state || typeof state.base !== 'string' || !Array.isArray(state.options) || !state.options[0]?.label) return 'wait';
     const asked = Date.parse(state.askedAt);
-    if (!Number.isFinite(asked) || now - asked < AUTO_ANSWER_AFTER_MS) return 'wait';
+    if (!Number.isFinite(asked) || now - asked < afterMs) return 'wait';
     return newer ? 'close' : 'build';
 }
 export const clientCanAsk = (req) => (Array.isArray(req?.body?.capabilities) && req.body.capabilities.includes('ask')) || req?.query?.ask === '1';
 /** May this build come back as a question? Only for a client that can show one. */
-export const mayAsk = (req, env) => askEnabled(env) && clientCanAsk(req);
+export const mayAsk = (req, env) => askEnabled(env) && !bestDefaultEnabled(env) && clientCanAsk(req);
 
 // Model text shown to the person: one line, no control characters, no links, bounded.
 function clean(v, max) {

@@ -4,7 +4,7 @@ import { staticChecks } from './checks.js';
 import { ASK_FIX_PROMPT, parseAsk, withAskRules } from './ask.js';
 import { EDIT_FORMAT, applyEdits, editProblemCode, parseEdits } from './edits.js';
 import { autoFix, forCheck, whereItIs } from './autofix.js';
-import { ANSWER_RULES, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOTES_AGAIN, NOTES_EDIT_RULE, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNotes, parseReply, NOCHANGE_AGAIN, NOCHANGE_RULES, onlyNotes, parseNoChange } from './collab.js';
+import { ANSWER_RULES, BEST_DEFAULT_DIAGNOSE_RULE, DIAGNOSE_ASK_RULE, DIAGNOSE_RULES, HONEST_RULES, NOTES_AGAIN, NOTES_EDIT_RULE, NOTES_RULES, SCREEN_RULES, diagnosisLeads, parseNotes, parseReply, NOCHANGE_AGAIN, NOCHANGE_RULES, onlyNotes, parseNoChange } from './collab.js';
 
 export const FORMAT = `
 
@@ -40,11 +40,12 @@ const REFUSED_REQUEST = new Set([400, 413, 415, 422]);
  * diagnose: changes only. null: as before. A list (what an automatic run of the current app found, maybe empty) adds the
  * rules about diagnosing a problem report, with those findings as leads.
  * data: null, or { replace: [line, line], rule } (lib/backendplan.js) for a request that asks for accounts or saved data.
+ * bestDefault: a vague problem report gets the most likely fix instead of a question (BEST_DEFAULT_DIAGNOSE_RULE); the rule itself is in `rules`.
  */
-export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false }) {
+export function buildMessages({ rules, kind = 'generate', prompt, existing = null, image = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false, bestDefault = false }) {
     const asEdits = edits && kind !== 'generate';
     const system = `${rules}${asEdits ? EDIT_FORMAT : FORMAT}`;
-    const closing = (base) => [data ? base.replace(data.replace[0], data.replace[1]) : base, screen && SCREEN_RULES, honest && (typeof honest === 'string' ? honest : HONEST_RULES), notes && NOTES_RULES, notes && kind !== 'generate' && NOTES_EDIT_RULE, answer && ANSWER_RULES, kind !== 'generate' && diagnose && DIAGNOSE_RULES, kind !== 'generate' && diagnose && answer && DIAGNOSE_ASK_RULE, kind !== 'generate' && nochange && NOCHANGE_RULES, data?.rule].filter(Boolean).join('\n');
+    const closing = (base) => [data ? base.replace(data.replace[0], data.replace[1]) : base, screen && SCREEN_RULES, honest && (typeof honest === 'string' ? honest : HONEST_RULES), notes && NOTES_RULES, notes && kind !== 'generate' && NOTES_EDIT_RULE, answer && ANSWER_RULES, kind !== 'generate' && diagnose && DIAGNOSE_RULES, kind !== 'generate' && diagnose && answer && (bestDefault ? BEST_DEFAULT_DIAGNOSE_RULE : DIAGNOSE_ASK_RULE), kind !== 'generate' && nochange && NOCHANGE_RULES, data?.rule].filter(Boolean).join('\n');
     if (kind === 'generate') {
         const buildRules = closing(ask ? withAskRules(BUILD_RULES) : BUILD_RULES);
         const text = `Create a complete web application for this user request: "${String(prompt).trim()}"${image ? IMAGE_NOTE : ''}\n\nRead the project rules above carefully.\n\n${buildRules}`;
@@ -163,8 +164,8 @@ export const ranOutOfTime = (r) => r?.cause === 'timeout' || (r?.attempts || [])
  * With ask:true a new app may instead return { ok:true, question, ... } with no files (lib/ask.js).
  * timeouts: { model: ms } per-call time limit for that model (draft and repair). A model not listed keeps the client default (150 s).
  */
-export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false, fallbackMinMs = 0, timeouts = null }) {
-    const mayAsk = ask && kind === 'generate';
+export async function generateApp({ prompt, kind = 'generate', existing = null, llm, models, rules, check = staticChecks, scan = null, maxFixPasses = 1, deadlineMs = 480000, maxCalls = 4, now = () => Date.now(), image = null, visionModels = null, ask = false, honest = false, screen = false, notes = false, answer = false, diagnose = null, nochange = false, data = null, edits = false, fallbackMinMs = 0, timeouts = null, bestDefault = false }) {
+    const mayAsk = ask && kind === 'generate' && !bestDefault; // best default: never a question
     const maySayNoChange = nochange && kind !== 'generate';
     const attempts = [];
     let costUsd = 0;
@@ -183,7 +184,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
         const startedAt = now();
         const callMs = timeouts?.[model] > 0 ? { timeoutMs: timeouts[model] } : {}; // a slow model's whole reply fits in one call
         let sentImage = image && (kind === 'generate' || kind === 'tweak') && visionModels?.has(model) ? image : null;
-        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits });
+        let messages = buildMessages({ rules, kind, prompt, existing, image: sentImage, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits, bestDefault });
         let res;
         try {
             calls += 1;
@@ -195,7 +196,7 @@ export async function generateApp({ prompt, kind = 'generate', existing = null, 
                 // (nothing was generated, so this does not count against the call limit)
                 attempts.push({ model, cause: 'picture_refused', error: String(e.message).slice(0, 120) });
                 sentImage = null;
-                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits });
+                messages = buildMessages({ rules, kind, prompt, existing, ask: mayAsk, honest, screen, notes, answer, diagnose, data, edits, bestDefault });
                 res = await llm.chat({ model, messages, deadline, retryTimeouts, retryMinMs: fallbackMinMs, ...callMs });
             }
         } catch (e) {
