@@ -278,9 +278,6 @@ test('off switch, other channels and a refused dispatch', async () => {
     process.env.QUESTION_AUTO_ANSWER = 'off';
     try { assert.deepEqual(await sweepAt(HOUR), { built: 0, closed: 0 }); } finally { delete process.env.QUESTION_AUTO_ANSWER; }
     assert.equal(rows.get(a.id).status, 'question');
-    rows.get(a.id).source_channel = 'telegram';
-    assert.deepEqual(await sweepAt(HOUR), { built: 0, closed: 0 }, 'only Android questions');
-    rows.get(a.id).source_channel = 'android';
     worker = () => new Response('{}', { status: 503 });
     assert.equal((await sweepAt(HOUR)).built, 1);
     await until(() => rows.get(a.id).status === 'failed');
@@ -430,4 +427,23 @@ test('best default on: the builder\'s assumption is logged (length only) and not
     const [used] = named('best_default_used');
     assert.equal(used.props.assumed, true); assert.equal(used.props.assumption_chars, notes.assumed.length); assert.equal(used.props.build_kind, 'new');
     assert.ok(!JSON.stringify(used).includes('checklist'), 'the sentence itself is not stored in events');
+});
+
+test('Telegram and web questions are settled too: built quietly (no push, no "Tap to change it"), or closed when a later build exists', async () => {
+    const t = await asked(newUser(), { headers: {}, caps: { capabilities: ['ask'] } });
+    rows.get(t.id).source_channel = 'telegram';
+    const n = sent.length;
+    assert.deepEqual(await sweepAt(31 * 60_000), { built: 1, closed: 0 });
+    await until(() => sent.length > n);
+    assert.equal(sent.at(-1).projectId, t.id);
+    assert.equal(new URL(sent.at(-1).callbackUrl).search, '?quiet=1', 'no Android push wording for a Telegram question');
+    assert.equal(rows.get(t.id).build_question.autoFresh, undefined, 'no "Tap to change it" notice off Android');
+    await settle();
+    assert.equal(named('question_auto_answered').at(-1).props.source, 'telegram');
+    // a web question followed by another build of the same person is closed
+    const w = await asked();
+    rows.get(w.id).source_channel = 'web';
+    await generate(w.userId); // a later build
+    assert.deepEqual(await sweepAt(31 * 60_000), { built: 0, closed: 1 });
+    assert.equal(rows.get(w.id).status, 'failed'); assert.equal(rows.get(w.id).error_reason, 'QUESTION_SUPERSEDED');
 });

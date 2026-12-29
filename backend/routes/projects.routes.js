@@ -254,7 +254,49 @@ function reportPreviewFailure(path, why) {
  * version chip had nothing to count after a first build. Skipped when the project already has a repo. Never throws: a failure is
  * logged and reported (flow repo_init_failed) and the build stays as it is; the first change makes the repo then, as before.
  */
-export async function linkProjectRepo(projectId, bundle, path) {
+// Repo links running in this process, by project: a change that arrives while one runs waits for it instead of making a second repo
+// with the same name, which fails (git push to a repo that already has a commit) and used to fail the change with a 500.
+const repoLinks = new Map();
+export function linkProjectRepo(projectId, bundle, path) {
+    const running = repoLinks.get(projectId);
+    if (running) return running;
+    const p = linkProjectRepoOnce(projectId, bundle, path).finally(() => { if (repoLinks.get(projectId) === p) repoLinks.delete(projectId); });
+    repoLinks.set(projectId, p);
+    return p;
+}
+
+/** The project's recorded repo name, read again up to `tries` times `everyMs` apart (another machine or call may be recording it). */
+export async function waitForRecordedRepo(projectId, { tries = 10, everyMs = 1500, db = supabase } = {}) {
+    for (let i = 0; i < tries; i++) {
+        try {
+            const { data } = await db.from('projects').select('github_repo').eq('id', projectId).maybeSingle();
+            if (data?.github_repo) return data.github_repo;
+        } catch { /* read again */ }
+        if (i < tries - 1) await new Promise((r) => setTimeout(r, everyMs));
+    }
+    return null;
+}
+
+/**
+ * The repo a change works on, for a project whose row had none. A link already running here (the build's own, right after "ready") is
+ * waited for. Otherwise the repo is made now, as before; if that fails because the build's link made it meanwhile (on this or another
+ * machine), the name it recorded is used. Returns { repoName } or { failed: true, status }.
+ */
+export async function repoForChange(projectId, bundle, { init, wait = waitForRecordedRepo } = {}) {
+    const running = repoLinks.get(projectId);
+    if (running) {
+        const linked = await running;
+        if (linked?.repoName) return { repoName: linked.repoName };
+        const recorded = await wait(projectId, { tries: 1 });
+        if (recorded) return { repoName: recorded };
+    }
+    const made = await init();
+    if (made.repoName) return made;
+    const recorded = await wait(projectId);
+    return recorded ? { repoName: recorded, waited: true } : made;
+}
+
+async function linkProjectRepoOnce(projectId, bundle, path) {
     try {
         const { data: row, error: readErr } = await supabase.from('projects').select('github_repo').eq('id', projectId).maybeSingle();
         if (readErr && readErr.code !== 'PGRST116') throw new Error(`read ${readErr.code || 'error'}`);
@@ -1805,8 +1847,10 @@ export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, 
     try {
         const afterMs = autoAnswerAfterMs(); // 30 minutes, or BEST_DEFAULT_TIMEOUT_MS (3 minutes) with the best default on
         const cutoff = new Date(now() - afterMs).toISOString();
-        const { data, error } = await db.from('projects').select('id, creator_id, created_at, build_question')
-            .eq('status', 'question').eq('source_channel', 'android').lt('created_at', cutoff).order('created_at', { ascending: true }).limit(limit);
+        // Every channel (29 Dec 2026: Telegram and web questions were never settled, 8 of 18 stuck in 30 days). Only Android has an
+        // approved "built the first option" message; other channels are built quietly (no push, no chat message).
+        const { data, error } = await db.from('projects').select('id, creator_id, created_at, build_question, source_channel')
+            .eq('status', 'question').lt('created_at', cutoff).order('created_at', { ascending: true }).limit(limit);
         if (error || !Array.isArray(data)) return done;
         for (const row of data) {
             const state = row.build_question;
@@ -1814,7 +1858,9 @@ export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, 
             if (later.error) continue;
             const action = staleQuestionAction(state, { newer: (later.data || []).some((p) => p.id !== row.id), now: now(), afterMs });
             if (action === 'wait') continue;
-            const props = { source: 'android', option_count: state.options.length, count: state.round };
+            const channel = row.source_channel || 'android';
+            const android = channel === 'android';
+            const props = { source: channel, option_count: state.options.length, count: state.round };
             const stamp = new Date(now()).toISOString();
             if (action === 'close') {
                 const closed = await db.from('projects').update({ status: 'failed', error_reason: SUPERSEDED_REASON, build_question: { ...state, closedAt: stamp }, updated_at: stamp })
@@ -1826,16 +1872,16 @@ export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, 
             }
             const waited = now() - Date.parse(state.askedAt);
             const waitedLong = now() - Date.parse(state.askedAt) > AUTO_ANSWER_PUSH_MAX_MS;
-            const next = { ...answeredState(state, { option: 0 }), autoAnsweredAt: stamp, ...(!waitedLong && { autoFresh: true }) };
+            const next = { ...answeredState(state, { option: 0 }), autoAnsweredAt: stamp, ...(!waitedLong && android && { autoFresh: true }) };
             const claim = await db.from('projects').update({ status: 'building', build_question: next, created_at: stamp, updated_at: stamp })
                 .eq('id', row.id).eq('status', 'question').select('id');
             if (claim.error || !claim.data?.length) continue; // answered a moment ago
             done.built++;
             const prompt = composePrompt(next);
             progressStart(row.id);
-            buildEvents.buildStarted({ projectId: row.id, userId: row.creator_id, source: 'android', prompt, kind: 'answer' });
+            buildEvents.buildStarted({ projectId: row.id, userId: row.creator_id, source: channel, prompt, kind: 'answer' });
             appEvents.emit('question_auto_answered', { userId: row.creator_id, props: { ...props, option_index: 0, duration_ms: waited, ...(bestDefaultEnabled() && { best_default: true }) } });
-            const quiet = waitedLong ? '?quiet=1' : '?auto=1'; // auto: the ready push says the first option was built (autoNoticeText)
+            const quiet = waitedLong || !android ? '?quiet=1' : '?auto=1'; // auto: the ready push says the first option was built (autoNoticeText)
             const workerBody = {
                 prompt, userId: row.creator_id, framework: 'react', stream: false, projectId: row.id, callbackSecret: WORKER_SECRET, ...bestDefaultField(),
                 callbackUrl: `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${row.id}/build-complete${quiet}`,
@@ -3086,45 +3132,38 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
 
         if (!repoName) {
             console.log(`[tweak] No repo exists, initializing for project ${id}`);
-
-            try {
-                const initResponse = await fetch(`${WORKER_URL}/init-repo`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-worker-secret': WORKER_SECRET
-                    },
-                    body: JSON.stringify({
-                        projectId: id,
-                        bundle: project.bundle,
-                    }),
-                    signal: AbortSignal.timeout(120000)
-                });
-
-                if (!initResponse.ok) {
-                    const err = await initResponse.json().catch(() => ({}));
-                    console.error(`[tweak] Repo init failed: ${err.error || initResponse.status}`);
-                    await cost.release(); // nothing was started
-                    refuse(res, 'repo_init_failed', initResponse.status);
-                    return res.status(500).json({ error: 'Failed to initialize project repository' });
+            // The build links its repo just after it reads as ready; a change sent in those seconds waits for that link (repoForChange).
+            const init = async () => {
+                try {
+                    const initResponse = await fetch(`${WORKER_URL}/init-repo`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET },
+                        body: JSON.stringify({ projectId: id, bundle: project.bundle }),
+                        signal: AbortSignal.timeout(120000)
+                    });
+                    if (!initResponse.ok) {
+                        const err = await initResponse.json().catch(() => ({}));
+                        console.error(`[tweak] Repo init failed: ${err.error || initResponse.status}`);
+                        return { failed: true, status: initResponse.status };
+                    }
+                    const initData = await initResponse.json();
+                    return initData?.repoName ? { repoName: initData.repoName } : { failed: true, status: 'no_name' };
+                } catch (initErr) {
+                    console.error(`[tweak] Repo init exception:`, initErr.message);
+                    return { failed: true, status: initErr?.name };
                 }
-
-                const initData = await initResponse.json();
-                repoName = initData.repoName;
-
-                // Save repo name to DB
-                await supabase
-                    .from('projects')
-                    .update({ github_repo: repoName })
-                    .eq('id', id);
-
-                console.log(`[tweak] Repo initialized: ${repoName}`);
-            } catch (initErr) {
-                console.error(`[tweak] Repo init exception:`, initErr.message);
+            };
+            const got = await repoForChange(id, project.bundle, { init });
+            if (!got.repoName) {
                 await cost.release(); // no change was started
-                refuse(res, 'repo_init_failed', initErr?.name);
+                refuse(res, 'repo_init_failed', got.status);
                 return res.status(500).json({ error: 'Failed to initialize project repository' });
             }
+            repoName = got.repoName;
+            if (got.waited) console.log(`[tweak] Using the repo the build recorded: ${repoName}`);
+            // Save repo name to DB (only where none was recorded meanwhile)
+            await supabase.from('projects').update({ github_repo: repoName }).eq('id', id).is('github_repo', null);
+            console.log(`[tweak] Repo ready: ${repoName}`);
         }
 
         // 4. Record usage for subscription tracking
