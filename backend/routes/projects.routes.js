@@ -1837,12 +1837,13 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
     }
 });
 
-// Android questions nobody answered (lib/askFlow.js AUTO_ANSWER_AFTER_MS): the person's latest one is built with its first option, the
+// Questions nobody answered, on every channel (lib/askFlow.js AUTO_ANSWER_AFTER_MS): the person's latest one is built with its first option, the
 // same build a tap on it starts; an older one, followed by another build of theirs, is closed (status failed, reason QUESTION_SUPERSEDED,
 // no build_failed event: nothing failed). A backlog question (older than a day) is built without the "ready" push. At most `limit` rows
-// per run. Never throws. Returns { built, closed }.
-export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, db = supabase } = {}) {
-    const done = { built: 0, closed: 0 };
+// and `maxBuilds` builds per run; a worker that is full or unreachable leaves the question open for the next run (deferred). Never
+// throws. Returns { built, closed, deferred }.
+export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, maxBuilds = 1, db = supabase } = {}) {
+    const done = { built: 0, closed: 0, deferred: 0 };
     if (!autoAnswerEnabled()) return done;
     try {
         const afterMs = autoAnswerAfterMs(); // 30 minutes, or BEST_DEFAULT_TIMEOUT_MS (3 minutes) with the best default on
@@ -1873,28 +1874,43 @@ export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, 
             const waited = now() - Date.parse(state.askedAt);
             const waitedLong = now() - Date.parse(state.askedAt) > AUTO_ANSWER_PUSH_MAX_MS;
             const next = { ...answeredState(state, { option: 0 }), autoAnsweredAt: stamp, ...(!waitedLong && android && { autoFresh: true }) };
+            if (done.built >= maxBuilds) continue; // one build per run (closing still goes on): the worker has 2 slots, and people building right now come first
             const claim = await db.from('projects').update({ status: 'building', build_question: next, created_at: stamp, updated_at: stamp })
                 .eq('id', row.id).eq('status', 'question').select('id');
             if (claim.error || !claim.data?.length) continue; // answered a moment ago
-            done.built++;
             const prompt = composePrompt(next);
             progressStart(row.id);
-            buildEvents.buildStarted({ projectId: row.id, userId: row.creator_id, source: channel, prompt, kind: 'answer' });
-            appEvents.emit('question_auto_answered', { userId: row.creator_id, props: { ...props, option_index: 0, duration_ms: waited, ...(bestDefaultEnabled() && { best_default: true }) } });
             const quiet = waitedLong || !android ? '?quiet=1' : '?auto=1'; // auto: the ready push says the first option was built (autoNoticeText)
             const workerBody = {
                 prompt, userId: row.creator_id, framework: 'react', stream: false, projectId: row.id, callbackSecret: WORKER_SECRET, ...bestDefaultField(),
                 callbackUrl: `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${row.id}/build-complete${quiet}`,
+            };
+            const started = () => {
+                done.built++;
+                buildEvents.buildStarted({ projectId: row.id, userId: row.creator_id, source: channel, prompt, kind: 'answer' });
+                appEvents.emit('question_auto_answered', { userId: row.creator_id, props: { ...props, option_index: 0, duration_ms: waited, ...(bestDefaultEnabled() && { best_default: true }) } });
+            };
+            // The worker is full or unreachable (29 Dec 2026: 5 builds sent at once to a 2-slot worker, 2 failed with 429).
+            // Nothing started, so the question goes back to open, unchanged, and the next run tries again. Not a failed build.
+            const reopen = async (why) => {
+                buildProgress.delete(row.id);
+                const back = await db.from('projects').update({ status: 'question', build_question: state, created_at: row.created_at, updated_at: stamp })
+                    .eq('id', row.id).eq('status', 'building').select('id');
+                if (back.error || !back.data?.length) { started(); await failed({ phase: 'auto_answer_reopen', why }); return; }
+                done.deferred++;
+                console.warn(`[auto-answer] worker could not take ${row.id} (${why}); question kept open for the next run`);
             };
             const failed = (info) => markProjectFailed(db, row.id, FAIL_CLASS.DISPATCH_ERROR, { path: 'auto_answer', ...info }).catch(() => {});
             try {
                 const workerRes = await fetchWorkerWithRetry(`${WORKER_URL}/generate`, {
                     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET }, body: JSON.stringify(workerBody),
                 }, { attempts: 3, timeoutMs: 15000, baseDelayMs: 1000, label: 'auto-answer-dispatch' });
-                if (workerRes.ok) progressAccepted(row.id);
-                else { if (CANNOT_TAKE.has(workerRes.status)) notTaken.set(row.id, true); await failed({ phase: 'auto_answer_dispatch_http', httpStatus: workerRes.status }); }
+                if (workerRes.ok) { started(); progressAccepted(row.id); }
+                else if (CANNOT_TAKE.has(workerRes.status)) { await reopen(`http ${workerRes.status}`); break; }
+                else { started(); await failed({ phase: 'auto_answer_dispatch_http', httpStatus: workerRes.status }); }
             } catch (err) {
-                if (isRejectedDispatch(err)) notTaken.set(row.id, true);
+                if (isRejectedDispatch(err)) { await reopen(err?.name || 'refused'); break; }
+                started();
                 await failed({ phase: 'auto_answer_dispatch', errorName: err?.name });
             }
         }
