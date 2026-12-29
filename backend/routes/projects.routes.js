@@ -1,4 +1,4 @@
-import { changeEffortFor, speedProps } from '../lib/changeSpeed.js';
+import { changeSpeedFields, speedProps } from '../lib/changeSpeed.js';
 import { wantsSlides, SLIDES_OUTLINE_SYSTEM, outlineFrom } from '../lib/slides.js';
 import { sourceDocEnabled, extractSourceText, withSourceText } from '../lib/sourceDoc.js';
 import { clientIp } from '../lib/clientIp.js';
@@ -3249,7 +3249,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         const wantNextSteps = mayNextSteps(req) && await suggestionPrefs.allowed(userId, id);
         if (wantNextSteps) tailoredSteps.prepare({ projectId: id, bundle: project.bundle }); // chips written while the change runs
         // CHANGE_EFFORT (lib/changeSpeed.js): the reasoning effort the model is asked to spend on this change; unset: as before
-        const effort = await changeEffortFor({ isInternal: async () => (await supabase.from('users').select('is_internal').eq('user_id', userId).maybeSingle())?.data?.is_internal === true });
+        const speedFields = await changeSpeedFields({ isInternal: async () => (await supabase.from('users').select('is_internal').eq('user_id', userId).maybeSingle())?.data?.is_internal === true }); // CHANGE_EDIT_REPAIRS too
         let workerResponse;
         const dispatch = (attempt = 1) => fetch(`${WORKER_URL}/tweak`, {
             method: 'POST',
@@ -3269,7 +3269,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
                 ...(mayAnswerHere && { answer: true }),
                 ...(mayChangeNothing && { nochange: true }),
                 ...bestDefaultField(), // a vague problem report gets the most likely fix, not a question back
-                ...(effort && { effort }),
+                ...speedFields,
                 ...(attempt > 1 && { retryAttempt: attempt - 1 }) // an automatic retry: the worker starts with another model (lib/autoRetry.js)
             }),
             signal: AbortSignal.timeout(600000)

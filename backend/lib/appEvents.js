@@ -305,6 +305,7 @@ const PROP_VALIDATORS = Object.freeze({
     fixes: intIn(0, 20),
     edit_mode: oneOf(['applied', 'fallback', 'whole']),
     effort: oneOf(['low', 'medium']),
+    edit_repairs: bool,
 });
 export const PROP_KEYS = Object.freeze(Object.keys(PROP_VALIDATORS));
 

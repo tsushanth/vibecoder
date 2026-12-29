@@ -42,7 +42,7 @@ before(async () => {
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
 const log = console.log, warn = console.warn, error = console.error;
-beforeEach(() => { events = []; deploys = []; tweakBodies = []; internal = false; delete process.env.BEST_DEFAULT_ENABLED; delete process.env.CHANGE_EFFORT; console.log = console.warn = console.error = () => {}; });
+beforeEach(() => { events = []; deploys = []; tweakBodies = []; internal = false; delete process.env.BEST_DEFAULT_ENABLED; delete process.env.CHANGE_EFFORT; delete process.env.CHANGE_EDIT_REPAIRS; console.log = console.warn = console.error = () => {}; });
 test.afterEach(() => { Object.assign(console, { log, warn, error }); });
 
 async function tweak(words) {
@@ -94,6 +94,20 @@ test('CHANGE_EFFORT: unset sends nothing; low goes with every change; internal:l
     process.env.CHANGE_EFFORT = 'high';
     await tweak('e');
     assert.equal('effort' in tweakBodies.at(-1), false, 'an unknown value is off');
+});
+
+test('CHANGE_EDIT_REPAIRS: unset sends nothing; on for every change; internal only for internal accounts', async () => {
+    await tweak('a');
+    assert.equal('editRepairs' in tweakBodies.at(-1), false);
+    process.env.CHANGE_EDIT_REPAIRS = 'on';
+    await tweak('b');
+    assert.equal(tweakBodies.at(-1).editRepairs, true);
+    process.env.CHANGE_EDIT_REPAIRS = 'internal';
+    await tweak('c');
+    assert.equal('editRepairs' in tweakBodies.at(-1), false);
+    internal = true; process.env.CHANGE_EFFORT = 'internal:low';
+    await tweak('d');
+    assert.equal(tweakBodies.at(-1).editRepairs, true); assert.equal(tweakBodies.at(-1).effort, 'low');
 });
 
 test('changeTiming: pure split of the marks', () => {
