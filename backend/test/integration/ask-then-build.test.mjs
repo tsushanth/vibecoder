@@ -231,9 +231,9 @@ const age = (id, ms) => { const r = rows.get(id); const t = (iso) => new Date(Da
 test('a question left open for 30 minutes is built with its first option, in the same project, once', async () => {
     const { id, userId } = await asked();
     assert.equal(rows.get(id).source_channel, 'android');
-    assert.deepEqual(await sweepAt(10 * 60_000), { built: 0, closed: 0 }, 'not before 30 minutes');
+    assert.deepEqual(await sweepAt(10 * 60_000), { built: 0, closed: 0, deferred: 0 }, 'not before 30 minutes');
     const n = sent.length;
-    assert.deepEqual(await sweepAt(31 * 60_000), { built: 1, closed: 0 });
+    assert.deepEqual(await sweepAt(31 * 60_000), { built: 1, closed: 0, deferred: 0 });
     await until(() => sent.length > n);
     const body = sent.at(-1);
     assert.equal(body.projectId, id); assert.equal(body.userId, userId);
@@ -245,7 +245,7 @@ test('a question left open for 30 minutes is built with its first option, in the
     const [auto] = named('question_auto_answered');
     assert.equal(auto.props.option_index, 0); assert.equal(auto.props.option_count, 2); assert.ok(auto.props.duration_ms >= 30 * 60_000);
     assert.equal(named('build_started').at(-1).props.build_kind, 'answer');
-    assert.deepEqual(await sweepAt(40 * 60_000), { built: 0, closed: 0 }, 'settled once');
+    assert.deepEqual(await sweepAt(40 * 60_000), { built: 0, closed: 0, deferred: 0 }, 'settled once');
     // the person can still not answer it twice: the question is gone
     assert.equal((await post(`/api/projects/${id}/answer`, { userId, option: 1, round: 1 }, ANDROID_NEW.headers)).status, 409);
 });
@@ -256,7 +256,7 @@ test('an older question followed by another build of the same person is closed, 
     age(first.id, 5 * 60_000); // they tapped "Edit prompt" and sent it again a few minutes later
     const second = await asked(userId);
     const n = sent.length;
-    assert.deepEqual(await sweepAt(31 * 60_000), { built: 1, closed: 1 });
+    assert.deepEqual(await sweepAt(31 * 60_000), { built: 1, closed: 1, deferred: 0 });
     assert.equal(rows.get(first.id).status, 'failed'); assert.equal(rows.get(first.id).error_reason, 'QUESTION_SUPERSEDED');
     assert.equal(rows.get(second.id).status, 'building');
     await until(() => sent.length > n);
@@ -276,11 +276,40 @@ test('a backlog question (older than a day) is built without the ready push', as
 test('off switch, other channels and a refused dispatch', async () => {
     const a = await asked();
     process.env.QUESTION_AUTO_ANSWER = 'off';
-    try { assert.deepEqual(await sweepAt(HOUR), { built: 0, closed: 0 }); } finally { delete process.env.QUESTION_AUTO_ANSWER; }
+    try { assert.deepEqual(await sweepAt(HOUR), { built: 0, closed: 0, deferred: 0 }); } finally { delete process.env.QUESTION_AUTO_ANSWER; }
     assert.equal(rows.get(a.id).status, 'question');
-    worker = () => new Response('{}', { status: 503 });
+    // the worker is full: nothing started, so the question stays open, unchanged, for the next run; no failed build
+    const before = structuredClone(rows.get(a.id));
+    await settle();
+    const counts = () => [named('build_failed').length, named('question_auto_answered').length, named('build_started').filter((e) => e.props.build_kind === 'answer').length];
+    const was = counts();
+    worker = () => new Response('{}', { status: 429 });
+    assert.deepEqual(await sweepAt(HOUR), { built: 0, closed: 0, deferred: 1 });
+    assert.equal(rows.get(a.id).status, 'question');
+    assert.deepEqual(rows.get(a.id).build_question, before.build_question); assert.equal(rows.get(a.id).created_at, before.created_at);
+    await settle();
+    assert.deepEqual(counts(), was, 'nothing started, nothing failed');
+    // room again: built on the next run
+    worker = () => new Response('{}', { status: 202 });
+    assert.deepEqual(await sweepAt(HOUR), { built: 1, closed: 0, deferred: 0 });
+    assert.equal(rows.get(a.id).status, 'building');
+    // a real refusal (not "busy") is still a failed build
+    const b = await asked();
+    worker = () => new Response('{}', { status: 400 });
     assert.equal((await sweepAt(HOUR)).built, 1);
-    await until(() => rows.get(a.id).status === 'failed');
+    await until(() => rows.get(b.id).status === 'failed');
+});
+
+test('one auto-build per run, so open questions never fill the worker; closing still goes on', async () => {
+    const a = await asked(); const b = await asked(); const c = await asked();
+    const n = sent.length;
+    assert.deepEqual(await sweepAt(HOUR), { built: 1, closed: 0, deferred: 0 });
+    await settle();
+    assert.equal(sent.length, n + 1);
+    assert.deepEqual([a, b, c].map((x) => rows.get(x.id).status), ['building', 'question', 'question'], 'oldest first');
+    assert.deepEqual(await sweepAt(HOUR), { built: 1, closed: 0, deferred: 0 });
+    assert.deepEqual(await sweepAt(HOUR), { built: 1, closed: 0, deferred: 0 });
+    assert.equal(rows.get(c.id).status, 'building');
 });
 
 test('a fresh auto-built app shows the notice and its question; the person can switch to another option once, in the same project', async () => {
@@ -397,9 +426,9 @@ test('best default on: no client is asked to ask; every build goes ahead and the
 test('best default on: a question already open is built with its first option after 3 minutes (not 30), and that is logged', async () => {
     const { id } = await asked(); // asked while the switch was off
     process.env.BEST_DEFAULT_ENABLED = 'true';
-    assert.deepEqual(await sweepAt(2 * 60_000), { built: 0, closed: 0 }, 'not before 3 minutes');
+    assert.deepEqual(await sweepAt(2 * 60_000), { built: 0, closed: 0, deferred: 0 }, 'not before 3 minutes');
     const n = sent.length;
-    assert.deepEqual(await sweepAt(3 * 60_000 + 5000), { built: 1, closed: 0 });
+    assert.deepEqual(await sweepAt(3 * 60_000 + 5000), { built: 1, closed: 0, deferred: 0 });
     await until(() => sent.length > n);
     assert.equal(sent.at(-1).projectId, id); assert.equal(sent.at(-1).bestDefault, true);
     assert.ok(sent.at(-1).prompt.includes('The person chose: Checklist'), 'the default used is the first option, as before');
@@ -433,7 +462,7 @@ test('Telegram and web questions are settled too: built quietly (no push, no "Ta
     const t = await asked(newUser(), { headers: {}, caps: { capabilities: ['ask'] } });
     rows.get(t.id).source_channel = 'telegram';
     const n = sent.length;
-    assert.deepEqual(await sweepAt(31 * 60_000), { built: 1, closed: 0 });
+    assert.deepEqual(await sweepAt(31 * 60_000), { built: 1, closed: 0, deferred: 0 });
     await until(() => sent.length > n);
     assert.equal(sent.at(-1).projectId, t.id);
     assert.equal(new URL(sent.at(-1).callbackUrl).search, '?quiet=1', 'no Android push wording for a Telegram question');
@@ -444,6 +473,6 @@ test('Telegram and web questions are settled too: built quietly (no push, no "Ta
     const w = await asked();
     rows.get(w.id).source_channel = 'web';
     await generate(w.userId); // a later build
-    assert.deepEqual(await sweepAt(31 * 60_000), { built: 0, closed: 1 });
+    assert.deepEqual(await sweepAt(31 * 60_000), { built: 0, closed: 1, deferred: 0 });
     assert.equal(rows.get(w.id).status, 'failed'); assert.equal(rows.get(w.id).error_reason, 'QUESTION_SUPERSEDED');
 });
