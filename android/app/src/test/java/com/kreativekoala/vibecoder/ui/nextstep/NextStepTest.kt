@@ -75,4 +75,21 @@ class NextStepTest {
         assertEquals(ProjectCategory.SITES, classifyText("A portfolio website for my photography"))
         assertEquals(ProjectCategory.TOOLS, classifyText("A tip calculator"))
     }
+
+    @Test
+    fun `planned publish name is the same for the same project every time it is drawn`() {
+        val id = "3f2b6c1e-9a4d-4c3b-8e7f-1234567890ab"
+        val first = NextStepSubdomain.forProject("A 6-slide pitch for my bakery", id)
+        repeat(20) { assertEquals(first, NextStepSubdomain.forProject("A 6-slide pitch for my bakery", id)) }
+        assertTrue(first.startsWith("a-6-slide-pitch-"))
+        assertTrue(Regex("^[a-z0-9][a-z0-9-]{1,27}[a-z0-9]$").matches(first))
+    }
+
+    @Test
+    fun `planned publish name differs between projects and is random before there is a project`() {
+        val names = (1..50).map { NextStepSubdomain.forProject("timer", "00000000-0000-4000-8000-0000000000%02d".format(it)) }.toSet()
+        assertTrue(names.size > 40)
+        val noId = NextStepSubdomain.forProject("timer", null)
+        assertTrue(noId.startsWith("timer-") && noId.length == "timer-".length + 4)
+    }
 }

@@ -95,6 +95,18 @@ object NextStepSubdomain {
         val tail = (1..4).map { TAIL_ALPHABET[random.nextInt(TAIL_ALPHABET.length)] }.joinToString("")
         return "$base-$tail"
     }
+
+    /**
+     * The name shown before publishing a saved project: the same for the same project every time, so the link on the card does not
+     * change when the screen is drawn again (opening Present or the preview and coming back, a change, a restart). The tail comes from
+     * a hash of [projectId]; with no id yet it is random. A taken name is still retried with [candidate].
+     */
+    fun forProject(text: String, projectId: String?): String {
+        if (projectId.isNullOrBlank()) return candidate(text)
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(projectId.toByteArray(Charsets.UTF_8))
+        val seed = digest.take(8).fold(0L) { acc, b -> (acc shl 8) or (b.toLong() and 0xFF) }
+        return candidate(text, Random(seed))
+    }
 }
 
 /** When the in-app reminder to tweak the first app is due: the day after, once, and only while nothing was tweaked. */

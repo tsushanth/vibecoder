@@ -492,12 +492,17 @@ fun ProjectDetailScreen(
                     }
 
                     // Next step: Publish it (one tap) then Tweak it (ideas for this kind of app), until the app has been changed once.
-                    if (liveUrl == null || project.tweakCount == 0) {
+                    // A deck gets the Publish part only: the tweak ideas are written for apps ("Add a clear button and a dark mode").
+                    // The same SlidesViewModel as the deck buttons above (one per screen), so no second request.
+                    val slidesVm: com.kreativekoala.vibecoder.ui.apps.slides.SlidesViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+                    val isDeck = slidesVm.controller.state.collectAsState().value.isDeck
+                    if (liveUrl == null || (project.tweakCount == 0 && !isDeck)) {
                         Spacer(modifier = Modifier.height(12.dp))
                         val category = remember(project.id) { com.kreativekoala.vibecoder.ui.browse.classify(project) }
                         if (liveUrl == null) {
-                            val plannedSubdomain = androidx.compose.runtime.saveable.rememberSaveable(project.id) {
-                                com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain.candidate("${project.title} ${project.initialPrompt.orEmpty()}")
+                            // from the project id: the same link every time this screen is drawn (a saved random one changed after the preview)
+                            val plannedSubdomain = remember(project.id) {
+                                com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain.forProject("${project.title} ${project.initialPrompt.orEmpty()}", project.id)
                             }
                             com.kreativekoala.vibecoder.ui.nextstep.NextStepCard(
                                 category = category,
@@ -513,6 +518,7 @@ fun ProjectDetailScreen(
                                 securityProjectId = project.id,
                                 securityRevision = project.tweakCount,
                                 onSecurityFix = if (uiState.isTweaking) null else { words -> viewModel.fixSecurity(words) },
+                                chips = if (isDeck) com.kreativekoala.vibecoder.ui.nextstep.NextStepChipsSpec(project.id, emptyList(), false) { _, _, _ -> } else null,
                                 onIdea = { slot, text ->
                                     com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.tweakTapped(category, slot)
                                     viewModel.openPreviewWithTweak(text)

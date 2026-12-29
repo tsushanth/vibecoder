@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.kreativekoala.vibecoder.data.model.DeleteRequest
 import com.kreativekoala.vibecoder.data.model.RegisterRequest
@@ -131,8 +132,15 @@ class AuthRepository @Inject constructor(
         val request = GetCredentialRequest.Builder()
             .addCredentialOption(googleIdOption)
             .build()
+        // Google's own account sheet, used only when the request above twice found no account (first tap after install)
+        val buttonRequest = GetCredentialRequest.Builder()
+            .addCredentialOption(GetSignInWithGoogleOption.Builder(Constants.GOOGLE_WEB_CLIENT_ID).build())
+            .build()
 
-        val result = credentialManager.getCredential(context, request)
+        val result = GoogleCredentialRetry.get(
+            idOption = { credentialManager.getCredential(context, request) },
+            buttonFlow = { credentialManager.getCredential(context, buttonRequest) },
+        )
         val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(result.credential.data)
         val idToken = googleIdTokenCredential.idToken
 

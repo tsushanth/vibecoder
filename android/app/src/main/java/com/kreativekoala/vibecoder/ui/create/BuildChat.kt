@@ -42,7 +42,6 @@ import com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents
 import com.kreativekoala.vibecoder.ui.nextstep.NextStepSubdomain
 import com.kreativekoala.vibecoder.ui.publish.PublishInfo
 import com.kreativekoala.vibecoder.ui.publish.PublishLink
-import androidx.compose.runtime.saveable.rememberSaveable
 import com.kreativekoala.vibecoder.util.BuildStages
 import kotlinx.coroutines.delay
 
@@ -112,8 +111,11 @@ fun BuildChatThread(
     var showLeave by remember { mutableStateOf(false) }
     // The name one-tap publish will use, chosen once per build so the link shown on the card and the "publish before you go?"
     // question is the one the app gets (unless it is taken, then the server's answer shows the new one).
-    val plannedSubdomain = rememberSaveable(state.buildProjectId ?: state.savedProjectId) {
-        NextStepSubdomain.candidate(state.chatPrompt.ifBlank { state.prompt })
+    // From the project id, not random: this screen leaves composition while the preview or Present is open, and a saved random name
+    // came back different each time (a deck's link went -zyvy, -540m, -vabe on 29 Dec).
+    val plannedProject = state.buildProjectId ?: state.savedProjectId
+    val plannedSubdomain = remember(plannedProject) {
+        NextStepSubdomain.forProject(state.chatPrompt.ifBlank { state.prompt }, plannedProject)
     }
     val plannedLink = PublishLink.forSubdomain(plannedSubdomain)
     // A change that did not go through: its words come back to the box.
@@ -121,7 +123,8 @@ fun BuildChatThread(
         if (state.tweakDraft != null && tweakText.isBlank()) tweakText = state.tweakDraft
     }
     LaunchedEffect(state.buildProjectId, stage, state.deployedUrl) {
-        if (stage == ChatStage.Ready && state.deployedUrl == null) {
+        // the nudge says "Your app is built": not for a deck
+        if (stage == ChatStage.Ready && state.deployedUrl == null && !state.chatSlides) {
             delay(NextStep.NUDGE_AFTER_MS)
             nudge = true
         }
@@ -132,8 +135,11 @@ fun BuildChatThread(
             title = { Text(stringResource(R.string.next_step_leave_title), color = TextPrimary) },
             text = {
                 Column {
-                    Text(stringResource(R.string.next_step_leave_body), color = TextSecondary)
-                    Spacer(Modifier.height(10.dp))
+                    // "Your app is not published yet": a deck gets the title and the link only
+                    if (!state.chatSlides) {
+                        Text(stringResource(R.string.next_step_leave_body), color = TextSecondary)
+                        Spacer(Modifier.height(10.dp))
+                    }
                     // the security check only once there is code to check: asked while building it answered 503 (29 Dec)
                     PublishInfo(link = plannedLink, projectId = chipsProject.ifEmpty { null }?.takeIf { stage == ChatStage.Ready }, revision = state.tweakTurns.size)
                 }
@@ -257,7 +263,8 @@ fun BuildChatThread(
 
             if (stage == ChatStage.Ready) {
                 AssistantCard {
-                    Text(stringResource(R.string.build_chat_ready_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    // a deck is not an app: the neutral "Done" instead of "Your app is ready"
+                    Text(stringResource(if (state.chatSlides) R.string.build_stage_done else R.string.build_chat_ready_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(Modifier.height(4.dp))
                     val hasPreview = state.bundleDir != null || state.previewUrl != null
                     Text(
@@ -292,7 +299,7 @@ fun BuildChatThread(
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(stringResource(R.string.telegram_continue), color = VibePurple) }
                     Spacer(Modifier.height(6.dp))
-                    TextButton(onClick = { if (state.deployedUrl == null && !leaveAsked) { leaveAsked = true; showLeave = true } else onNewApp() }) { Text(stringResource(R.string.build_chat_start_new), color = TextSecondary) }
+                    TextButton(onClick = { if (state.deployedUrl == null && !leaveAsked) { leaveAsked = true; showLeave = true } else onNewApp() }) { Text(stringResource(if (state.chatSlides) R.string.tab_create else R.string.build_chat_start_new), color = TextSecondary) }
                 }
 
                 // A deck: Present and the PowerPoint / PDF files (the section draws nothing unless the server says it is a deck)
@@ -332,7 +339,10 @@ fun BuildChatThread(
                     securityProjectId = chipsProject.ifEmpty { null },
                     securityRevision = state.tweakTurns.size,
                     onSecurityFix = if (state.isTweaking) null else { words -> onTweak(words, com.kreativekoala.vibecoder.ui.publish.PublishSafety.VIA_SECURITY_FIX) },
-                    chips = if (state.buildNextSteps.isEmpty()) null else {
+                    // a deck gets no change ideas: the static ones and the server's are written for apps ("Add a clear button and a dark mode").
+                    // An empty set hides the whole "Tweak it" part; the change box below stays.
+                    chips = if (state.chatSlides) NextStepChipsSpec(eventKey = "$chipsProject:build", items = emptyList(), enabled = false, onTap = { _, _, _ -> })
+                    else if (state.buildNextSteps.isEmpty()) null else {
                         val key = "$chipsProject:build"
                         NextStepChipsSpec(
                             eventKey = key,
@@ -382,7 +392,7 @@ fun BuildChatThread(
                             BuildNotesView(it, isChange = true)
                         }
                         val chipKey = "$chipsProject:turn$i:${turn.sentAtMs}"
-                        if (turn.done == true && i == state.tweakTurns.lastIndex && turn.nextSteps.isNotEmpty() && chipKey !in usedChips) {
+                        if (!state.chatSlides && turn.done == true && i == state.tweakTurns.lastIndex && turn.nextSteps.isNotEmpty() && chipKey !in usedChips) {
                             Spacer(Modifier.height(12.dp))
                             NextStepChips(
                                 eventKey = chipKey,
