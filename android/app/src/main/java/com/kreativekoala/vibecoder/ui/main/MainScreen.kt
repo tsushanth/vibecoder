@@ -1,5 +1,6 @@
 package com.kreativekoala.vibecoder.ui.main
 
+import androidx.lifecycle.compose.currentStateAsState
 import com.kreativekoala.vibecoder.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
@@ -126,13 +127,15 @@ fun MainScreen(
     // screen; this also keeps it out of the preview, which only opens on the Create tab).
     val telegramBannerTabOk = MainChrome.telegramBannerTabOk(selectedTabIndex)
 
-    // "Update available / What's new" card (RatingKit-Android :whatsnew): about 1.5 s after the main screen shows, never over
-    // the full-screen preview or the credits notice.
+    // Home (RatingKit-Android :update): after a finished build, change, publish or export, Play's update dialog may open here
+    // (behind the remote flag); otherwise the "Update available / What's new" card, about 1.5 s after the main screen shows.
+    // Never over the full-screen preview or the credits notice. Runs again on each return to the screen (ON_RESUME).
     val whatsNewQuiet = !previewFullScreen && creditsNotice == null
-    LaunchedEffect(whatsNewQuiet) {
-        if (!whatsNewQuiet) return@LaunchedEffect
-        kotlinx.coroutines.delay(1_500)
-        (context as? android.app.Activity)?.let { com.kreativekoala.whatsnew.WhatsNew.maybeShow(it) }
+    val mainResumed = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateAsState().value
+        .isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+    LaunchedEffect(whatsNewQuiet, mainResumed) {
+        if (!whatsNewQuiet || !mainResumed) return@LaunchedEffect
+        (context as? androidx.activity.ComponentActivity)?.let { com.kreativekoala.update.InAppUpdate.onHomeResumed(it) }
     }
 
     // Usage count: the banner is on screen (not when the maintenance bar replaces it). Once per app launch, see PromoEvents.

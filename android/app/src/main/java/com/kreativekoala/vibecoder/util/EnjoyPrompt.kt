@@ -40,6 +40,8 @@ object EnjoyPrompt {
     }
 
     fun onSuccess(activity: Activity, placement: String) {
+        // A finished action: the next return to the main screen is a calm moment for Play's update dialog (shows nothing here).
+        com.kreativekoala.update.InAppUpdate.noteCalmMoment()
         Enjoy.recordSuccess(activity, actionId(placement))
         RatingKit.trackAction(activity)
         Enjoy.maybeShow(activity, placement)
