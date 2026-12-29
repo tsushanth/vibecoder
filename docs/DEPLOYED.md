@@ -1,6 +1,6 @@
 # Deployed releases (Play)
 
-## 2026-12-29 ~15:55 UTC vibebuild-web v78: Slides mode and "Attach a document" UI, both hidden until the API turns them on (PR #692, main `ee55ec3d`)
+## 2026-12-29 ~15:47 UTC vibebuild-web v78: Slides mode and "Attach a document" UI, both hidden until the API turns them on (PR #692, main `ee55ec3d`)
 - **vibebuild-web** v77 -> **v78**, image `registry.fly.io/vibebuild-web:deployment-01MB17S2RBNYHMXCTRJP2MH54R`, `flyctl deploy --remote-only` from a clean detached worktree of origin/main ee55ec3d (`web/` tree 877d3d74 = origin/main; only web change since v77 is #692).
 - Nothing changes for users yet: the Create page asks `GET /api/projects/modes`, which still answers 404 (PR #689 not deployed), so it reads both as off. The Slides picker and Attach a document show only when `slides` / `sourceDoc` are true; with both off the composer markup is byte-identical to before (golden render test). The project page makes no slides request while `slides` is off.
 - Built: App | Slides picker, deck hint, slide outline first (`/plan` with outputType slides), `/generate` with outputType slides and sourceDoc {name, data}; client checks for type and 10 MB; refusal codes shown localized; Present / Download PowerPoint / Download PDF on a deck (Create result, and the project page for the owner). New i18n part `slides` in 12 locales (owner-approved English, machine translations, no native review).
