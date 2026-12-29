@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## 2026-12-29 20:12 UTC Enjoying? context joins: API v213 (#720, main `8714c3b4`)
+- **What.** `app_open` now stores `props.install_hash` from the app's `x-install-hash` header (32 hex only, anything else dropped). An "Enjoying VibeBuild?" Yes/No row in kreativekoala `app_feedback` carries the same `install_hash`, so each answer joins to that user's build/change/export/publish/quick_edit events. Older app versions send no header (nothing changes for them). Only the first request of each UTC day writes `app_open`.
+- **Image** `deployment-01MB1PW17A0G4MHA8KAB94CSSC`, release v213. Parity: the sha256 of lib/activity.js, lib/appEvents.js and server.js on the machine matches main `8714c3b4` (`7f02e17450d9`, `f2ee538577b0`, `5cffe33e3859`). /api/health 200. Before this, v212 matched main `bd0b10d7`, so nothing else rode along. No secrets were changed.
+- **Android** side (SessionTrail + header) is on main and goes out in the next VibeBuild release. versionCode is not bumped.
+
 ## 2026-12-29 17:23-18:51 UTC slow changes: API v206-v209 and box231 worker #715/#718 (main `4f97bbee`); edit repairs internal-only
 - **Why.** An "Enjoying? No" came right after a 218 s change. Real users over the 7 days to 17:31 UTC: n=536, p50 31.9 s, p90 120.1 s, p99 282.7 s, 39% over 60 s. The box outcome log for the same 7 days (731 changes) shows 26% fell back to rewriting every changed file because the model's edit blocks did not apply. Those changes had p50 86 s and p90 136 s, against p50 22 s when the edits applied. The causes:
   - quote not in the file: 97
