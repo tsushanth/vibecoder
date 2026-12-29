@@ -158,4 +158,13 @@ class ModelParsingTest {
         assertEquals(SubscriptionTier.PRO, SubscriptionTier.fromString("pro"))
         assertEquals(SubscriptionTier.FREE, SubscriptionTier.fromString("weird"))
     }
+
+    /** GET api/projects/{id} sends camelCase. Without projectType read, Gson left the non-null field null and the quick edit's
+     *  project.copy(bundle = ...) crashed the app right after "Saved" (phone test 2026-12-29). */
+    @Test fun project_detail_camelCase_projectType_survives_copy() {
+        val p = gson.fromJson("""{"id":"p1","title":"LumaFlow","projectType":"web_app","creatorId":"u1"}""", Project::class.java)
+        assertEquals("web_app", p.projectType)
+        assertEquals("b64", p.copy(bundle = "b64").bundle)
+        assertEquals("game", gson.fromJson("""{"id":"p2","title":"T","project_type":"game"}""", Project::class.java).projectType)
+    }
 }

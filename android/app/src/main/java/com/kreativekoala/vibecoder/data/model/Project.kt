@@ -10,7 +10,7 @@ data class Project(
     // GET /api/projects/{id} sends camelCase, the list endpoints send snake_case
     @SerializedName(value = "creator_id", alternate = ["creatorId"]) val creatorId: String? = null,
     @SerializedName("creator_name") val creatorName: String? = null,
-    @SerializedName("project_type") val projectType: String = "web_app",
+    @SerializedName(value = "project_type", alternate = ["projectType"]) val projectType: String = "web_app",
     @SerializedName(value = "is_public", alternate = ["isPublic"]) val isPublic: Boolean = true,
     @SerializedName("is_featured") val isFeatured: Boolean = false,
     @SerializedName("play_count") val playCount: Int = 0,
