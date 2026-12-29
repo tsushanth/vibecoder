@@ -63,6 +63,16 @@ test('makeGameCheck merges base problems, game problems and extra problems', asy
     assert.equal(ok.ok, true);
 });
 
+test('makeGameCheck keeps a soft base result soft (repaired once, never costs the game) unless something hard is wrong', async () => {
+    const soft = async () => ({ ok: false, soft: true, hasApp: true, problems: ['too wide'] });
+    const r = await makeGameCheck(soft)({ 'index.html': game() });
+    assert.equal(r.soft, true);
+    assert.deepEqual(r.problems, ['too wide']);
+    const both = await makeGameCheck(soft, () => ['extra problem'])({ 'index.html': game() });
+    assert.equal(both.soft, undefined);
+    assert.deepEqual(both.problems, ['extra problem', 'too wide']);
+});
+
 test('qualityOf counts critical issues and warnings', () => {
     assert.deepEqual(qualityOf({ 'index.html': game({ bridge: false }) }, { phasesCompleted: 3 }), { criticalIssues: 1, warnings: gameProblems({ 'index.html': game({ bridge: false }) }).warnings.length, phasesCompleted: 3 });
 });
@@ -122,6 +132,7 @@ test('POST /game/generate streams status then a contract-shaped result and relea
     for (const k of ['success', 'bundle', 'bundleSize', 'files', 'generationTime', 'quality', 'suggestedTitle', 'suggestedDescription']) assert.ok(k in r, k);
     assert.equal(r.quality.criticalIssues, 0);
     assert.equal(r.suggestedTitle, 'Neon Memory Match');
+    assert.ok(['passed', 'failed', 'unavailable', 'not_run'].includes(r.check?.browser), 'result says what the phone-size browser check came to');
     assert.equal(h.released(), 1);
     assert.deepEqual(h.logged, [{ kind: 'game_generate', delivered: true, cause: undefined }]);
     assert.match(h.calls[0][0].content, /reportScore/); // game rules are in the system message

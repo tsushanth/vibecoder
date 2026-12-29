@@ -6,6 +6,7 @@ import { payHonestProblems } from './payhonest.js';
 import { injectSdk, loadVibeSdk, loadVibeVerifySdk, usesBackendSdk, usesDeviceSdk } from './vibe.js';
 import { injectHooks, loadPackHooks } from './packhooks.js';
 import { DEVICE_FAKE_SCRIPT, FAKE_SCRIPT } from './vibeFake.js';
+import { PHONE } from './flowcheck.js';
 
 const CONTROLS = 'button,[role=button],input[type=submit],a[href^="#"],[onclick]';
 
@@ -99,10 +100,28 @@ async function firstVisitorProblems(browser, files) {
     }
 }
 
+// Phone-size pass (RiddleVerse games, `phone: true`): a page wider than the phone cuts the game off and makes the player scroll
+// sideways. Soft, like the screen check: it is repaired once and never costs the person their game.
+export const TOO_WIDE = (px) => `on a phone screen (390 px wide) the page is ${px} px wide, so part of it is cut off and the player has to scroll sideways. Make the layout fit the screen width: size the board or canvas from window.innerWidth, use max-width: 100% and no fixed widths over 390 px`;
+export const NO_VIEWPORT = 'on a phone the page is laid out about 980 px wide and shrunk to fit, so everything is tiny: there is no mobile viewport tag. Add <meta name="viewport" content="width=device-width, initial-scale=1"> to the <head>';
+/** What does not fit a phone: a missing viewport tag (the phone lays the page out at desktop width) or a page wider than the screen. */
+export async function phoneFitProblems(page) {
+    const r = await page.evaluate(() => {
+        // clientWidth is the layout width (390 with a viewport tag); innerWidth grows when the phone zooms out to show a wide page
+        const w = document.documentElement.clientWidth;
+        const sw = Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0);
+        const vp = document.querySelector('meta[name="viewport" i]');
+        return { w, sw, tag: !!vp && /width\s*=\s*device-width/i.test(vp.getAttribute('content') || '') };
+    }).catch(() => null);
+    if (!r) return [];
+    if (!r.tag && r.w > 500) return [NO_VIEWPORT];
+    return r.sw > r.w + 8 ? [TOO_WIDE(r.sw)] : [];
+}
+
 /** screen: an array to collect broken values seen on screen (nothing is looked for without it). */
 // `status`, when given, is filled with what the check could do: browser 'passed', 'failed' or 'unavailable' (and a reason). It never
 // changes the problems returned.
-export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40, screen = null, status = null } = {}) {
+export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH, timeoutMs = 25000, maxClicks = 40, screen = null, status = null, phone = false } = {}) {
     const mark = (browser, reason) => { if (status) { status.browser = browser; if (reason) status.reason = reason; else delete status.reason; } };
     if (!chrome) { mark('unavailable', 'no_browser'); return []; }
     let puppeteer;
@@ -112,6 +131,7 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
     try {
         browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: LAUNCH_ARGS });
         const page = await browser.newPage();
+        if (phone) { await page.setViewport(PHONE.viewport); await page.setUserAgent(PHONE.userAgent); }
         await serveFromMemory(page, files);
         page.on('pageerror', (e) => errs.push(`${String(e.message).slice(0, 120)}${placeInApp(e, files)}`));
         // unhandled promise rejections from the vibe SDK (e.g. an unguarded vibe.ai.ask) are real bugs; other rejections (audio.play and friends) are not reported
@@ -123,6 +143,7 @@ export async function runtimeProblems(files, { chrome = process.env.CHROME_PATH,
             // a page that shows nothing is broken even without an error (the 18 Dec French salon: blank for every visitor)
             if (!errs.length && await blankPage(page)) { await new Promise((r) => setTimeout(r, 1200)); if (!errs.length && await blankPage(page)) errs.push(BLANK_ON_LOAD); }
             if (!errs.length && files['vibe.js'] && /installFake/.test(files['vibe.js'])) errs.push(...await firstVisitorProblems(browser, files));
+            if (phone && screen && !errs.length) screen.push(...await phoneFitProblems(page));
             const seen = new Set();
             const look = async (when) => {
                 if (!screen || screen.length >= 2) return;
