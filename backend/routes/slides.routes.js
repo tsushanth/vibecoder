@@ -1,5 +1,5 @@
 // Slides exports (SLIDES_MODE_ENABLED; while it is off every route here steps aside, so the path answers as it did before).
-//   GET /api/projects/modes              -> { slides, sourceDoc, quickEdit }: which optional modes the server takes right now (always answers; no sign-in).
+//   GET /api/projects/modes              -> { slides, sourceDoc, quickEdit, dataDash }: which optional modes the server takes right now (always answers; no sign-in).
 //                                           Clients show the Slides picker / Attach a document only while these are true.
 //   GET /api/projects/:id/slides         -> { success, isDeck, slides, title }       (owner, or anyone for a listed app with public code read)
 //   GET /api/projects/:id/slides.pptx    -> the deck as an editable PowerPoint file  (owner only)
@@ -12,6 +12,7 @@ import { authorizeRead, loadBundle } from './codeAccess.routes.js';
 import { slidesEnabled, deckFromBundle, deckToPptx, pptxName } from '../lib/slides.js';
 import { sourceDocEnabled } from '../lib/sourceDoc.js';
 import { quickEditEnabled } from './quickEdit.routes.js';
+import { dataDashEnabled } from '../lib/dataDash.js';
 import { appEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
 
 const router = express.Router();
@@ -22,7 +23,7 @@ const FAIL = { not_a_deck: [404, 'This project is not a slide deck'], unreadable
 
 router.get('/modes', (req, res) => {
     res.set('Cache-Control', 'public, max-age=60');
-    res.json({ slides: slidesEnabled(), sourceDoc: sourceDocEnabled(), quickEdit: quickEditEnabled() });
+    res.json({ slides: slidesEnabled(), sourceDoc: sourceDocEnabled(), quickEdit: quickEditEnabled(), dataDash: dataDashEnabled() });
 });
 
 async function loadDeck(req, res, { ownerOnly }) {

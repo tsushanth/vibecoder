@@ -1,6 +1,8 @@
 import { changeSpeedFields, speedProps, stallWatchFor } from '../lib/changeSpeed.js';
 import { wantsSlides, slidesEnabled, deckFromBundle, SLIDES_OUTLINE_SYSTEM, outlineFrom } from '../lib/slides.js';
 import { sourceDocEnabled, extractSourceText, withSourceText } from '../lib/sourceDoc.js';
+import { dataDashEnabled, wantsDataDash, parseDataFile, DATA_DASH_MESSAGES, rowsBucket } from '../lib/dataDash.js';
+import { isDashboardBundle } from './dataDash.routes.js';
 import { clientIp } from '../lib/clientIp.js';
 import { onceRefund, refundsFailedChange } from '../lib/allowanceRefund.js';
 import { isWorkerKey } from '../lib/workerKey.js';
@@ -1041,9 +1043,23 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
 
         // Slides (lib/slides.js) and "start from my document" (lib/sourceDoc.js): both off unless their switches are on; a client that sends
         // neither field builds exactly as before. The document's text goes to the builder only; it is never stored or logged.
+        // A dashboard (lib/dataDash.js, DATA_DASH_ENABLED): the spreadsheet is parsed here and its rows go to the worker, which keeps them
+        // with the app; only their profile reaches a model there. Off: outputType "dashboard" is ignored and the request builds an app.
+        const dashBuild = !wantsSlides(req.body) && wantsDataDash(req.body);
+        let dashData = null;
+        if (dashBuild) {
+            const parsed = parseDataFile(req.body.dataFile);
+            appEvents.emit('data_dash', { userId, props: { dash_action: 'build', dash_result: parsed.ok ? 'ok' : parsed.code, rows_bucket: rowsBucket(parsed.rows || 0), source: sourceFromRequest(req) } });
+            if (!parsed.ok) {
+                refuse(res, 'invalid_request', parsed.code);
+                ipHold.release();
+                return res.status(parsed.code === 'data_too_large' ? 413 : 400).json({ error: DATA_DASH_MESSAGES[parsed.code] || DATA_DASH_MESSAGES.data_unreadable, code: parsed.code });
+            }
+            dashData = parsed.data;
+        }
         const slidesBuild = wantsSlides(req.body);
         let sourceText = null;
-        if (sourceDocEnabled() && req.body.sourceDoc != null) {
+        if (!dashBuild && sourceDocEnabled() && req.body.sourceDoc != null) {
             const doc = await extractSourceText(req.body.sourceDoc);
             if (!doc.ok) {
                 refuse(res, 'invalid_request', doc.code);
@@ -1168,12 +1184,16 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
         // Old app versions (stream:true) still get the SSE proxy path for compatibility
         const clientWantsStream = req.body.stream === true;
         // a deck gets no change ideas (they are written for apps: "add a dark mode"), and no model call is spent on them
-        const wantNextSteps = !slidesBuild && mayNextSteps(req) && await suggestionPrefs.allowed(userId, placeholderProjectId); // off for the account or the app: no ideas
+        const wantNextSteps = !slidesBuild && !dashBuild && mayNextSteps(req) && await suggestionPrefs.allowed(userId, placeholderProjectId); // off for the account or the app: no ideas
         if (wantNextSteps) tailoredSteps.prepare({ projectId: placeholderProjectId, request: req.body?.prompt }); // chips written while the app builds
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${placeholderProjectId}/build-complete${questionPushFlag(req, askThisBuild)}`;
         // the outline the person confirmed: this machine's memory, else the signed copy the web sends back (lib/planToken.js)
         const confirmedPlan = edited.plan || plans.recall(userId, req.body.prompt) || (planEnabled() ? readSignedPlan({ userId, prompt: req.body.prompt, plan: req.body.plan, token: req.body.planToken, normalize: normalizePlan }) : null);
-        const workerBody = slidesBuild ? {
+        const workerBody = dashBuild ? {
+            // a dashboard: the request and the parsed rows; no outline, question, notes or next steps
+            prompt: prompt.trim(), userId, outputType: 'dashboard', data: dashData, stream: clientWantsStream, projectId: placeholderProjectId,
+            ...(!clientWantsStream && { callbackUrl, callbackSecret: WORKER_SECRET }),
+        } : slidesBuild ? {
             // a deck: the request, the approved slide titles and the document text go in their own fields; no question, notes or next steps
             prompt: prompt.trim(), userId, outputType: 'slides', stream: clientWantsStream, projectId: placeholderProjectId,
             ...(outlineFrom(confirmedPlan) && { outline: outlineFrom(confirmedPlan) }),
@@ -1196,7 +1216,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             ...(slidesBuild ? {} : await stallWatchField(userId)), // a model call that sends nothing for too long is asked again (worker lib/llm.js)
             ...(!clientWantsStream && { callbackUrl, callbackSecret: WORKER_SECRET })
         };
-        if (referenceImage && typeof referenceImage === 'string' && !slidesBuild) {
+        if (referenceImage && typeof referenceImage === 'string' && !slidesBuild && !dashBuild) {
             workerBody.referenceImage = referenceImage;
         }
 
@@ -3254,6 +3274,7 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
         // a change to a deck gets no change ideas either (the worker sends none for it): no model call for them
         let isDeck = false;
         try { isDeck = slidesEnabled() && !!project.bundle && !!deckFromBundle(project.bundle).deck; } catch { /* unreadable bundle: treated as an app, as before */ }
+        if (!isDeck && dataDashEnabled() && project.bundle) isDeck = isDashboardBundle(project.bundle); // a dashboard likewise gets no app ideas
         const wantNextSteps = !isDeck && mayNextSteps(req) && await suggestionPrefs.allowed(userId, id);
         if (wantNextSteps) tailoredSteps.prepare({ projectId: id, bundle: project.bundle }); // chips written while the change runs
         // CHANGE_EFFORT (lib/changeSpeed.js): the reasoning effort the model is asked to spend on this change; unset: as before

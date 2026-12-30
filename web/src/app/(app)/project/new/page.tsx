@@ -11,6 +11,8 @@ import { useGenerationStore } from '@/stores/generationStore';
 import { useProjectStore } from '@/stores/projectStore';
 import { PromptInput, type ComposerExtras } from '@/components/builder/PromptInput';
 import { DeckActions } from '@/components/builder/DeckActions';
+import { DashActions } from '@/components/builder/DashActions';
+import { dashErrorKey, dataErrorKey, type DataFile } from '@/lib/dataDash';
 import { useModes } from '@/lib/useModes';
 import { slidesErrorKey, sourceErrorKey, type OutputType, type SourceDoc } from '@/lib/slides';
 import { GenerationProgress } from '@/components/builder/GenerationProgress';
@@ -139,13 +141,16 @@ export default function NewProjectPage() {
   const tweakInputRef = useRef<HTMLTextAreaElement>(null);
 
   const [stage, setStage] = useState<Stage>('idle');
-  const [draft, setDraft] = useState<{ prompt: string; image?: string; chip?: ChipPick | null; focus: boolean; key: number; outputType?: OutputType; doc?: SourceDoc }>({ prompt: '', focus: false, key: 0 });
+  const [draft, setDraft] = useState<{ prompt: string; image?: string; chip?: ChipPick | null; focus: boolean; key: number; outputType?: OutputType; doc?: SourceDoc; dataFile?: DataFile }>({ prompt: '', focus: false, key: 0 });
   // Slides mode and the attached document (both only while the API has them on): what the current request builds and starts from.
   const modes = useModes();
   const outputRef = useRef<OutputType>('app');
   const docRef = useRef<SourceDoc | undefined>(undefined);
   /** The current request is a slide deck (its outline and its result read as slides). */
   const [deck, setDeck] = useState(false);
+  // Dashboard mode (only while the API has it on): the spreadsheet the current request builds from, and whether the result is one.
+  const dataRef = useRef<DataFile | undefined>(undefined);
+  const [dash, setDash] = useState(false);
   // Language-first flag only: the starter chip the current prompt began as (null when typed). Read when a build starts.
   const chipRef = useRef<ChipPick | null>(null);
   // Language-first flag only: the landing-page arm, for the build that began on the landing page
@@ -272,7 +277,7 @@ export default function NewProjectPage() {
     setPlan(null); setEditingPlan(false);
     setFailure(null);
     setAsked(null);
-    setDraft((d) => ({ prompt, image, chip: chipRef.current, focus: true, key: d.key + 1, outputType: outputRef.current, doc: docRef.current }));
+    setDraft((d) => ({ prompt, image, chip: chipRef.current, focus: true, key: d.key + 1, outputType: outputRef.current, doc: docRef.current, dataFile: dataRef.current }));
   }
 
   function showQuestion(projectId: string, question: BuildQuestion) {
@@ -290,6 +295,18 @@ export default function NewProjectPage() {
   }
 
   /** A finished build's bundle on screen: preview opened on desktop. */
+  /** A dashboard's new data (Replace data): the preview shows the new bundle; nothing else on the page changes. */
+  async function refreshPreview(bundle: string) {
+    try {
+      const files = await extractBundle(bundle);
+      setExtractedFiles(files, buildFileTree(files));
+      setBundle(bundle);
+      setPreviewHtml(createPreviewHtml(files));
+    } catch {
+      setBundle(bundle);
+    }
+  }
+
   async function showBundle(bundle: string, isCurrent: () => boolean) {
     try {
       const files = await extractBundle(bundle);
@@ -435,6 +452,8 @@ export default function NewProjectPage() {
             // Slides mode and the attached document: only sent when picked (the API steps aside for both while they are off).
             ...(outputRef.current === 'slides' && { outputType: 'slides' }),
             ...(docRef.current && { sourceDoc: docRef.current }),
+            // Dashboard mode: the spreadsheet, parsed by the API (only sent when picked; the API ignores it while the mode is off)
+            ...(outputRef.current === 'dashboard' && dataRef.current && { outputType: 'dashboard', dataFile: dataRef.current }),
             // The backend defaults to an async queued+poll flow (the mobile app's model); this client only understands the
             // held-open SSE stream, which the backend still proxies when asked. Without this, generate silently returns to
             // idle after a single "queued" event with no progress and no error.
@@ -481,6 +500,7 @@ export default function NewProjectPage() {
             setStage('answered');
           } else if (event.type === 'result' && event.success) {
             if (event.outputType === 'slides') setDeck(true);
+            if (event.outputType === 'dashboard') setDash(true);
             setResult({
               bundle: event.bundle,
               bundleSize: event.bundleSize,
@@ -542,7 +562,9 @@ export default function NewProjectPage() {
           goToUpgrade();
           return;
         }
-        const docKey = sourceErrorKey((err as { code?: unknown })?.code) ?? ((err as { status?: unknown })?.status === 413 && docRef.current ? 'slides.doc.errors.tooLarge' : null);
+        const errCode = (err as { code?: unknown })?.code, errStatus = (err as { status?: unknown })?.status;
+        const docKey = dataErrorKey(errCode) ?? sourceErrorKey(errCode)
+          ?? (errStatus === 413 && dataRef.current ? 'dataDash.file.errors.tooLarge' : errStatus === 413 && docRef.current ? 'slides.doc.errors.tooLarge' : null);
         const message = docKey ? t(docKey) : err instanceof Error ? err.message : t('create.build.failedGeneric');
         setError(message);
         setFailure({ message, busy: false });
@@ -569,17 +591,20 @@ export default function NewProjectPage() {
     if (!text || !reply) return;
     setEarlier((list) => [...list, { prompt: chatPrompt, image: chatImage, reply }]);
     setReplyText('');
-    void startFlow(text, chatImage, { auto: false, extras: { outputType: outputRef.current, sourceDoc: docRef.current } }); // a picture attached to the first message goes with the follow-up, and is shown there
+    void startFlow(text, chatImage, { auto: false, extras: { outputType: outputRef.current, sourceDoc: docRef.current, dataFile: dataRef.current } }); // a picture attached to the first message goes with the follow-up, and is shown there
   }
 
   /** `auto`: the prompt came from the landing page, so build straight away. Otherwise a short prompt without an image also skips the plan step. */
   async function startFlow(prompt: string, referenceImage: string | undefined, { auto, entry, chip, arm, extras }: { auto: boolean; entry?: 'screenshot'; chip?: ChipPick | null; arm?: LandingArm | null; extras?: ComposerExtras }) {
     if (!user) return;
     const run = ++runRef.current;
-    outputRef.current = extras?.outputType === 'slides' ? 'slides' : 'app';
+    outputRef.current = extras?.outputType === 'slides' ? 'slides' : extras?.outputType === 'dashboard' && extras.dataFile ? 'dashboard' : 'app';
     docRef.current = extras?.sourceDoc;
+    dataRef.current = outputRef.current === 'dashboard' ? extras?.dataFile : undefined;
     const slides = outputRef.current === 'slides';
+    const dashboard = outputRef.current === 'dashboard';
     setDeck(slides);
+    setDash(dashboard);
     chipRef.current = LANGUAGE_FIRST ? chip ?? null : null;
     armRef.current = LANGUAGE_FIRST ? arm ?? null : null;
     useProjectStore.getState().reset();
@@ -597,8 +622,8 @@ export default function NewProjectPage() {
     setPublishedUrl(null);
     setPreviewOpen(false);
 
-    // a deck always gets its slide outline first
-    if (!slides && (auto || !shouldAskForPlan(prompt, !!referenceImage))) {
+    // a deck always gets its slide outline first; a dashboard never gets an app outline (its charts come from the data)
+    if (dashboard || (!slides && (auto || !shouldAskForPlan(prompt, !!referenceImage)))) {
       void beginBuild(prompt, referenceImage, { auto, entry });
       return;
     }
@@ -659,7 +684,9 @@ export default function NewProjectPage() {
     armRef.current = null;
     outputRef.current = 'app';
     docRef.current = undefined;
+    dataRef.current = undefined;
     setDeck(false);
+    setDash(false);
     setDraft((d) => ({ prompt: '', focus: true, key: d.key + 1 }));
   }
 
@@ -811,7 +838,7 @@ export default function NewProjectPage() {
 
   /** The build server's English line for a deck, in the page's language; any other message as it came. */
   function shownError(message: string) {
-    const key = slidesErrorKey(message);
+    const key = slidesErrorKey(message) ?? dashErrorKey(message);
     return key ? t(key) : message;
   }
 
@@ -835,6 +862,7 @@ export default function NewProjectPage() {
             modes={modes}
             initialOutputType={draft.outputType}
             initialDoc={draft.doc}
+            initialDataFile={draft.dataFile}
           />
         </div>
       </div>
@@ -1011,7 +1039,7 @@ export default function NewProjectPage() {
                 <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-success" aria-hidden />
-                    <p className="font-display text-xl font-semibold text-foreground">{deck ? t('create.build.stage.done') : t('create.ready.title')}</p>
+                    <p className="font-display text-xl font-semibold text-foreground">{deck || dash ? t('create.build.stage.done') : t('create.ready.title')}</p>
                   </div>
                   <p className="mt-1.5 text-muted">
                     {saveError
@@ -1029,6 +1057,17 @@ export default function NewProjectPage() {
                         {publishedUrl.replace(/^https?:\/\//, '')}
                       </OwnerAppLink>
                     </p>
+                  )}
+
+                  {dash && (
+                    <DashActions
+                      className="mt-4"
+                      projectId={savedProjectId}
+                      publishedUrl={publishedUrl}
+                      onOpenFallback={() => setPreviewOpen(true)}
+                      onReplaced={(bundle) => void refreshPreview(bundle)}
+                      disabled={isTweaking}
+                    />
                   )}
 
                   {deck && (
@@ -1102,7 +1141,7 @@ export default function NewProjectPage() {
                       )}
                       {/* a deck is not an app: the neutral "Create" instead of "Start a new app" */}
                       <button type="button" onClick={handleNewApp} className={quietButton}>
-                        {deck ? t('nav.create') : t('create.ready.newApp')}
+                        {deck || dash ? t('nav.create') : t('create.ready.newApp')}
                       </button>
                     </div>
                   </div>
@@ -1162,7 +1201,7 @@ export default function NewProjectPage() {
                         </>
                       ) : (
                         <p className="max-w-[65ch] text-danger">
-                          {turn.error ? (slidesErrorKey(turn.error) ? t(slidesErrorKey(turn.error)!) : t('create.tweak.failed', { error: turn.error })) : t('create.tweak.failedGeneric')}
+                          {turn.error ? (slidesErrorKey(turn.error) ?? dashErrorKey(turn.error) ? t((slidesErrorKey(turn.error) ?? dashErrorKey(turn.error))!) : t('create.tweak.failed', { error: turn.error })) : t('create.tweak.failedGeneric')}
                         </p>
                       )}
                     </AssistantTurn>

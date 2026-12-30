@@ -16,6 +16,7 @@ import domainsRoutes from './routes/domains.routes.js';
 import codeAccessRoutes from './routes/codeAccess.routes.js';
 import slidesRoutes from './routes/slides.routes.js';
 import quickEditRoutes from './routes/quickEdit.routes.js';
+import dataDashRoutes from './routes/dataDash.routes.js';
 import telegramRoutes from './routes/telegram.routes.js';
 import { selectSlackRouter, selectGchatRouter } from './routes/chatapps.routes.js';
 import { reportCrash } from './lib/failureReporter.js';
@@ -207,6 +208,7 @@ app.use('/api/reports', reportsRoutes); // reports of AI-made content (signed in
 app.use('/api/generate-auth', generateAuthRoutes);
 app.use('/api/projects', quickEditRoutes); // point-and-click edits without AI; steps aside unless QUICK_EDIT_ENABLED=true
 app.use('/api/projects', slidesRoutes); // slides exports; every route steps aside unless SLIDES_MODE_ENABLED=true
+app.use('/api/projects', dataDashRoutes); // dashboard info and data refresh; every route steps aside unless DATA_DASH_ENABLED=true
 app.use('/api/projects', projectsRoutes);
 app.use('/api/projects', codeAccessRoutes); // code view and ZIP download; each route steps aside unless its switch is on
 app.use('/api/subscriptions', subscriptionsRoutes);

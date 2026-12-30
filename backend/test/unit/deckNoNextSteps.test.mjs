@@ -12,3 +12,7 @@ test('a slide deck result never carries app change ideas, even if some were sent
     assert.equal(nextStepsPayload({ outputType: 'slides', nextSteps: STEPS }), null);
     assert.equal(nextStepsPayload({ outputType: 'slides' }), null);
 });
+
+test('a dashboard result never carries app change ideas either', () => {
+    assert.equal(nextStepsPayload({ outputType: 'dashboard', nextSteps: STEPS }), null);
+});

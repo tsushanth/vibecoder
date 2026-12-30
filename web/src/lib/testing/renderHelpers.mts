@@ -12,7 +12,7 @@ const merge = (a: Record<string, unknown>, b: Record<string, unknown>): Record<s
   for (const [k, v] of Object.entries(b)) out[k] = v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' ? merge(out[k] as Record<string, unknown>, v as Record<string, unknown>) : v;
   return out;
 };
-export const messages = ['landing', 'auth', 'create', 'apps', 'account', 'slides', 'parity'].reduce((m, part) => merge(m, read(`parts/${part}.en.json`)), read('en.json'));
+export const messages = ['landing', 'auth', 'create', 'apps', 'account', 'slides', 'parity', 'dataDash'].reduce((m, part) => merge(m, read(`parts/${part}.en.json`)), read('en.json'));
 
 export async function render(importPath: string, exportName: string, props: Record<string, unknown> = {}, locale = 'en'): Promise<string> {
   const React = (await import('react')).default;
