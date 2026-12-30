@@ -1,9 +1,8 @@
 // Google Play export (POST /api/projects/:id/export-aab, AAB_EXPORT_ENABLED; off = the routes step aside).
 // Design option A: Play App Signing on, a per-app upload key the build worker makes or receives for one build and that nobody keeps.
 // The same package rules as worker/lib/aab.js (the worker checks again before it builds).
-// Saved package name: column projects.android_package, PROPOSED, NOT APPLIED (no existing column fits):
+// Saved package name: column projects.android_package, APPLIED 2026-12-30 (database_migration_android_package.sql):
 //   alter table public.projects add column if not exists android_package text
-//     check (android_package is null or android_package ~ '^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$' and length(android_package) <= 100);
 // Until it exists the reads below answer "none saved" and the save is a no-op, so the creator's pick comes with each request.
 
 export const aabExportEnabled = () => process.env.AAB_EXPORT_ENABLED === 'true';
