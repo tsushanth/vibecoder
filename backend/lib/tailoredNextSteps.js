@@ -21,6 +21,7 @@
 import { readTextFiles } from './bundleZip.js';
 import { isHiddenName } from './hiddenFiles.js';
 import { cleanText } from './collabFlow.js';
+import { parseIdeaList } from './suggestionI18n.js';
 
 export const TAILORED_IDS = Object.freeze(['tailored_a', 'tailored_b', 'tailored_c']);
 export const MODEL = 'claude-haiku-4-5-20251001';
@@ -65,11 +66,8 @@ export function userMessage({ request, code }) {
 
 /** Model reply -> up to 3 { label, prompt }, cleaned. Drops links, markdown, off-limits topics, near-duplicates of `avoid` labels. */
 export function parseTailored(text, { avoid = [] } = {}) {
-    let arr = null;
-    const s = String(text || '');
-    const a = s.indexOf('['); const b = s.lastIndexOf(']');
-    if (a >= 0 && b > a) { try { arr = JSON.parse(s.slice(a, b + 1)); } catch { arr = null; } }
-    if (!Array.isArray(arr)) return [];
+    // The repo's tolerant idea-list reader (fences, unescaped quotes, a reply cut off by max_tokens keeps its complete items).
+    const arr = parseIdeaList(text, 20);
     const seen = new Set(avoid.map((l) => String(l).toLowerCase().trim()));
     const out = [];
     for (const o of arr) {
