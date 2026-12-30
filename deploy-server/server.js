@@ -4,6 +4,7 @@ import { stripPrivateFiles } from "./publishFilter.js";
 import { createReferenceCheck, createReferenceGuard } from "./referencePhoto.js";
 import { isHiddenPath } from "./hiddenFiles.js";
 import { removeSiteFiles } from "./removeSite.js";
+import { createFreshFiles, safePagePath } from "./freshFiles.js";
 import { injectBar, promoScript } from "./promoBar.js";
 import { PREVIEW_PARAM, builderOrigins, injectEarly, reporterScript } from "./previewErrors.js";
 import express from "express";
@@ -376,6 +377,8 @@ const siteShowsPicture = createReferenceCheck({
 const blockedReferencePicture = createReferenceGuard(siteShowsPicture, () => notFoundPage(null));
 
 // `canonicalHost`: the address this app is indexed under (the request's own app address); its HTML pages get a canonical to it.
+const freshFiles = createFreshFiles();
+
 async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false, reportErrors = false, installable = false, canonicalHost = null } = {}) {
   if (await blockedReferencePicture(subdomain, reqPath, res)) return;
   // Before anything is read, so no fallback can hand such a file out (hiddenFiles.js).
@@ -403,7 +406,8 @@ async function serveFromStorage(subdomain, reqPath, res, { presetAppId = false, 
   if (!tryPaths.includes(`${subdomain}/index.html`)) tryPaths.push(`${subdomain}/index.html`);
 
   for (const storagePath of tryPaths) {
-    const { data, error } = await supabase.storage
+    const hot = freshFiles.get(storagePath);
+    const { data, error } = hot ? { data: new Blob([hot]), error: null } : await supabase.storage
       .from(STORAGE_BUCKET)
       .download(storagePath);
 
@@ -587,6 +591,7 @@ app.post("/deploy", requireInternal(INTERNAL_SECRET), async (req, res) => {
       .catch((err) => console.warn(`Old files of "${normalizedSubdomain}" not cleared: ${err.message}`));
     await uploadFilesToStorage(normalizedSubdomain, files);
 
+    freshFiles.clear(normalizedSubdomain);
     console.log(`Deployed "${normalizedSubdomain}" — ${files.length} file(s) to Supabase Storage`);
 
     return res.json({
@@ -605,11 +610,34 @@ app.post("/deploy", requireInternal(INTERNAL_SECRET), async (req, res) => {
 // DELETE /deploy/:subdomain
 // ---------------------------------------------------------------------------
 
+// POST /deploy-file { subdomain, path, data }: one HTML page of a deployed site replaced (quick edit). The rest of the site is untouched;
+// the new page is served from memory for two minutes so the preview shows it on the next load.
+app.post("/deploy-file", requireInternal(INTERNAL_SECRET), async (req, res) => {
+  try {
+    const { subdomain, path: page, data } = req.body || {};
+    const sub = typeof subdomain === "string" ? subdomain.toLowerCase().trim() : "";
+    const rel = safePagePath(page);
+    if (!isValidSubdomain(sub) || !rel || typeof data !== "string" || isHiddenPath("/" + rel)) return res.status(400).json({ error: "Invalid subdomain, path or data" });
+    const buf = Buffer.from(data, "base64");
+    if (!buf.length || buf.length > 2 * 1024 * 1024) return res.status(413).json({ error: "Page too large" });
+    const storagePath = `${sub}/${rel}`;
+    const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(storagePath, buf, { contentType: "text/html", upsert: true });
+    if (error) return res.status(502).json({ error: "Upload failed" });
+    freshFiles.set(storagePath, buf);
+    console.log(`Updated "${sub}" — ${rel}`);
+    return res.json({ ok: true, subdomain: sub, path: rel });
+  } catch (err) {
+    console.error("Deploy-file error:", err.message);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 app.delete("/deploy/:subdomain", requireInternal(INTERNAL_SECRET), async (req, res) => {
   const subdomain = req.params.subdomain.toLowerCase().trim();
   if (!isValidSubdomain(subdomain)) return res.status(400).json({ error: "Invalid subdomain" });
   try {
     const count = await removeSiteFiles(supabase.storage.from(STORAGE_BUCKET), subdomain);
+    freshFiles.clear(subdomain);
     console.log(`Removed deployment "${subdomain}" (${count} file(s))`);
     return res.json({ ok: true, subdomain, message: "Deployment removed" });
   } catch (err) {

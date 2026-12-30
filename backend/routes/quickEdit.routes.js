@@ -12,7 +12,6 @@ import { supabase } from '../config/database.js';
 import { rateLimitKey } from '../lib/clientIp.js';
 import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { heldByAnotherProject } from '../lib/appName.js';
-import { registerDeployedApp } from '../services/appRegistry.js';
 import { appEvents, sourceFromRequest } from '../lib/appEventsInstance.js';
 import { authorizeRead } from './codeAccess.routes.js';
 
@@ -42,22 +41,42 @@ export function subdomainsOf(proj) {
     return out;
 }
 
-/** Saves a new bundle for the project and pushes it to its preview and published addresses. Redeploy failures are logged only. */
-export async function saveAndRedeploy({ id, bundle, commitSha, proxyAdmin, db = supabase, fetchImpl = fetch, tag = 'quick-edit' }) {
+/** Replaces one page of a deployed site (deploy-server POST /deploy-file); false when that is not possible, so the caller deploys the whole bundle. */
+async function deployPage(sub, file, page, fetchImpl) {
+    if (!file || typeof page !== 'string' || !page) return false;
+    try {
+        const r = await fetchImpl(`${DEPLOY_SERVER_URL}/deploy-file`, { method: 'POST', headers: deployServerHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ subdomain: sub, path: file, data: page }), signal: AbortSignal.timeout(15000) });
+        return r.ok;
+    } catch { return false; }
+}
+async function deployBundle(sub, bundle, fetchImpl, tag) {
+    const dr = await fetchImpl(`${DEPLOY_SERVER_URL}/deploy`, { method: 'POST', headers: deployServerHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ subdomain: sub, bundle }), signal: AbortSignal.timeout(30000) });
+    if (!dr.ok) console.error(`[${tag}] Redeploy ${sub} returned ${dr.status}`);
+    return dr.ok;
+}
+
+/**
+ * Saves a quick edit's bundle and puts the changed page live. The preview address is updated before this returns (the client reloads
+ * it next); the published address follows in the background. Only one HTML page changed, so the connector manifest is unchanged and
+ * only that page is sent; if the deploy server cannot take a single page, the whole bundle is deployed as before.
+ * Returns { proj, background } (background: the promise of the published update, for tests).
+ */
+export async function saveAndRedeploy({ id, bundle, commitSha, file = null, page = null, db = supabase, fetchImpl = fetch, tag = 'quick-edit' }) {
     const { error } = await db.from('projects').update({ bundle, published_commit: commitSha, updated_at: new Date().toISOString() }).eq('id', id);
     if (error) throw new Error('bundle_save_failed');
     const { data: proj } = await db.from('projects').select('preview_url, published_url').eq('id', id).single();
-    for (const sub of subdomainsOf(proj)) {
+    const put = async (sub) => {
         try {
-            if (await heldByAnotherProject(db, sub, id)) { console.warn(`[${tag}] Redeploy skipped for ${id}: the stored address is held by another project`); continue; }
-            const dr = await fetchImpl(`${DEPLOY_SERVER_URL}/deploy`, { method: 'POST', headers: deployServerHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ subdomain: sub, bundle }), signal: AbortSignal.timeout(30000) });
-            if (dr.ok) await registerDeployedApp(proxyAdmin, sub, undefined, { projectId: id, bundle });
-            else console.error(`[${tag}] Redeploy ${sub} returned ${dr.status}`);
+            if (await heldByAnotherProject(db, sub, id)) { console.warn(`[${tag}] Redeploy skipped for ${id}: the stored address is held by another project`); return; }
+            if (!(await deployPage(sub, file, page, fetchImpl))) await deployBundle(sub, bundle, fetchImpl, tag);
         } catch (e) {
             console.error(`[${tag}] Redeploy ${sub} failed: ${e.message}`);
         }
-    }
-    return proj;
+    };
+    const subs = subdomainsOf(proj);
+    if (subs[0]) await put(subs[0]);
+    const background = Promise.all(subs.slice(1).map(put));
+    return { proj, background };
 }
 
 router.post('/:id/quick-edit', gate, limiter, async (req, res) => {
@@ -78,6 +97,7 @@ router.post('/:id/quick-edit', gate, limiter, async (req, res) => {
         }
         if (!auth.project.github_repo) return res.status(409).json({ error: QUICK_EDIT_MESSAGES.not_editable, code: 'not_editable' });
 
+        const tStart = Date.now();
         const wr = await fetch(`${WORKER_URL}/quick-edit`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET },
@@ -91,8 +111,10 @@ router.post('/:id/quick-edit', gate, limiter, async (req, res) => {
         if (!wr.ok || !body.success) { record('failed'); return res.status(502).json({ error: QUICK_EDIT_MESSAGES.save_failed, code: 'save_failed' }); }
         if (body.unchanged) { record('unchanged'); return res.json({ success: true, unchanged: true }); }
 
-        const proj = await saveAndRedeploy({ id: auth.project.id, bundle: body.bundle, commitSha: body.commitSha, proxyAdmin: req.app.locals.proxyAdmin });
+        const tWorker = Date.now();
+        const { proj } = await saveAndRedeploy({ id: auth.project.id, bundle: body.bundle, commitSha: body.commitSha, file: body.file, page: body.page });
         record('ok');
+        console.log(`[quick-edit] ${auth.project.id.slice(0, 8)} saved in ${Date.now() - t0} ms (worker ${tWorker - tStart} ms, save+preview ${Date.now() - tWorker} ms)`);
         res.json({ success: true, commitSha: body.commitSha, bundle: body.bundle, bundleSize: body.bundleSize, ...(proj?.preview_url && { previewUrl: proj.preview_url }) });
     } catch (err) {
         console.error('[quick-edit] failed:', err?.name === 'TimeoutError' ? 'timeout' : err?.message);

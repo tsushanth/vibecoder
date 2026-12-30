@@ -32,7 +32,7 @@ const { _resetUserWindow } = await import('../../routes/codeAccess.routes.js');
 const { _clearAuthCache } = await import('../../lib/verifiedUser.js');
 
 const realFetch = globalThis.fetch;
-let srv, calls, workerReply;
+let srv, calls, workerReply, deployFileStatus = 200;
 before(async () => {
     globalThis.fetch = async (url, o = {}) => {
         const u = new URL(String(url));
@@ -40,6 +40,7 @@ before(async () => {
         calls.push({ host: u.hostname, path: u.pathname, body: JSON.parse(o.body || '{}') });
         if (u.pathname === '/quick-edit') return workerReply();
         if (u.pathname === '/deploy') return new Response('{}', { status: 200 });
+        if (u.pathname === '/deploy-file') return new Response('{}', { status: deployFileStatus });
         return new Response('{}', { status: 200 });
     };
     const app = express(); app.set('trust proxy', true); app.use(express.json()); app.use('/api/projects', router);
@@ -48,8 +49,8 @@ before(async () => {
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
 beforeEach(() => {
-    calls = []; emitted.length = 0; updates.length = 0; _resetUserWindow(); _clearAuthCache(); process.env.QUICK_EDIT_ENABLED = 'true';
-    workerReply = () => new Response(JSON.stringify({ success: true, commitSha: 'a'.repeat(40), bundle: 'QkFTRTY0', bundleSize: 6 }), { status: 200, headers: { 'content-type': 'application/json' } });
+    calls = []; deployFileStatus = 200; emitted.length = 0; updates.length = 0; _resetUserWindow(); _clearAuthCache(); process.env.QUICK_EDIT_ENABLED = 'true';
+    workerReply = () => new Response(JSON.stringify({ success: true, file: 'index.html', page: 'PGgxPg==', commitSha: 'a'.repeat(40), bundle: 'QkFTRTY0', bundleSize: 6 }), { status: 200, headers: { 'content-type': 'application/json' } });
 });
 
 let ipN = 0;
@@ -85,11 +86,20 @@ test('owner: the worker edits, the bundle is saved and both addresses are redepl
     assert.equal(j.commitSha, 'a'.repeat(40));
     const w = calls.find((c) => c.path === '/quick-edit');
     assert.deepEqual(w.body, { projectId: ID, repoName: 'app-666', element: { tag: 'h1', text: 'Fresh bread' }, set: { text: 'Fresh cakes', fontSize: 40 } });
-    assert.deepEqual(calls.filter((c) => c.path === '/deploy').map((c) => c.body.subdomain), ['prev-abc', 'shop']);
+    await new Promise((r) => setTimeout(r, 50)); // the published address is updated in the background
+    assert.deepEqual(calls.filter((c) => c.path === '/deploy-file').map((c) => [c.body.subdomain, c.body.path, c.body.data]), [['prev-abc', 'index.html', 'PGgxPg=='], ['shop', 'index.html', 'PGgxPg==']]);
+    assert.equal(calls.filter((c) => c.path === '/deploy').length, 0);
     assert.equal(updates[0].bundle, 'QkFTRTY0');
     assert.equal(updates[0].published_commit, 'a'.repeat(40));
     const ev = emitted.flat().find((e) => e.event_name === 'quick_edit' || e.event === 'quick_edit');
     assert.ok(ev, 'quick_edit event');
+});
+
+test('a deploy server without the single-page route: the whole bundle is deployed', async () => {
+    deployFileStatus = 404;
+    assert.equal((await post(ID, EDIT, `tok-${OWNER}`)).status, 200);
+    await new Promise((r) => setTimeout(r, 50));
+    assert.deepEqual(calls.filter((c) => c.path === '/deploy').map((c) => c.body.subdomain), ['prev-abc', 'shop']);
 });
 
 test('not editable: 409 with the code, nothing saved', async () => {
