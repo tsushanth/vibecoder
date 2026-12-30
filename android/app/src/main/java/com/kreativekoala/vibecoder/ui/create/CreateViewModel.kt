@@ -1107,7 +1107,7 @@ class CreateViewModel @Inject constructor(
                             if (event.systemBusy) {
                                 showSystemBusy()
                             } else if (queuedProjectId == null) {
-                                failBuild(event.error)
+                                failBuild(if (event.rawHttp) appContext.appString(R.string.build_failed_try_again) else event.error)
                             }
                             // else: build may still be running; the progress poller decides
                         }
@@ -1764,7 +1764,7 @@ class CreateViewModel @Inject constructor(
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = draft,
-                                    errorMessage = if (event.systemBusy) null else event.error,
+                                    errorMessage = if (event.systemBusy) null else if (event.rawHttp) appContext.appString(R.string.change_failed_unchanged) else event.error,
                                     showSystemBusyDialog = it.showSystemBusyDialog || event.systemBusy
                                 ).let(reopen)
                             }

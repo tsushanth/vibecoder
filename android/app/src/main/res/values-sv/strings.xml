@@ -659,4 +659,6 @@
     <string name="notif_ready_body">”%1$s” har byggts klart. Tryck för att öppna.</string>
     <string name="sign_in_idea_saved">Din idé är sparad. Logga in så börjar vi bygga den.</string>
     <string name="app_deleted_change_not_made">Den här appen har raderats, så ändringen gjordes inte.</string>
+    <string name="change_failed_unchanged">Vi kunde inte göra den ändringen. Ditt projekt är oförändrat, så försök igen.</string>
+    <string name="build_failed_try_again">Vi kunde inte bygga din app just nu. Försök igen.</string>
 </resources>

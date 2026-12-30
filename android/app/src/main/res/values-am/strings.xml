@@ -647,4 +647,6 @@
     <string name="notif_ready_body">«%1$s» ተገንብቶ ተጠናቋል። ለመክፈት መታ ያድርጉ።</string>
     <string name="sign_in_idea_saved">ሀሳብዎ ተቀምጧል። ይግቡ እና መገንባት እንጀምራለን።</string>
     <string name="app_deleted_change_not_made">ይህ መተግበሪያ ተሰርዟል፣ ስለዚህ ለውጡ አልተደረገም።</string>
+    <string name="change_failed_unchanged">ያንን ለውጥ ማድረግ አልቻልንም። ፕሮጀክትዎ አልተቀየረም፣ ስለዚህ እባክዎ እንደገና ይሞክሩ።</string>
+    <string name="build_failed_try_again">መተግበሪያዎን አሁን መገንባት አልቻልንም። እባክዎ እንደገና ይሞክሩ።</string>
 </resources>

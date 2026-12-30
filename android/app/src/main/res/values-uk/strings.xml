@@ -659,4 +659,6 @@
     <string name="notif_ready_body">Збирання «%1$s» завершено. Торкніться, щоб відкрити.</string>
     <string name="sign_in_idea_saved">Вашу ідею збережено. Увійдіть, і ми почнемо її створювати.</string>
     <string name="app_deleted_change_not_made">Цей застосунок було видалено, тому зміну не внесено.</string>
+    <string name="change_failed_unchanged">Нам не вдалося внести цю зміну. Ваш проєкт не змінено, тож, будь ласка, спробуйте ще раз.</string>
+    <string name="build_failed_try_again">Нам не вдалося зібрати ваш застосунок зараз. Будь ласка, спробуйте ще раз.</string>
 </resources>

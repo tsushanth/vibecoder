@@ -707,4 +707,6 @@
     <string name="notif_ready_body">„%1$s“ wurde fertig erstellt. Zum Öffnen tippen.</string>
     <string name="sign_in_idea_saved">Deine Idee ist gespeichert. Melde dich an und wir fangen an, sie zu bauen.</string>
     <string name="app_deleted_change_not_made">Diese App wurde gelöscht, daher wurde die Änderung nicht vorgenommen.</string>
+    <string name="change_failed_unchanged">Wir konnten diese Änderung nicht vornehmen. Dein Projekt ist unverändert, versuch es also bitte noch einmal.</string>
+    <string name="build_failed_try_again">Wir konnten deine App gerade nicht erstellen. Bitte versuch es noch einmal.</string>
 </resources>

@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” တည်ဆောက်ခြင်း ပြီးဆုံးပါပြီ။ ဖွင့်ရန် တို့ပါ။</string>
     <string name="sign_in_idea_saved">သင့်အကြံကို သိမ်းဆည်းပြီးပါပြီ။ ဝင်ရောက်ပါ၊ ကျွန်ုပ်တို့ စတင်တည်ဆောက်ပါမည်။</string>
     <string name="app_deleted_change_not_made">ဤအက်ပ်ကို ဖျက်လိုက်ပြီဖြစ်သောကြောင့် ပြောင်းလဲမှုကို မပြုလုပ်ခဲ့ပါ။</string>
+    <string name="change_failed_unchanged">ထိုပြောင်းလဲမှုကို ပြုလုပ်၍ မရပါ။ သင့်ပရောဂျက် မပြောင်းလဲပါ၊ ထို့ကြောင့် ကျေးဇူးပြု၍ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="build_failed_try_again">သင့်အက်ပ်ကို ယခု တည်ဆောက်၍ မရပါ။ ကျေးဇူးပြု၍ ထပ်စမ်းကြည့်ပါ။</string>
 </resources>

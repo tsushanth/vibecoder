@@ -647,4 +647,6 @@
     <string name="notif_ready_body">Smíði „%1$s“ er lokið. Ýttu til að opna.</string>
     <string name="sign_in_idea_saved">Hugmyndin þín er vistuð. Skráðu þig inn og við byrjum að smíða hana.</string>
     <string name="app_deleted_change_not_made">Þessu forriti var eytt, svo breytingin var ekki gerð.</string>
+    <string name="change_failed_unchanged">Við gátum ekki gert þessa breytingu. Verkefnið þitt er óbreytt, svo vinsamlegast reyndu aftur.</string>
+    <string name="build_failed_try_again">Við gátum ekki smíðað forritið þitt núna. Vinsamlegast reyndu aftur.</string>
 </resources>

@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” isiqedile ukwakhiwa. Thepha ukuze uyivule.</string>
     <string name="sign_in_idea_saved">Umbono wakho ulondoloziwe. Ngena ngemvume futhi sizoqala ukuwakha.</string>
     <string name="app_deleted_change_not_made">Le app isusiwe, ngakho ushintsho alwenziwanga.</string>
+    <string name="change_failed_unchanged">Asikwazanga ukwenza lolo shintsho. Iphrojekthi yakho ayishintshile, ngakho-ke sicela uzame futhi.</string>
+    <string name="build_failed_try_again">Asikwazanga ukwakha i-app yakho njengamanje. Sicela uzame futhi.</string>
 </resources>

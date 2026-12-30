@@ -647,4 +647,6 @@
     <string name="notif_ready_body">Zostavenie „%1$s“ bolo dokončené. Otvorte klepnutím.</string>
     <string name="sign_in_idea_saved">Váš nápad je uložený. Prihláste sa a začneme ho tvoriť.</string>
     <string name="app_deleted_change_not_made">Táto aplikácia bola odstránená, takže zmena nebola vykonaná.</string>
+    <string name="change_failed_unchanged">Túto zmenu sa nám nepodarilo vykonať. Váš projekt zostal nezmenený, takže to prosím skúste znova.</string>
+    <string name="build_failed_try_again">Vašu aplikáciu sa nám teraz nepodarilo zostaviť. Skúste to prosím znova.</string>
 </resources>

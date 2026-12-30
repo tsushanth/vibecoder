@@ -705,4 +705,6 @@
     <string name="notif_ready_body">สร้าง “%1$s” เสร็จแล้ว แตะเพื่อเปิด</string>
     <string name="sign_in_idea_saved">บันทึกไอเดียของคุณแล้ว ลงชื่อเข้าใช้แล้วเราจะเริ่มสร้างให้เลย</string>
     <string name="app_deleted_change_not_made">แอปนี้ถูกลบแล้ว จึงไม่ได้ทำการเปลี่ยนแปลง</string>
+    <string name="change_failed_unchanged">เราไม่สามารถทำการเปลี่ยนแปลงนั้นได้ โปรเจ็กต์ของคุณไม่มีการเปลี่ยนแปลง ดังนั้นโปรดลองอีกครั้ง</string>
+    <string name="build_failed_try_again">เราไม่สามารถสร้างแอปของคุณได้ในขณะนี้ โปรดลองอีกครั้ง</string>
 </resources>

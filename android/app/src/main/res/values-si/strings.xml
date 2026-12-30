@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” ගොඩනැගීම අවසන්. විවෘත කිරීමට තට්ටු කරන්න.</string>
     <string name="sign_in_idea_saved">ඔබේ අදහස සුරකින ලදී. පුරනය වන්න, අපි එය ගොඩනැගීම ආරම්භ කරමු.</string>
     <string name="app_deleted_change_not_made">මෙම යෙදුම මකා දමා ඇති බැවින් වෙනස සිදු කළේ නැත.</string>
+    <string name="change_failed_unchanged">අපට එම වෙනස සිදු කළ නොහැකි විය. ඔබේ ව්‍යාපෘතිය වෙනස් වී නැත, එබැවින් කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="build_failed_try_again">අපට මේ මොහොතේ ඔබේ යෙදුම ගොඩනැගිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
 </resources>

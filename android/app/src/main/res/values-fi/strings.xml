@@ -659,4 +659,6 @@
     <string name="notif_ready_body">Kohteen ”%1$s” koonti valmistui. Avaa napauttamalla.</string>
     <string name="sign_in_idea_saved">Ideasi on tallennettu. Kirjaudu sisään, niin alamme rakentaa sitä.</string>
     <string name="app_deleted_change_not_made">Tämä sovellus on poistettu, joten muutosta ei tehty.</string>
+    <string name="change_failed_unchanged">Emme voineet tehdä tätä muutosta. Projektisi on ennallaan, joten yritä uudelleen.</string>
+    <string name="build_failed_try_again">Emme voineet koota sovellustasi juuri nyt. Yritä uudelleen.</string>
 </resources>

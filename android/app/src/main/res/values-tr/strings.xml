@@ -705,4 +705,6 @@
     <string name="notif_ready_body">“%1$s” oluşturma işlemi tamamlandı. Açmak için dokunun.</string>
     <string name="sign_in_idea_saved">Fikrin kaydedildi. Giriş yap, hemen oluşturmaya başlayalım.</string>
     <string name="app_deleted_change_not_made">Bu uygulama silindi, bu yüzden değişiklik yapılmadı.</string>
+    <string name="change_failed_unchanged">Bu değişikliği yapamadık. Projeniz değişmedi, bu yüzden lütfen tekrar deneyin.</string>
+    <string name="build_failed_try_again">Uygulamanızı şu anda oluşturamadık. Lütfen tekrar deneyin.</string>
 </resources>

@@ -705,4 +705,6 @@
     <string name="notif_ready_body">Đã tạo xong “%1$s”. Nhấn để mở.</string>
     <string name="sign_in_idea_saved">Ý tưởng của bạn đã được lưu. Đăng nhập và chúng tôi sẽ bắt đầu tạo nó.</string>
     <string name="app_deleted_change_not_made">Ứng dụng này đã bị xóa, nên thay đổi chưa được thực hiện.</string>
+    <string name="change_failed_unchanged">Chúng tôi không thể thực hiện thay đổi đó. Dự án của bạn không thay đổi, vì vậy vui lòng thử lại.</string>
+    <string name="build_failed_try_again">Chúng tôi không thể tạo ứng dụng của bạn lúc này. Vui lòng thử lại.</string>
 </resources>

@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” ສ້າງສຳເລັດແລ້ວ. ແຕະເພື່ອເປີດ.</string>
     <string name="sign_in_idea_saved">ແນວຄິດຂອງທ່ານຖືກບັນທຶກແລ້ວ. ເຂົ້າສູ່ລະບົບ ແລ້ວພວກເຮົາຈະເລີ່ມສ້າງມັນ.</string>
     <string name="app_deleted_change_not_made">ແອັບນີ້ຖືກລຶບແລ້ວ, ສະນັ້ນການປ່ຽນແປງຈຶ່ງບໍ່ໄດ້ຖືກເຮັດ.</string>
+    <string name="change_failed_unchanged">ພວກເຮົາບໍ່ສາມາດເຮັດການປ່ຽນແປງນັ້ນໄດ້. ໂປຣເຈັກຂອງທ່ານບໍ່ມີການປ່ຽນແປງ, ສະນັ້ນກະລຸນາລອງໃໝ່ອີກຄັ້ງ.</string>
+    <string name="build_failed_try_again">ພວກເຮົາບໍ່ສາມາດສ້າງແອັບຂອງທ່ານໄດ້ໃນຕອນນີ້. ກະລຸນາລອງໃໝ່ອີກຄັ້ງ.</string>
 </resources>

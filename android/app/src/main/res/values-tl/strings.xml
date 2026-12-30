@@ -705,4 +705,6 @@
     <string name="notif_ready_body">Tapos na ang pag-build ng “%1$s”. I-tap para buksan ito.</string>
     <string name="sign_in_idea_saved">Naka-save na ang iyong ideya. Mag-sign in at sisimulan na naming buuin ito.</string>
     <string name="app_deleted_change_not_made">Na-delete ang app na ito, kaya hindi nagawa ang pagbabago.</string>
+    <string name="change_failed_unchanged">Hindi namin nagawa ang pagbabagong iyon. Hindi nagbago ang iyong proyekto, kaya pakisubukang muli.</string>
+    <string name="build_failed_try_again">Hindi namin na-build ang iyong app sa ngayon. Pakisubukang muli.</string>
 </resources>

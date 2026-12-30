@@ -707,4 +707,6 @@
     <string name="notif_ready_body">La compilation de « %1$s » est terminée. Appuyez pour l\'ouvrir.</string>
     <string name="sign_in_idea_saved">Votre idée est enregistrée. Connectez-vous et nous commencerons à la créer.</string>
     <string name="app_deleted_change_not_made">Cette app a été supprimée, la modification n\'a donc pas été effectuée.</string>
+    <string name="change_failed_unchanged">Nous n\'avons pas pu effectuer cette modification. Votre projet n\'a pas été modifié, veuillez donc réessayer.</string>
+    <string name="build_failed_try_again">Nous n\'avons pas pu créer votre application pour le moment. Veuillez réessayer.</string>
 </resources>

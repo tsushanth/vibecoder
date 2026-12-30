@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” is klaar gebou. Tik om dit oop te maak.</string>
     <string name="sign_in_idea_saved">Jou idee is gestoor. Meld aan en ons begin dit bou.</string>
     <string name="app_deleted_change_not_made">Hierdie app is uitgevee, dus is die verandering nie gemaak nie.</string>
+    <string name="change_failed_unchanged">Ons kon nie daardie verandering maak nie. Jou projek is onveranderd, so probeer asseblief weer.</string>
+    <string name="build_failed_try_again">Ons kon nie nou jou app bou nie. Probeer asseblief weer.</string>
 </resources>

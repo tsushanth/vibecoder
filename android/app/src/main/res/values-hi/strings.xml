@@ -707,4 +707,6 @@
     <string name="notif_ready_body">“%1$s” बनकर तैयार हो गया है। इसे खोलने के लिए टैप करें।</string>
     <string name="sign_in_idea_saved">आपका आइडिया सेव हो गया है। साइन इन करें और हम इसे बनाना शुरू करेंगे।</string>
     <string name="app_deleted_change_not_made">यह ऐप हटा दिया गया था, इसलिए बदलाव नहीं किया गया।</string>
+    <string name="change_failed_unchanged">हम वह बदलाव नहीं कर सके। आपका प्रोजेक्ट नहीं बदला है, इसलिए कृपया फिर से कोशिश करें।</string>
+    <string name="build_failed_try_again">हम अभी आपका ऐप नहीं बना सके। कृपया फिर से कोशिश करें।</string>
 </resources>

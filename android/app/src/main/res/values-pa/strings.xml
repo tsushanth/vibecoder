@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” ਬਣਾਉਣਾ ਪੂਰਾ ਹੋ ਗਿਆ। ਖੋਲ੍ਹਣ ਲਈ ਟੈਪ ਕਰੋ।</string>
     <string name="sign_in_idea_saved">ਤੁਹਾਡਾ ਵਿਚਾਰ ਸੇਵ ਹੋ ਗਿਆ ਹੈ। ਸਾਈਨ ਇਨ ਕਰੋ ਅਤੇ ਅਸੀਂ ਇਸਨੂੰ ਬਣਾਉਣਾ ਸ਼ੁਰੂ ਕਰਾਂਗੇ।</string>
     <string name="app_deleted_change_not_made">ਇਹ ਐਪ ਮਿਟਾ ਦਿੱਤੀ ਗਈ ਸੀ, ਇਸ ਲਈ ਤਬਦੀਲੀ ਨਹੀਂ ਕੀਤੀ ਗਈ।</string>
+    <string name="change_failed_unchanged">ਅਸੀਂ ਉਹ ਤਬਦੀਲੀ ਨਹੀਂ ਕਰ ਸਕੇ। ਤੁਹਾਡਾ ਪ੍ਰੋਜੈਕਟ ਬਦਲਿਆ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="build_failed_try_again">ਅਸੀਂ ਹੁਣੇ ਤੁਹਾਡੀ ਐਪ ਨਹੀਂ ਬਣਾ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
 </resources>

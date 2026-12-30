@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” നിർമ്മിച്ചു കഴിഞ്ഞു. തുറക്കാൻ ടാപ്പ് ചെയ്യുക.</string>
     <string name="sign_in_idea_saved">നിങ്ങളുടെ ആശയം സേവ് ചെയ്തു. സൈൻ ഇൻ ചെയ്യൂ, ഞങ്ങൾ അത് നിർമ്മിക്കാൻ തുടങ്ങും.</string>
     <string name="app_deleted_change_not_made">ഈ ആപ്പ് ഇല്ലാതാക്കി, അതിനാൽ മാറ്റം വരുത്തിയില്ല.</string>
+    <string name="change_failed_unchanged">ഞങ്ങൾക്ക് ആ മാറ്റം വരുത്താനായില്ല. നിങ്ങളുടെ പ്രോജക്റ്റിൽ മാറ്റമൊന്നുമില്ല, അതിനാൽ ദയവായി വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="build_failed_try_again">ഇപ്പോൾ നിങ്ങളുടെ ആപ്പ് നിർമ്മിക്കാൻ ഞങ്ങൾക്കായില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.</string>
 </resources>

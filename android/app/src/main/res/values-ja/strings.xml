@@ -705,4 +705,6 @@
     <string name="notif_ready_body">「%1$s」のビルドが完了しました。タップして開きます。</string>
     <string name="sign_in_idea_saved">アイデアを保存しました。サインインすると作成を始めます。</string>
     <string name="app_deleted_change_not_made">このアプリは削除されたため、変更は行われませんでした。</string>
+    <string name="change_failed_unchanged">その変更を行えませんでした。プロジェクトは変更されていないので、もう一度お試しください。</string>
+    <string name="build_failed_try_again">ただいまアプリをビルドできませんでした。もう一度お試しください。</string>
 </resources>
