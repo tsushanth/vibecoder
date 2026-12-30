@@ -1,5 +1,15 @@
 # Deployed releases (Play)
 
+## 2026-12-30 ~17:56 UTC Android 2.8.21 (121): Play production 100% submitted (#727, #729, #732, #753; main `3d2aa510`)
+- Source: origin/main `3d2aa510` (#754 version bump on top of d16ad3b2 #753). 2.8.20 (120, main `6b252a50`) went to the internal track only (edit 01346157151253771955) for a phone check before #753 merged, so the production release is 121. Built with build-slot from a clean detached worktree, `:app:bundleRelease :app:assembleRelease`, R8 as configured, lifecycle app key from the Keychain. AAB sha256 `d4cee1c4d9e2def8775043f5fef8641eb42d97dea30f817a1ac2de8b7cae4f08`.
+- Play edit `11079920160179328783`, production completed 100%, notes "Improvements and fixes.". Rollback: ship 122 from a revert.
+- S22 release build, throwaway email account (rel1229-qa-vibebuild@example.com, not the owner's), sideloaded after removing the S22's Play 119 copy (reinstalled from Play afterwards):
+  - #732 deck: build chat says "Done" and "Create", no tweak ideas: PASS on the first draw. Publish link `a-3-slide-deck-u7ul` unchanged after leaving and relaunching: PASS.
+  - #732 deck, FAIL after a relaunch: the restored build chat for the same deck says "Your app is ready" and shows app tweak ideas ("Add a clear button and a dark mode", "Save my entries..."). The build steps also say "Writing your app", and the deck's project page says "Preview & Tweak App" and the Publish dialog "Publish Your App".
+  - #753, FAIL on the S22: app deleted on the server (DELETE /api/projects/:id with the throwaway account's token) while its Preview & Tweak screen was open, then a change sent: the screen closed back to My Apps with no snackbar (texts read every second for 12 s, screenshots show none). The snackbar host sits at the bottom of a full-screen Box with no navigation-bar padding, so with 3-button navigation it may be drawn behind the bar, or the notice is not raised. The same change from the build chat (Create tab) shows a raw "Error / HTTP 404: Project not found / OK" dialog, and the Create tab then stays on the deleted project's chat until the app is restarted.
+  - #732 Google sign-in retry: not checked (the S22 has Google accounts on it, so the no-account case can't be reproduced).
+  - 0 FATAL in the crash log.
+
 ## 2026-12-30 17:32-17:44 UTC Dashboards: month names in calendar order (#756 main `c8d46591`, #757 main `975d34e1`), box231 worker
 - **Defect (live test of the switch-on):** a text Month column (Jan, Feb...) sorted by value or alphabetically, so "put months in calendar order" came out Apr/Mar/Feb/Jan; a fresh dashboard's table sorted by Month came out Apr, Feb, Jan, Mar.
 - **Fix:** runtime `timeOrderKey` (month names and abbreviations, "Mar 2026", "YYYY-MM", Q1-Q4, weekdays); `groupRows` orders such text labels by time by default and for `sort: label` (`value` still ranks); `tableRows` does the same for a text sort column; prompt rule: omit sort or use label for time periods.
