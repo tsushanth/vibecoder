@@ -67,6 +67,7 @@ export function createTelegramRouter({ supabase = defaultSupabase, workerSecret 
             const rows = [];
             for (let page = 0; page < 50; page++) {
                 const { data, error } = await supabase.from('channel_events').select('event, language, chat_ref, props, created_at').eq('channel', 'telegram').gte('created_at', since).order('created_at', { ascending: true }).range(page * 1000, page * 1000 + 999);
+                if (error?.code === 'PGRST103') break; // past the last row (count is a multiple of 1000): no more rows
                 if (error) return res.status(503).json({ error: 'channel_events not available (migration not applied?)' });
                 rows.push(...(data || []));
                 if (!data || data.length < 1000) break;
@@ -85,6 +86,7 @@ export function createTelegramRouter({ supabase = defaultSupabase, workerSecret 
                 const promoRows = [];
                 for (let page = 0; page < 50; page++) {
                     const { data, error } = await supabase.from('app_events').select('event, user_id, props, created_at').in('event', [...PROMO_EVENTS]).gte('created_at', since).order('created_at', { ascending: true }).range(page * 1000, page * 1000 + 999);
+                    if (error?.code === 'PGRST103') break; // past the last row: no more rows
                     if (error) { promoRows.length = 0; throw new Error('app_events'); }
                     promoRows.push(...(data || []));
                     if (!data || data.length < 1000) break;
