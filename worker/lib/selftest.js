@@ -518,7 +518,7 @@ const statusOf = (report, id) => report.items.find((i) => i.id === id)?.status;
  * pass (check, scan), every item that passed still passes, and at least one failed item now passes.
  * Returns { files, report } with failed items marked repaired or not_repaired, and report.repair saying what happened.
  */
-export async function repairOnce({ files, report, rerun, llm, model, rules, prompt, check, scan = null, deadline, now = () => Date.now(), maxTokens = 8000, minMs = 60000 }) {
+export async function repairOnce({ files, report, rerun, llm, model, rules, prompt, check, scan = null, deadline, now = () => Date.now(), maxTokens = 8000, minMs = 60000, watch = null }) {
     const failed = report.items.filter((i) => i.status === 'failed');
     if (!failed.length) return { files, report };
     const mark = (repair, after = null) => ({
@@ -535,7 +535,7 @@ export async function repairOnce({ files, report, rerun, llm, model, rules, prom
     if (deadline - now() < minMs) return { files, report: { ...report, repair: 'no_time' } };
     let res;
     try {
-        res = await llm.chat({ model, messages: repairMessages({ rules, prompt, files, failures: failed }), maxTokens, deadline, timeoutMs: Math.max(10000, Math.min(150000, deadline - now() - 20000)) });
+        res = await llm.chat({ model, messages: repairMessages({ rules, prompt, files, failures: failed }), maxTokens, deadline, timeoutMs: Math.max(10000, Math.min(150000, deadline - now() - 20000)), ...(watch && { watch }) }); // watch: the build's stall watch (lib/llm.js stallWatch)
     } catch (e) {
         return { files, report: { ...mark('provider_error'), costUsd: typeof e?.costUsd === 'number' ? e.costUsd : 0 } };
     }

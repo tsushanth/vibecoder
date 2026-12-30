@@ -143,6 +143,15 @@ test('repair: one model call; adopted when the failed item now passes and nothin
     assert.deepEqual(status(r.report), { opens: 'passed:opens_ok', fits: 'passed:fits_phone', main: 'repaired:kept_after_reload', second: 'passed:toggle_kept' });
 });
 
+test('repair: the stall watch of the build goes with the repair call, and nothing extra without it', async () => {
+    const calls = [];
+    const watch = { firstMs: 45000, idleMs: 30000, retries: 1, tickMs: 1000 };
+    await repairOnce({ files: FILES, report: failedReport, rerun: async () => fixedRun, llm: llmSaying(EDIT, calls), model: 'm', rules: '', prompt: '', check: ok, deadline: Date.now() + 300000, watch });
+    await repairOnce({ files: FILES, report: failedReport, rerun: async () => fixedRun, llm: llmSaying(EDIT, calls), model: 'm', rules: '', prompt: '', check: ok, deadline: Date.now() + 300000 });
+    assert.deepEqual(calls[0].watch, watch);
+    assert.equal('watch' in calls[1], false);
+});
+
 test('repair: still failing, worse, rejected by the checks, NO_CHANGE, no time: the build stays and the item is not_repaired (or failed when not tried)', async () => {
     const still = await repairOnce({ files: FILES, report: failedReport, rerun: async () => failedReport, llm: llmSaying(EDIT), model: 'm', rules: '', prompt: '', check: ok, deadline: Date.now() + 300000 });
     assert.deepEqual([still.report.repair, still.files, status(still.report).main], ['rejected_not_better', FILES, 'not_repaired:lost_after_reload']);

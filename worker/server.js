@@ -300,7 +300,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     r.files = extras.finish(r.files);
     // the self-test (lib/selftest.js, SELF_TEST_ENABLED): a new app used at phone size, one repair when something failed, and the list
     // of what passed, failed and could not be tried; when it runs, the flow check below stands aside (its note would repeat it)
-    const tested = await extras.selfTest({ files: r.files, forRun: (f) => filesForRun(f, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }), repair: directLlm ? { llm, model: DIRECT_MODELS.find((m) => !llm.isOpen?.(m)) || DIRECT_MODELS[0], rules, prompt: safePrompt, check, scan } : null });
+    const tested = await extras.selfTest({ files: r.files, forRun: (f) => filesForRun(f, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }), repair: directLlm ? { llm, model: DIRECT_MODELS.find((m) => !llm.isOpen?.(m)) || DIRECT_MODELS[0], rules, prompt: safePrompt, check, scan, watch: genArgs.watch } : null });
     if (tested.files !== r.files) { const again = plan?.finish(tested.files); r.files = extras.finish(again ? again.files : tested.files); delete r.unchanged; }
     const flow = await extras.verify(r.files, filesForRun(r.files, { packs: PACK_ON, verify: VERIFY_ON, vibe: VIBE_ON, authCode: AUTH_CODE_ON }));
     let shipped = injectPhotos(injectHooks(injectSdk(r.files, { sdk: VIBE_SDK, enabled: VIBE_ON, verifySdk: VERIFY_ON ? VERIFY_SDK : null, authCode: AUTH_CODE_ON, authGoogle: AUTH_GOOGLE_ON, maker: MAKER_ON }), { hooks: PACK_HOOKS, enabled: PACK_ON }), { enabled: DESIGN_ON });
