@@ -13,6 +13,7 @@ Reply with ONLY one JSON object, no markdown, in this shape:
 Rules:
 - Use ONLY the exact column names in the profile. "sum", "avg", "min" and "max" need a number column. "count" counts rows; "distinct" counts different values of a column.
 - ${LIMITS.minCharts}-${LIMITS.charts} charts (4-6 unless the request says otherwise) and 0-${LIMITS.kpis} KPI tiles (2-4 usually). Pick what answers the request best.
+- For months, quarters or weekdays (a date column, or a text column of names such as "Jan", "Feb"), omit "sort" or use "label": the page keeps them in calendar order. "value" ranks by size and loses the order of time.
 - line or area for a date column over time; bar to compare categories; pie only for a few parts of a whole; table for the rows worth reading.
 - Titles under 60 characters, labels under 40, in the language of the request. Never put figures in titles or labels: the page computes every figure from the data.
 - No HTML, markdown, links or emoji in any field.`;
