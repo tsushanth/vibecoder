@@ -28,3 +28,7 @@ Per build the worker copies this folder, unzips the bundle into `app/src/main/as
 ## Upgrading Capacitor
 
 In a scratch dir run `npm i @capacitor/{core,android,cli,camera,geolocation,share,haptics}@<version>`, `npx cap add android`, then replace `modules/*/src` from `node_modules/@capacitor/*/android/src` (and `android/capacitor/src`) and re-check the permission test.
+
+## Google Play bundle (`POST /build-aab`)
+
+The same template, built with `./gradlew --no-daemon --no-build-cache bundleRelease` at Google Play's target API level (`AAB_TARGET_SDK`, default 36; the box needs `platforms;android-36`). The creator's package name replaces `applicationId`, and the three `APK_KEYSTORE_*` variables point at the creator's upload key (made for a first export, attached for an update) in a 0700 temp folder that is wiped after the build. The bundle's merged manifest is checked against the same permission allow-list, and `jarsigner -verify` plus the signer fingerprint must match the upload key. See `lib/aab.js`.

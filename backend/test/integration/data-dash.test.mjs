@@ -74,7 +74,7 @@ test('switch off: both paths fall through, nothing is read or contacted; /modes 
         assert.deepEqual(await r.json(), { fallthrough: true });
     }
     assert.equal(calls.length, 0);
-    assert.deepEqual(await (await req('GET', '/modes')).json(), { slides: false, sourceDoc: false, quickEdit: false, dataDash: false });
+    assert.deepEqual(await (await req('GET', '/modes')).json(), { slides: false, sourceDoc: false, quickEdit: false, dataDash: false, aabExport: false });
     process.env.DATA_DASH_ENABLED = 'true';
     assert.equal((await (await req('GET', '/modes')).json()).dataDash, true);
 });

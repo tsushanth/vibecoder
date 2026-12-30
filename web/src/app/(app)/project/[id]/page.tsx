@@ -45,6 +45,7 @@ import { ownerHref } from '@/lib/visits';
 import { ShareKit } from '@/components/project/ShareKit';
 import { DeckActions } from '@/components/builder/DeckActions';
 import { DashActions } from '@/components/builder/DashActions';
+import { PlayExport } from '@/components/project/PlayExport';
 import { dashErrorKey } from '@/lib/dataDash';
 import { useModes } from '@/lib/useModes';
 import { slidesErrorKey } from '@/lib/slides';
@@ -921,6 +922,9 @@ export default function ProjectBuilderPage() {
               </button>
             )}
           </div>
+
+          {/* Google Play bundle: only while the API has it on (GET /api/projects/modes aabExport), only for the owner */}
+          {isOwner && modes.aabExport && id && <div className="mt-3"><PlayExport projectId={id} disabled={genStore.isGenerating} /></div>}
 
           <div aria-live="polite" className="mt-3 space-y-1 text-sm empty:hidden">
             {isExporting && <p className="text-muted">{ta('exportingHint')}</p>}

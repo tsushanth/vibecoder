@@ -1,0 +1,36 @@
+{
+  "playExport": {
+    "button": "Download for Google Play",
+    "title": "Download for Google Play",
+    "intro": "Get an app bundle (.aab) to upload to Google Play Console. Keep Play App Signing on when you create the app.",
+    "packageLabel": "Package name",
+    "packageHint": "Your app's permanent ID on Google Play, like com.yourname.appname. You can't change it after the first download.",
+    "packageLocked": "Package name: {name}",
+    "first": "First release (we make a new upload key for you)",
+    "update": "Update (attach your upload key)",
+    "firstHint": "The download includes your upload key and its password. Keep them safe: VibeBuild does not keep a copy, and you need them for every update.",
+    "keyLabel": "Upload key (.jks)",
+    "passwordLabel": "Key password",
+    "aliasLabel": "Key alias",
+    "keyHint": "Your key is used for this download only. It is not saved.",
+    "download": "Download",
+    "building": "Building... this can take a few minutes.",
+    "cancel": "Cancel",
+    "doneFirst": "Downloaded. Unzip it, store upload-key.jks and the password from README.txt somewhere safe, then upload app-release.aab to Play Console.",
+    "doneUpdate": "Downloaded. Upload app-release.aab to Play Console as a new release.",
+    "errors": {
+      "packageFormat": "Use a package name like com.yourname.appname: lowercase letters, digits and underscores, at least two parts separated by dots.",
+      "packageReserved": "Package names starting with com.vibebuild are reserved. Please use your own, like com.yourname.appname.",
+      "packageExample": "Google Play does not accept package names starting with com.example. Please use your own.",
+      "packageLocked": "This app already has a package name for Google Play. It cannot be changed.",
+      "keyInvalid": "The upload key or its password is not right. Check the .jks file, the password and the key alias.",
+      "keyType": "Please attach your upload key file (.jks, .keystore or .p12).",
+      "keySize": "That file does not look like an upload key. Please attach your .jks file.",
+      "keyMissing": "Please attach your upload key.",
+      "passwordMissing": "Please enter the key password.",
+      "noHost": "Publish or preview the app once before downloading it for Google Play.",
+      "busy": "Another Android build is running. Please try again in a minute.",
+      "failed": "The Google Play download could not be made. Please try again."
+    }
+  }
+}
