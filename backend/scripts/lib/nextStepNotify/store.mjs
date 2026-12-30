@@ -15,6 +15,7 @@ export function supabaseStore(client, { readOnly = true } = {}) {
         const out = [];
         for (let from = 0; ; from += PAGE) {
             const { data, error } = await build().range(from, from + PAGE - 1);
+            if (error?.code === 'PGRST103') return { data: out, error: null }; // past the last row: no more rows
             if (error) return { data: null, error };
             out.push(...data);
             if (data.length < PAGE) return { data: out, error: null };

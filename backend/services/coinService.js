@@ -121,26 +121,6 @@ export async function getCreatorEarnings(req, res) {
     }
 }
 
-export async function getTransactionHistory(req, res) {
-    try {
-        const { userId, limit = 50, offset = 0 } = req.query;
-        if (!userId) return res.status(400).json({ error: 'userId is required' });
-
-        const { data, error } = await supabase
-            .from('coin_transactions')
-            .select('id, amount, type, reason, project_id, created_at')
-            .eq('user_id', userId)
-            .order('created_at', { ascending: false })
-            .range(parseInt(offset), parseInt(offset) + parseInt(limit) - 1);
-
-        if (error) return res.status(500).json({ error: 'Failed to fetch transactions' });
-        res.json({ success: true, transactions: data || [] });
-    } catch (error) {
-        console.error('getTransactionHistory error:', error);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-}
-
 export async function getCoinStore(req, res) {
     const packs = Object.entries(COIN_PACKS).map(([productId, info]) => ({
         productId, coins: info.coins, price: info.price
