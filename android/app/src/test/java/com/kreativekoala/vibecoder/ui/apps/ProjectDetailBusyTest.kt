@@ -61,6 +61,7 @@ class ProjectDetailBusyTest {
         assertNull(vm.uiState.value.errorMessage)
         assertEquals(false, vm.uiState.value.isTweaking)
         assertTrue("p1" in com.kreativekoala.vibecoder.data.local.GoneProjects)
+        assertTrue("the person is told why the screen closed", com.kreativekoala.vibecoder.data.local.GoneProjects.notice.value)
         assertTrue(prefs["unsent_tweaks"]?.map.orEmpty().isEmpty())
         com.kreativekoala.vibecoder.data.local.GoneProjects.clear()
     }
@@ -74,6 +75,7 @@ class ProjectDetailBusyTest {
         assertEquals(false, vm.uiState.value.projectGone)
         assertEquals("HTTP 500: boom", vm.uiState.value.errorMessage)
         assertTrue("p1" !in com.kreativekoala.vibecoder.data.local.GoneProjects)
+        assertEquals(false, com.kreativekoala.vibecoder.data.local.GoneProjects.notice.value)
     }
 
     @Test fun opened_after_being_closed_during_a_change_shows_what_became_of_it_without_the_old_words() = runTest {

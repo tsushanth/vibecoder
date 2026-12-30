@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">Hukujibu, kwa hivyo tumejenga chaguo la kwanza: %1$s. Gusa ili kubadilisha.</string>
     <string name="notif_ready_body">Ujenzi wa “%1$s” umekamilika. Gusa ili kuifungua.</string>
     <string name="sign_in_idea_saved">Wazo lako limehifadhiwa. Ingia na tutaanza kulijenga.</string>
+    <string name="app_deleted_change_not_made">Programu hii imefutwa, kwa hivyo mabadiliko hayakufanywa.</string>
 </resources>

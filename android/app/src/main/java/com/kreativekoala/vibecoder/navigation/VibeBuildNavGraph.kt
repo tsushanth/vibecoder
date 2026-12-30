@@ -99,6 +99,7 @@ fun VibeBuildNavGraph() {
     com.kreativekoala.vibecoder.ui.lifecycle.LifecycleDialogs(inApp = inApp)
     com.kreativekoala.vibecoder.ui.lifecycle.LifecycleNotice(inApp = inApp)
 
+    Box(modifier = Modifier.fillMaxSize()) {
     NavHost(
         navController = navController,
         startDestination = startDestination
@@ -249,4 +250,22 @@ fun VibeBuildNavGraph() {
             )
         }
     }
+    // A change sent to an app deleted elsewhere closes that app's screen (it may have been opened from Create or Apps): the reason
+    // is shown here, over whichever screen comes back, once.
+    GoneAppSnackbar(modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
+    }
+}
+
+@Composable
+private fun GoneAppSnackbar(modifier: Modifier = Modifier) {
+    val host = remember { androidx.compose.material3.SnackbarHostState() }
+    val pending by com.kreativekoala.vibecoder.data.local.GoneProjects.notice.collectAsState()
+    val message = androidx.compose.ui.res.stringResource(com.kreativekoala.vibecoder.R.string.app_deleted_change_not_made)
+    LaunchedEffect(pending) {
+        if (pending) {
+            com.kreativekoala.vibecoder.data.local.GoneProjects.noticeShown()
+            host.showSnackbar(message)
+        }
+    }
+    androidx.compose.material3.SnackbarHost(host, modifier = modifier)
 }

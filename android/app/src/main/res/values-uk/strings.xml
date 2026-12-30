@@ -658,4 +658,5 @@
     <string name="auto_answer_notice">Ви не відповіли, тому ми створили перший варіант: %1$s. Торкніться, щоб змінити.</string>
     <string name="notif_ready_body">Збирання «%1$s» завершено. Торкніться, щоб відкрити.</string>
     <string name="sign_in_idea_saved">Вашу ідею збережено. Увійдіть, і ми почнемо її створювати.</string>
+    <string name="app_deleted_change_not_made">Цей застосунок було видалено, тому зміну не внесено.</string>
 </resources>

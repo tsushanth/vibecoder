@@ -710,4 +710,5 @@
     <!-- Same owner-approved wording as the server ready push (2026-12-25); title reuses build_chat_ready_title. -->
     <string name="notif_ready_body">\"%1$s\" finished building. Tap to open it.</string>
     <string name="sign_in_idea_saved">Your idea is saved. Sign in and we\'ll start building it.</string>
+    <string name="app_deleted_change_not_made">This app was deleted, so the change wasn\'t made.</string>
 </resources>

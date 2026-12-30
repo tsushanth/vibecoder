@@ -15,8 +15,21 @@ object GoneProjects {
 
     fun mark(projectId: String) = _ids.update { it + projectId }
 
+    /**
+     * One message waiting to be shown: a change was sent to an app the server no longer has, and its screen closed. The app-wide
+     * snackbar (VibeBuildNavGraph) shows R.string.app_deleted_change_not_made once and calls [noticeShown], so the screen never just
+     * closes with no word (no-silent-tap rule, owner-approved wording 2026-12-30).
+     */
+    private val _notice = MutableStateFlow(false)
+    val notice: StateFlow<Boolean> = _notice.asStateFlow()
+
+    /** The app was found deleted while a change was being sent: mark it and leave the message to show. */
+    fun markDeletedDuringChange(projectId: String) { mark(projectId); _notice.value = true }
+
+    fun noticeShown() { _notice.value = false }
+
     operator fun contains(projectId: String): Boolean = projectId in _ids.value
 
     /** Test hook. */
-    internal fun clear() { _ids.value = emptySet() }
+    internal fun clear() { _ids.value = emptySet(); _notice.value = false }
 }

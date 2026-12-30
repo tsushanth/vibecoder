@@ -706,4 +706,5 @@
     <string name="auto_answer_notice">No respondiste, así que creamos la primera opción: %1$s. Toca para cambiarla.</string>
     <string name="notif_ready_body">Se terminó de compilar «%1$s». Toca para abrirlo.</string>
     <string name="sign_in_idea_saved">Tu idea está guardada. Inicia sesión y empezaremos a crearla.</string>
+    <string name="app_deleted_change_not_made">Esta app se eliminó, así que el cambio no se hizo.</string>
 </resources>

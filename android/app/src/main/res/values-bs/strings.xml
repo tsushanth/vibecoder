@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">Niste odgovorili, pa smo napravili prvu opciju: %1$s. Dodirnite da je promijenite.</string>
     <string name="notif_ready_body">Izrada „%1$s“ je završena. Dodirnite da otvorite.</string>
     <string name="sign_in_idea_saved">Vaša ideja je sačuvana. Prijavite se i počet ćemo je graditi.</string>
+    <string name="app_deleted_change_not_made">Ova aplikacija je izbrisana, pa promjena nije napravljena.</string>
 </resources>

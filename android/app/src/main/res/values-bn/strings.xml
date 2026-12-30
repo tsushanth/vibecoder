@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">আপনি উত্তর দেননি, তাই আমরা প্রথম বিকল্পটি তৈরি করেছি: %1$s। পরিবর্তন করতে ট্যাপ করুন।</string>
     <string name="notif_ready_body">“%1$s” তৈরি করা শেষ হয়েছে। খুলতে ট্যাপ করুন।</string>
     <string name="sign_in_idea_saved">আপনার আইডিয়া সংরক্ষিত হয়েছে। সাইন ইন করুন, আমরা এটি তৈরি করা শুরু করব।</string>
+    <string name="app_deleted_change_not_made">এই অ্যাপটি মুছে ফেলা হয়েছে, তাই পরিবর্তনটি করা হয়নি।</string>
 </resources>

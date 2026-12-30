@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">तुम्ही उत्तर दिले नाही, म्हणून आम्ही पहिला पर्याय तयार केला: %1$s. बदलण्यासाठी टॅप करा.</string>
     <string name="notif_ready_body">“%1$s” तयार करणे पूर्ण झाले. उघडण्यासाठी टॅप करा.</string>
     <string name="sign_in_idea_saved">तुमची कल्पना सेव्ह झाली आहे. साइन इन करा आणि आम्ही ती बनवायला सुरुवात करू.</string>
+    <string name="app_deleted_change_not_made">हे ॲप हटवले गेले, त्यामुळे बदल केला गेला नाही.</string>
 </resources>

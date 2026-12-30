@@ -704,4 +704,5 @@
     <string name="auto_answer_notice">你没有回答，所以我们构建了第一个选项：%1$s。点按即可更改。</string>
     <string name="notif_ready_body">“%1$s”已构建完成。点按即可打开。</string>
     <string name="sign_in_idea_saved">你的想法已保存。登录后我们就开始构建。</string>
+    <string name="app_deleted_change_not_made">此应用已被删除，因此未进行更改。</string>
 </resources>

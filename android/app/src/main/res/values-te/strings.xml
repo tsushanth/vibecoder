@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">మీరు సమాధానం ఇవ్వలేదు, కాబట్టి మేము మొదటి ఎంపికను రూపొందించాము: %1$s. మార్చడానికి నొక్కండి.</string>
     <string name="notif_ready_body">“%1$s” రూపొందించడం పూర్తయింది. తెరవడానికి నొక్కండి.</string>
     <string name="sign_in_idea_saved">మీ ఐడియా సేవ్ అయింది. సైన్ ఇన్ చేయండి, మేము దాన్ని రూపొందించడం ప్రారంభిస్తాము.</string>
+    <string name="app_deleted_change_not_made">ఈ యాప్ తొలగించబడింది, కాబట్టి మార్పు చేయబడలేదు.</string>
 </resources>

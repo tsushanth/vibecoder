@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">Niste odgovorili, zato smo ustvarili prvo možnost: %1$s. Tapnite, da jo spremenite.</string>
     <string name="notif_ready_body">Gradnja »%1$s« je končana. Dotaknite se, da odprete.</string>
     <string name="sign_in_idea_saved">Vaša ideja je shranjena. Prijavite se in začeli jo bomo graditi.</string>
+    <string name="app_deleted_change_not_made">Ta aplikacija je bila izbrisana, zato sprememba ni bila narejena.</string>
 </resources>
