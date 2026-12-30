@@ -433,6 +433,25 @@ class CreateViewModelTest {
         vm.newChat()
     }
 
+    @Test fun a_change_to_an_app_deleted_elsewhere_clears_the_chat_and_leaves_the_approved_message_not_the_raw_404() = runTest {
+        com.kreativekoala.vibecoder.data.local.GoneProjects.clear()
+        every { projects.tweak(any(), any(), any(), any()) } returns flowOf(SseEvent.Error("HTTP 404: Project not found", httpStatus = 404))
+        val vm = readyVm()
+        val pid = vm.uiState.value.savedProjectId ?: vm.uiState.value.buildProjectId
+        assertEquals("p1", pid)
+        vm.tweakProject("make it blue"); advanceUntilIdle()
+        val s = vm.uiState.value
+        assertNull("no raw HTTP 404 dialog", s.errorMessage)
+        assertEquals(ChatStage.Idle, s.chatStage)
+        assertNull(s.savedProjectId)
+        assertNull(s.buildProjectId)
+        assertTrue(s.tweakTurns.isEmpty())
+        assertEquals(false, s.isTweaking)
+        assertTrue("off the Apps list", "p1" in com.kreativekoala.vibecoder.data.local.GoneProjects)
+        assertTrue("the app-wide snackbar is left to say why", com.kreativekoala.vibecoder.data.local.GoneProjects.notice.value)
+        com.kreativekoala.vibecoder.data.local.GoneProjects.clear()
+    }
+
     // ---------- progress polling ----------
 
     @Test fun progress_endpoint_updates_phase_then_ready() = runTest {

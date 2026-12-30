@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -11,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
@@ -251,21 +256,49 @@ fun VibeBuildNavGraph() {
         }
     }
     // A change sent to an app deleted elsewhere closes that app's screen (it may have been opened from Create or Apps): the reason
-    // is shown here, over whichever screen comes back, once.
-    GoneAppSnackbar(modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
+    // is shown here, over whichever screen comes back, once. Lifted above the tab bar on the main screen.
+    GoneAppSnackbar(
+        aboveTabBar = currentRoute == Screen.Main.route,
+        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+    )
     }
 }
 
+/** Height of MainScreen's Material 3 NavigationBar above the system navigation bar. */
+internal val TAB_BAR_HEIGHT = 80.dp
+
+internal const val GONE_APP_SNACKBAR_TAG = "gone_app_snackbar"
+
+/**
+ * Shows R.string.app_deleted_change_not_made once per [com.kreativekoala.vibecoder.data.local.GoneProjects.notice].
+ *
+ * Two things build 121 got wrong (S22 check 2026-12-30, the snackbar never appeared):
+ * - It was a LaunchedEffect keyed on the notice that cleared the notice before showing. Clearing it changed the key, which cancelled
+ *   the effect mid-showSnackbar, so the snackbar was dismissed in the same frame. The notice is now collected by one long-lived
+ *   effect, so clearing it never cancels the snackbar being shown.
+ * - It sat at the very bottom of an edge-to-edge window, under the 3-button navigation bar and the tab bar. It now keeps clear of
+ *   the system navigation bar and the keyboard, and of the tab bar when [aboveTabBar].
+ */
 @Composable
-private fun GoneAppSnackbar(modifier: Modifier = Modifier) {
+internal fun GoneAppSnackbar(aboveTabBar: Boolean, modifier: Modifier = Modifier) {
     val host = remember { androidx.compose.material3.SnackbarHostState() }
-    val pending by com.kreativekoala.vibecoder.data.local.GoneProjects.notice.collectAsState()
-    val message = androidx.compose.ui.res.stringResource(com.kreativekoala.vibecoder.R.string.app_deleted_change_not_made)
-    LaunchedEffect(pending) {
-        if (pending) {
-            com.kreativekoala.vibecoder.data.local.GoneProjects.noticeShown()
-            host.showSnackbar(message)
+    val message by androidx.compose.runtime.rememberUpdatedState(
+        androidx.compose.ui.res.stringResource(com.kreativekoala.vibecoder.R.string.app_deleted_change_not_made)
+    )
+    LaunchedEffect(Unit) {
+        com.kreativekoala.vibecoder.data.local.GoneProjects.notice.collect { pending ->
+            if (pending) {
+                com.kreativekoala.vibecoder.data.local.GoneProjects.noticeShown()
+                host.showSnackbar(message)
+            }
         }
     }
-    androidx.compose.material3.SnackbarHost(host, modifier = modifier)
+    androidx.compose.material3.SnackbarHost(
+        host,
+        modifier = modifier
+            .testTag(GONE_APP_SNACKBAR_TAG)
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(bottom = if (aboveTabBar) TAB_BAR_HEIGHT else 0.dp)
+    )
 }

@@ -1667,6 +1667,15 @@ class CreateViewModel @Inject constructor(
                             saveTurns()
                         }
                         is SseEvent.Error -> {
+                            if (event.projectGone) {
+                                // The app was deleted elsewhere (404): never the raw "HTTP 404" text. Off the Apps list, this chat goes back
+                                // to a blank composer, and the app-wide snackbar says "This app was deleted, so the change wasn't made."
+                                UnsentTweak.forget(appContext, projectId)
+                                com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.CHANGE, lastTweakSentAt(), "project_gone")
+                                com.kreativekoala.vibecoder.data.local.GoneProjects.markDeletedDuringChange(projectId)
+                                newChat()
+                                return@collect
+                            }
                             // a dropped connection may be a change still building: it stays open, to be asked about on the next start
                             if (!event.connectionLost) UnsentTweak.settled(appContext, projectId)
                             com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.CHANGE, lastTweakSentAt(), changeErrorCode(event))
