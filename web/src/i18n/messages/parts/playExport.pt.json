@@ -1,1 +1,36 @@
-{}
+{
+  "playExport": {
+    "button": "Baixar para o Google Play",
+    "title": "Baixar para o Google Play",
+    "intro": "Receba um pacote de app (.aab) para enviar ao Google Play Console. Mantenha a Assinatura de apps do Google Play ativada ao criar o app.",
+    "packageLabel": "Nome do pacote",
+    "packageHint": "O ID permanente do seu app no Google Play, como com.yourname.appname. Não é possível alterá-lo depois do primeiro download.",
+    "packageLocked": "Nome do pacote: {name}",
+    "first": "Primeira versão (criamos uma nova chave de upload para você)",
+    "update": "Atualização (anexe sua chave de upload)",
+    "firstHint": "O download inclui sua chave de upload e a senha dela. Guarde-as em um lugar seguro: o VibeBuild não guarda uma cópia, e você precisa delas para cada atualização.",
+    "keyLabel": "Chave de upload (.jks)",
+    "passwordLabel": "Senha da chave",
+    "aliasLabel": "Alias da chave",
+    "keyHint": "Sua chave é usada apenas neste download. Ela não é salva.",
+    "download": "Baixar",
+    "building": "Criando... isso pode levar alguns minutos.",
+    "cancel": "Cancelar",
+    "doneFirst": "Download concluído. Descompacte, guarde upload-key.jks e a senha do README.txt em um lugar seguro e depois envie app-release.aab ao Play Console.",
+    "doneUpdate": "Download concluído. Envie app-release.aab ao Play Console como uma nova versão.",
+    "errors": {
+      "packageFormat": "Use um nome de pacote como com.yourname.appname: letras minúsculas, dígitos e sublinhados, com pelo menos duas partes separadas por pontos.",
+      "packageReserved": "Nomes de pacote que começam com com.vibebuild são reservados. Use o seu, como com.yourname.appname.",
+      "packageExample": "O Google Play não aceita nomes de pacote que começam com com.example. Use o seu.",
+      "packageLocked": "Este app já tem um nome de pacote para o Google Play. Ele não pode ser alterado.",
+      "keyInvalid": "A chave de upload ou a senha dela não está certa. Confira o arquivo .jks, a senha e o alias da chave.",
+      "keyType": "Anexe o arquivo da sua chave de upload (.jks, .keystore ou .p12).",
+      "keySize": "Esse arquivo não parece uma chave de upload. Anexe seu arquivo .jks.",
+      "keyMissing": "Anexe sua chave de upload.",
+      "passwordMissing": "Digite a senha da chave.",
+      "noHost": "Publique ou visualize o app uma vez antes de baixá-lo para o Google Play.",
+      "busy": "Outro build Android está em andamento. Tente novamente em um minuto.",
+      "failed": "Não foi possível criar o download para o Google Play. Tente novamente."
+    }
+  }
+}

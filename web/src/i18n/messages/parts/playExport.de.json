@@ -1,1 +1,36 @@
-{}
+{
+  "playExport": {
+    "button": "Für Google Play herunterladen",
+    "title": "Für Google Play herunterladen",
+    "intro": "Hol dir ein App-Bundle (.aab) zum Hochladen in die Google Play Console. Lass die Play App-Signatur aktiviert, wenn du die App erstellst.",
+    "packageLabel": "Paketname",
+    "packageHint": "Die dauerhafte ID deiner App bei Google Play, z. B. com.yourname.appname. Nach dem ersten Download kannst du sie nicht mehr ändern.",
+    "packageLocked": "Paketname: {name}",
+    "first": "Erste Veröffentlichung (wir erstellen einen neuen Upload-Schlüssel für dich)",
+    "update": "Update (hänge deinen Upload-Schlüssel an)",
+    "firstHint": "Der Download enthält deinen Upload-Schlüssel und sein Passwort. Bewahre beides sicher auf: VibeBuild behält keine Kopie, und du brauchst sie für jedes Update.",
+    "keyLabel": "Upload-Schlüssel (.jks)",
+    "passwordLabel": "Schlüsselpasswort",
+    "aliasLabel": "Schlüssel-Alias",
+    "keyHint": "Dein Schlüssel wird nur für diesen Download verwendet. Er wird nicht gespeichert.",
+    "download": "Herunterladen",
+    "building": "Wird erstellt... das kann ein paar Minuten dauern.",
+    "cancel": "Abbrechen",
+    "doneFirst": "Heruntergeladen. Entpacke die Datei, bewahre upload-key.jks und das Passwort aus README.txt sicher auf und lade dann app-release.aab in die Play Console hoch.",
+    "doneUpdate": "Heruntergeladen. Lade app-release.aab als neue Version in die Play Console hoch.",
+    "errors": {
+      "packageFormat": "Verwende einen Paketnamen wie com.yourname.appname: Kleinbuchstaben, Ziffern und Unterstriche, mindestens zwei durch Punkte getrennte Teile.",
+      "packageReserved": "Paketnamen, die mit com.vibebuild beginnen, sind reserviert. Bitte verwende deinen eigenen, z. B. com.yourname.appname.",
+      "packageExample": "Google Play akzeptiert keine Paketnamen, die mit com.example beginnen. Bitte verwende deinen eigenen.",
+      "packageLocked": "Diese App hat bereits einen Paketnamen für Google Play. Er kann nicht geändert werden.",
+      "keyInvalid": "Der Upload-Schlüssel oder sein Passwort stimmt nicht. Prüfe die .jks-Datei, das Passwort und den Schlüssel-Alias.",
+      "keyType": "Bitte hänge deine Upload-Schlüsseldatei an (.jks, .keystore oder .p12).",
+      "keySize": "Diese Datei sieht nicht wie ein Upload-Schlüssel aus. Bitte hänge deine .jks-Datei an.",
+      "keyMissing": "Bitte hänge deinen Upload-Schlüssel an.",
+      "passwordMissing": "Bitte gib das Schlüsselpasswort ein.",
+      "noHost": "Veröffentliche die App oder starte eine Vorschau, bevor du sie für Google Play herunterlädst.",
+      "busy": "Gerade läuft ein anderer Android-Build. Bitte versuche es in einer Minute erneut.",
+      "failed": "Der Google-Play-Download konnte nicht erstellt werden. Bitte versuche es erneut."
+    }
+  }
+}

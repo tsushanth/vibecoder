@@ -1,1 +1,32 @@
-{}
+{
+  "dataDash": {
+    "picker": {
+      "dashboard": "Panel"
+    },
+    "hint": "¿Qué debe mostrar el panel? Por ejemplo: ingresos por mes y por región.",
+    "file": {
+      "attach": "Adjuntar una hoja de cálculo",
+      "hint": "CSV o Excel (.xlsx), hasta 5 MB y 50.000 filas. Las filas se guardan con tu panel; solo los nombres de las columnas, algunas filas de ejemplo y los totales se envían a la IA.",
+      "errors": {
+        "missing": "Primero adjunta una hoja de cálculo.",
+        "type": "Adjunta un archivo CSV o Excel (.xlsx).",
+        "tooLarge": "Ese archivo es demasiado grande. Adjunta uno de menos de 5 MB.",
+        "unreadable": "No se pudo leer la hoja de cálculo. Prueba con otro archivo.",
+        "empty": "No se encontraron filas. La primera fila debe tener los nombres de las columnas.",
+        "tooManyRows": "Ese archivo tiene más de 50.000 filas. Adjunta uno más pequeño.",
+        "tooManyColumns": "Ese archivo tiene más de 50 columnas. Adjunta uno con menos.",
+        "tooBig": "Ese archivo tiene demasiados datos para mostrarlos. Adjunta menos filas o columnas.",
+        "columnsChanged": "Ninguno de los gráficos encaja con las columnas del archivo nuevo. Adjunta un archivo con los mismos nombres de columna."
+      }
+    },
+    "open": "Abrir panel",
+    "replace": "Reemplazar datos",
+    "replaced": "Datos actualizados desde {name}. Los gráficos ahora usan las filas nuevas.",
+    "errors": {
+      "build": "No se pudo crear el panel. Inténtalo de nuevo.",
+      "change": "No se pudo aplicar el cambio al panel. Inténtalo de nuevo.",
+      "notDashboard": "Este proyecto no es un panel",
+      "save": "No se pudieron guardar los datos nuevos. Inténtalo de nuevo."
+    }
+  }
+}

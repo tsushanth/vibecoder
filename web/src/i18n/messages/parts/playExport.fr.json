@@ -1,1 +1,36 @@
-{}
+{
+  "playExport": {
+    "button": "Télécharger pour Google Play",
+    "title": "Télécharger pour Google Play",
+    "intro": "Obtenez un app bundle (.aab) à importer dans la Google Play Console. Laissez la signature d’application Play activée lorsque vous créez l’app.",
+    "packageLabel": "Nom du package",
+    "packageHint": "L’identifiant permanent de votre app sur Google Play, par exemple com.yourname.appname. Vous ne pourrez plus le changer après le premier téléchargement.",
+    "packageLocked": "Nom du package : {name}",
+    "first": "Première version (nous créons une nouvelle clé d’importation pour vous)",
+    "update": "Mise à jour (joignez votre clé d’importation)",
+    "firstHint": "Le téléchargement contient votre clé d’importation et son mot de passe. Conservez-les en lieu sûr : VibeBuild n’en garde pas de copie, et vous en aurez besoin pour chaque mise à jour.",
+    "keyLabel": "Clé d’importation (.jks)",
+    "passwordLabel": "Mot de passe de la clé",
+    "aliasLabel": "Alias de la clé",
+    "keyHint": "Votre clé n’est utilisée que pour ce téléchargement. Elle n’est pas enregistrée.",
+    "download": "Télécharger",
+    "building": "Création en cours... cela peut prendre quelques minutes.",
+    "cancel": "Annuler",
+    "doneFirst": "Téléchargé. Décompressez le fichier, conservez upload-key.jks et le mot de passe de README.txt en lieu sûr, puis importez app-release.aab dans la Play Console.",
+    "doneUpdate": "Téléchargé. Importez app-release.aab dans la Play Console comme nouvelle version.",
+    "errors": {
+      "packageFormat": "Utilisez un nom de package comme com.yourname.appname : lettres minuscules, chiffres et traits de soulignement, au moins deux parties séparées par des points.",
+      "packageReserved": "Les noms de package commençant par com.vibebuild sont réservés. Veuillez utiliser le vôtre, par exemple com.yourname.appname.",
+      "packageExample": "Google Play n’accepte pas les noms de package commençant par com.example. Veuillez utiliser le vôtre.",
+      "packageLocked": "Cette app a déjà un nom de package pour Google Play. Il ne peut pas être modifié.",
+      "keyInvalid": "La clé d’importation ou son mot de passe est incorrect. Vérifiez le fichier .jks, le mot de passe et l’alias de la clé.",
+      "keyType": "Veuillez joindre le fichier de votre clé d’importation (.jks, .keystore ou .p12).",
+      "keySize": "Ce fichier ne ressemble pas à une clé d’importation. Veuillez joindre votre fichier .jks.",
+      "keyMissing": "Veuillez joindre votre clé d’importation.",
+      "passwordMissing": "Veuillez saisir le mot de passe de la clé.",
+      "noHost": "Publiez ou prévisualisez l’app une fois avant de la télécharger pour Google Play.",
+      "busy": "Une autre compilation Android est en cours. Veuillez réessayer dans une minute.",
+      "failed": "Le téléchargement pour Google Play n’a pas pu être créé. Veuillez réessayer."
+    }
+  }
+}

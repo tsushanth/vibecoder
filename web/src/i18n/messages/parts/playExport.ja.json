@@ -1,1 +1,36 @@
-{}
+{
+  "playExport": {
+    "button": "Google Play 用にダウンロード",
+    "title": "Google Play 用にダウンロード",
+    "intro": "Google Play Console にアップロードするアプリバンドル (.aab) を取得します。アプリを作成するときは Play アプリ署名をオンのままにしてください。",
+    "packageLabel": "パッケージ名",
+    "packageHint": "Google Play でのアプリの固定 ID です（例：com.yourname.appname）。最初のダウンロード後は変更できません。",
+    "packageLocked": "パッケージ名：{name}",
+    "first": "初回リリース（新しいアップロード鍵を作成します）",
+    "update": "アップデート（アップロード鍵を添付）",
+    "firstHint": "ダウンロードにはアップロード鍵とそのパスワードが含まれます。安全に保管してください。VibeBuild はコピーを保持せず、アップデートのたびに必要になります。",
+    "keyLabel": "アップロード鍵 (.jks)",
+    "passwordLabel": "鍵のパスワード",
+    "aliasLabel": "鍵のエイリアス",
+    "keyHint": "鍵はこのダウンロードにだけ使われ、保存されません。",
+    "download": "ダウンロード",
+    "building": "作成中... 数分かかることがあります。",
+    "cancel": "キャンセル",
+    "doneFirst": "ダウンロードしました。解凍して、upload-key.jks と README.txt にあるパスワードを安全な場所に保管し、app-release.aab を Play Console にアップロードしてください。",
+    "doneUpdate": "ダウンロードしました。app-release.aab を新しいリリースとして Play Console にアップロードしてください。",
+    "errors": {
+      "packageFormat": "com.yourname.appname のようなパッケージ名を使ってください。小文字、数字、アンダースコアのみで、ドットで区切った 2 つ以上の部分が必要です。",
+      "packageReserved": "com.vibebuild で始まるパッケージ名は予約されています。com.yourname.appname のような独自の名前を使ってください。",
+      "packageExample": "Google Play は com.example で始まるパッケージ名を受け付けません。独自の名前を使ってください。",
+      "packageLocked": "このアプリにはすでに Google Play 用のパッケージ名があります。変更できません。",
+      "keyInvalid": "アップロード鍵またはそのパスワードが正しくありません。.jks ファイル、パスワード、鍵のエイリアスを確認してください。",
+      "keyType": "アップロード鍵ファイル (.jks、.keystore、.p12) を添付してください。",
+      "keySize": "このファイルはアップロード鍵ではないようです。.jks ファイルを添付してください。",
+      "keyMissing": "アップロード鍵を添付してください。",
+      "passwordMissing": "鍵のパスワードを入力してください。",
+      "noHost": "Google Play 用にダウンロードする前に、一度アプリを公開するかプレビューしてください。",
+      "busy": "別の Android ビルドが実行中です。1 分後にもう一度お試しください。",
+      "failed": "Google Play 用のダウンロードを作成できませんでした。もう一度お試しください。"
+    }
+  }
+}

@@ -1,1 +1,32 @@
-{}
+{
+  "dataDash": {
+    "picker": {
+      "dashboard": "Dashboard"
+    },
+    "hint": "Cosa deve mostrare la dashboard? Per esempio: entrate per mese e per regione.",
+    "file": {
+      "attach": "Allega un foglio di calcolo",
+      "hint": "CSV o Excel (.xlsx), fino a 5 MB e 50.000 righe. Le righe restano con la tua dashboard; all’IA vengono inviati solo i nomi delle colonne, alcune righe di esempio e i totali.",
+      "errors": {
+        "missing": "Allega prima un foglio di calcolo.",
+        "type": "Allega un file CSV o Excel (.xlsx).",
+        "tooLarge": "Il file è troppo grande. Allegane uno inferiore a 5 MB.",
+        "unreadable": "Non è stato possibile leggere il foglio di calcolo. Prova un altro file.",
+        "empty": "Nessuna riga trovata. La prima riga deve contenere i nomi delle colonne.",
+        "tooManyRows": "Il file ha più di 50.000 righe. Allegane uno più piccolo.",
+        "tooManyColumns": "Il file ha più di 50 colonne. Allegane uno con meno colonne.",
+        "tooBig": "Il file contiene troppi dati da mostrare. Allega meno righe o colonne.",
+        "columnsChanged": "Nessuno dei grafici corrisponde alle colonne del nuovo file. Allega un file con gli stessi nomi di colonna."
+      }
+    },
+    "open": "Apri dashboard",
+    "replace": "Sostituisci dati",
+    "replaced": "Dati aggiornati da {name}. Ora i grafici usano le nuove righe.",
+    "errors": {
+      "build": "Non è stato possibile creare la dashboard. Riprova.",
+      "change": "Non è stato possibile applicare la modifica alla dashboard. Riprova.",
+      "notDashboard": "Questo progetto non è una dashboard",
+      "save": "Non è stato possibile salvare i nuovi dati. Riprova."
+    }
+  }
+}

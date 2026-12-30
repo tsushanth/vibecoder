@@ -1,1 +1,32 @@
-{}
+{
+  "dataDash": {
+    "picker": {
+      "dashboard": "Painel"
+    },
+    "hint": "O que o painel deve mostrar? Por exemplo: receita por mês e por região.",
+    "file": {
+      "attach": "Anexar uma planilha",
+      "hint": "CSV ou Excel (.xlsx), até 5 MB e 50.000 linhas. As linhas ficam guardadas com seu painel; só os nomes das colunas, algumas linhas de exemplo e os totais são enviados à IA.",
+      "errors": {
+        "missing": "Anexe uma planilha primeiro.",
+        "type": "Anexe um arquivo CSV ou Excel (.xlsx).",
+        "tooLarge": "Esse arquivo é grande demais. Anexe um com menos de 5 MB.",
+        "unreadable": "Não foi possível ler a planilha. Tente outro arquivo.",
+        "empty": "Nenhuma linha foi encontrada. A primeira linha deve ter os nomes das colunas.",
+        "tooManyRows": "Esse arquivo tem mais de 50.000 linhas. Anexe um menor.",
+        "tooManyColumns": "Esse arquivo tem mais de 50 colunas. Anexe um com menos.",
+        "tooBig": "Esse arquivo tem dados demais para mostrar. Anexe menos linhas ou colunas.",
+        "columnsChanged": "Nenhum dos gráficos combina com as colunas do novo arquivo. Anexe um arquivo com os mesmos nomes de coluna."
+      }
+    },
+    "open": "Abrir painel",
+    "replace": "Substituir dados",
+    "replaced": "Dados atualizados a partir de {name}. Os gráficos agora usam as novas linhas.",
+    "errors": {
+      "build": "Não foi possível criar o painel. Tente novamente.",
+      "change": "Não foi possível aplicar a alteração ao painel. Tente novamente.",
+      "notDashboard": "Este projeto não é um painel",
+      "save": "Não foi possível salvar os novos dados. Tente novamente."
+    }
+  }
+}

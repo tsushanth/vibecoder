@@ -1,1 +1,36 @@
-{}
+{
+  "playExport": {
+    "button": "Descargar para Google Play",
+    "title": "Descargar para Google Play",
+    "intro": "Obtén un paquete de app (.aab) para subirlo a Google Play Console. Deja activada la Firma de apps de Play cuando crees la app.",
+    "packageLabel": "Nombre del paquete",
+    "packageHint": "El ID permanente de tu app en Google Play, como com.yourname.appname. No podrás cambiarlo después de la primera descarga.",
+    "packageLocked": "Nombre del paquete: {name}",
+    "first": "Primera versión (creamos una clave de subida nueva para ti)",
+    "update": "Actualización (adjunta tu clave de subida)",
+    "firstHint": "La descarga incluye tu clave de subida y su contraseña. Guárdalas en un lugar seguro: VibeBuild no guarda ninguna copia y las necesitas para cada actualización.",
+    "keyLabel": "Clave de subida (.jks)",
+    "passwordLabel": "Contraseña de la clave",
+    "aliasLabel": "Alias de la clave",
+    "keyHint": "Tu clave solo se usa para esta descarga. No se guarda.",
+    "download": "Descargar",
+    "building": "Creando... puede tardar unos minutos.",
+    "cancel": "Cancelar",
+    "doneFirst": "Descargado. Descomprímelo, guarda upload-key.jks y la contraseña de README.txt en un lugar seguro y luego sube app-release.aab a Play Console.",
+    "doneUpdate": "Descargado. Sube app-release.aab a Play Console como una versión nueva.",
+    "errors": {
+      "packageFormat": "Usa un nombre de paquete como com.yourname.appname: letras minúsculas, dígitos y guiones bajos, con al menos dos partes separadas por puntos.",
+      "packageReserved": "Los nombres de paquete que empiezan por com.vibebuild están reservados. Usa el tuyo, como com.yourname.appname.",
+      "packageExample": "Google Play no acepta nombres de paquete que empiecen por com.example. Usa el tuyo.",
+      "packageLocked": "Esta app ya tiene un nombre de paquete para Google Play. No se puede cambiar.",
+      "keyInvalid": "La clave de subida o su contraseña no son correctas. Revisa el archivo .jks, la contraseña y el alias de la clave.",
+      "keyType": "Adjunta el archivo de tu clave de subida (.jks, .keystore o .p12).",
+      "keySize": "Ese archivo no parece una clave de subida. Adjunta tu archivo .jks.",
+      "keyMissing": "Adjunta tu clave de subida.",
+      "passwordMissing": "Escribe la contraseña de la clave.",
+      "noHost": "Publica o previsualiza la app una vez antes de descargarla para Google Play.",
+      "busy": "Hay otra compilación de Android en curso. Inténtalo de nuevo en un minuto.",
+      "failed": "No se pudo crear la descarga para Google Play. Inténtalo de nuevo."
+    }
+  }
+}

@@ -25,6 +25,10 @@
         "unreadable": "Não foi possível ler o documento. Tente outro arquivo.",
         "empty": "Nenhum texto foi encontrado nesse documento (um PDF digitalizado não tem). Tente outro arquivo."
       }
+    },
+    "ready": {
+      "title": "Seus slides estão prontos",
+      "newDeck": "Começar uma nova apresentação"
     }
   }
 }
