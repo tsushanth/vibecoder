@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Slaid anda sudah sedia</string>
+    <string name="slides_start_new">Mulakan persembahan baharu</string>
+
+    <string name="create_mode_dashboard">Papan pemuka</string>
+    <string name="create_dash_hint">Apakah yang patut ditunjukkan oleh papan pemuka? Contohnya: hasil mengikut bulan dan mengikut wilayah.</string>
+    <string name="dash_file_attach">Lampirkan hamparan</string>
+    <string name="dash_file_hint">CSV atau Excel (.xlsx), sehingga 5 MB dan 50,000 baris. Baris disimpan bersama papan pemuka anda; hanya nama lajur, beberapa baris contoh dan jumlah dihantar kepada AI.</string>
+    <string name="dash_file_err_missing">Sila lampirkan hamparan dahulu.</string>
+    <string name="dash_file_err_type">Sila lampirkan fail CSV atau Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Fail itu terlalu besar. Sila lampirkan fail di bawah 5 MB.</string>
+    <string name="dash_file_err_unreadable">Hamparan tidak dapat dibaca. Sila cuba fail lain.</string>
+    <string name="dash_file_err_empty">Tiada baris ditemui. Baris pertama patut mengandungi nama lajur.</string>
+    <string name="dash_file_err_too_many_rows">Fail itu mempunyai lebih daripada 50,000 baris. Sila lampirkan fail yang lebih kecil.</string>
+    <string name="dash_file_err_too_many_columns">Fail itu mempunyai lebih daripada 50 lajur. Sila lampirkan fail dengan lajur yang lebih sedikit.</string>
+    <string name="dash_file_err_too_big">Fail itu mengandungi terlalu banyak data untuk dipaparkan. Sila lampirkan fail dengan baris atau lajur yang lebih sedikit.</string>
+    <string name="dash_file_err_columns_changed">Tiada carta yang sepadan dengan lajur fail baharu. Sila lampirkan fail dengan nama lajur yang sama.</string>
+    <string name="dash_open">Buka papan pemuka</string>
+    <string name="dash_replace">Ganti data</string>
+    <string name="dash_replaced">Data dikemas kini daripada %1$s. Carta kini menggunakan baris baharu.</string>
+    <string name="dash_err_build">Papan pemuka tidak dapat dibuat. Sila cuba lagi.</string>
+    <string name="dash_err_change">Perubahan tidak dapat digunakan pada papan pemuka. Sila cuba lagi.</string>
+    <string name="dash_err_not_dashboard">Projek ini bukan papan pemuka</string>
+    <string name="dash_err_save">Data baharu tidak dapat disimpan. Sila cuba lagi.</string>
+
+    <string name="play_button">Muat turun untuk Google Play</string>
+    <string name="play_intro">Dapatkan himpunan apl (.aab) untuk dimuat naik ke Google Play Console. Biarkan Play App Signing dihidupkan semasa anda mencipta apl.</string>
+    <string name="play_package_label">Nama pakej</string>
+    <string name="play_package_hint">ID kekal apl anda di Google Play, seperti com.yourname.appname. Anda tidak boleh menukarnya selepas muat turun pertama.</string>
+    <string name="play_package_locked">Nama pakej: %1$s</string>
+    <string name="play_first">Keluaran pertama (kami buatkan kunci muat naik baharu untuk anda)</string>
+    <string name="play_update">Kemas kini (lampirkan kunci muat naik anda)</string>
+    <string name="play_first_hint">Muat turun ini termasuk kunci muat naik anda dan kata laluannya. Simpan dengan selamat: VibeBuild tidak menyimpan salinan, dan anda memerlukannya untuk setiap kemas kini.</string>
+    <string name="play_key_label">Kunci muat naik (.jks)</string>
+    <string name="play_password_label">Kata laluan kunci</string>
+    <string name="play_alias_label">Alias kunci</string>
+    <string name="play_key_hint">Kunci anda digunakan untuk muat turun ini sahaja. Ia tidak disimpan.</string>
+    <string name="play_download">Muat turun</string>
+    <string name="play_building">Sedang membina... ini mungkin mengambil masa beberapa minit.</string>
+    <string name="play_cancel">Batal</string>
+    <string name="play_done_first">Dimuat turun. Nyahzip, simpan upload-key.jks dan kata laluan daripada README.txt di tempat yang selamat, kemudian muat naik app-release.aab ke Play Console.</string>
+    <string name="play_done_update">Dimuat turun. Muat naik app-release.aab ke Play Console sebagai keluaran baharu.</string>
+    <string name="play_err_package_format">Gunakan nama pakej seperti com.yourname.appname: huruf kecil, digit dan garis bawah, sekurang-kurangnya dua bahagian yang dipisahkan oleh titik.</string>
+    <string name="play_err_package_reserved">Nama pakej yang bermula dengan com.vibebuild adalah dikhaskan. Sila gunakan nama anda sendiri, seperti com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play tidak menerima nama pakej yang bermula dengan com.example. Sila gunakan nama anda sendiri.</string>
+    <string name="play_err_package_locked">Apl ini sudah mempunyai nama pakej untuk Google Play. Ia tidak boleh ditukar.</string>
+    <string name="play_err_key_invalid">Kunci muat naik atau kata laluannya tidak betul. Semak fail .jks, kata laluan dan alias kunci.</string>
+    <string name="play_err_key_type">Sila lampirkan fail kunci muat naik anda (.jks, .keystore atau .p12).</string>
+    <string name="play_err_key_size">Fail itu tidak kelihatan seperti kunci muat naik. Sila lampirkan fail .jks anda.</string>
+    <string name="play_err_key_missing">Sila lampirkan kunci muat naik anda.</string>
+    <string name="play_err_password_missing">Sila masukkan kata laluan kunci.</string>
+    <string name="play_err_no_host">Terbitkan atau pratonton apl sekali sebelum memuat turunnya untuk Google Play.</string>
+    <string name="play_err_busy">Satu lagi binaan Android sedang berjalan. Sila cuba lagi dalam seminit.</string>
+    <string name="play_err_failed">Muat turun Google Play tidak dapat dibuat. Sila cuba lagi.</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Slaydlaringiz tayyor</string>
+    <string name="slides_start_new">Yangi taqdimot boshlash</string>
+
+    <string name="create_mode_dashboard">Dashboard</string>
+    <string name="create_dash_hint">Dashboard nimani ko‘rsatsin? Masalan: oylar va hududlar bo‘yicha daromad.</string>
+    <string name="dash_file_attach">Jadval biriktirish</string>
+    <string name="dash_file_hint">CSV yoki Excel (.xlsx), ko‘pi bilan 5 MB va 50 000 qator. Qatorlar dashboardingiz bilan saqlanadi; sun’iy intellektga faqat ustun nomlari, bir nechta namuna qator va jami qiymatlar yuboriladi.</string>
+    <string name="dash_file_err_missing">Avval jadval biriktiring.</string>
+    <string name="dash_file_err_type">CSV yoki Excel (.xlsx) faylini biriktiring.</string>
+    <string name="dash_file_err_too_large">Bu fayl juda katta. 5 MB dan kichik fayl biriktiring.</string>
+    <string name="dash_file_err_unreadable">Jadvalni o‘qib bo‘lmadi. Boshqa faylni sinab ko‘ring.</string>
+    <string name="dash_file_err_empty">Qatorlar topilmadi. Birinchi qatorda ustun nomlari bo‘lishi kerak.</string>
+    <string name="dash_file_err_too_many_rows">Bu faylda 50 000 dan ortiq qator bor. Kichikroq fayl biriktiring.</string>
+    <string name="dash_file_err_too_many_columns">Bu faylda 50 dan ortiq ustun bor. Ustunlari kamroq fayl biriktiring.</string>
+    <string name="dash_file_err_too_big">Bu faylda ko‘rsatish uchun ma’lumot juda ko‘p. Qator yoki ustunlari kamroq fayl biriktiring.</string>
+    <string name="dash_file_err_columns_changed">Birorta diagramma yangi fayl ustunlariga mos kelmadi. Ustun nomlari bir xil bo‘lgan fayl biriktiring.</string>
+    <string name="dash_open">Dashboardni ochish</string>
+    <string name="dash_replace">Ma’lumotlarni almashtirish</string>
+    <string name="dash_replaced">Ma’lumotlar %1$s dan yangilandi. Diagrammalar endi yangi qatorlardan foydalanadi.</string>
+    <string name="dash_err_build">Dashboardni yaratib bo‘lmadi. Qayta urinib ko‘ring.</string>
+    <string name="dash_err_change">O‘zgarishni dashboardga qo‘llab bo‘lmadi. Qayta urinib ko‘ring.</string>
+    <string name="dash_err_not_dashboard">Bu loyiha dashboard emas</string>
+    <string name="dash_err_save">Yangi ma’lumotlarni saqlab bo‘lmadi. Qayta urinib ko‘ring.</string>
+
+    <string name="play_button">Google Play uchun yuklab olish</string>
+    <string name="play_intro">Google Play Console’ga yuklash uchun ilova to‘plamini (.aab) oling. Ilovani yaratayotganda Play App Signing’ni yoqilgan holda qoldiring.</string>
+    <string name="play_package_label">Paket nomi</string>
+    <string name="play_package_hint">Ilovangizning Google Play’dagi doimiy ID’si, masalan com.yourname.appname. Birinchi yuklab olishdan keyin uni o‘zgartirib bo‘lmaydi.</string>
+    <string name="play_package_locked">Paket nomi: %1$s</string>
+    <string name="play_first">Birinchi reliz (siz uchun yangi yuklash kalitini yaratamiz)</string>
+    <string name="play_update">Yangilanish (yuklash kalitingizni biriktiring)</string>
+    <string name="play_first_hint">Yuklab olingan faylda yuklash kalitingiz va uning paroli bor. Ularni xavfsiz saqlang: VibeBuild nusxasini saqlamaydi, ular har bir yangilanish uchun kerak bo‘ladi.</string>
+    <string name="play_key_label">Yuklash kaliti (.jks)</string>
+    <string name="play_password_label">Kalit paroli</string>
+    <string name="play_alias_label">Kalit taxallusi</string>
+    <string name="play_key_hint">Kalitingiz faqat shu yuklab olish uchun ishlatiladi. U saqlanmaydi.</string>
+    <string name="play_download">Yuklab olish</string>
+    <string name="play_building">Yig‘ilmoqda... bu bir necha daqiqa olishi mumkin.</string>
+    <string name="play_cancel">Bekor qilish</string>
+    <string name="play_done_first">Yuklab olindi. Arxivni oching, upload-key.jks va README.txt dagi parolni xavfsiz joyda saqlang, so‘ng app-release.aab ni Play Console’ga yuklang.</string>
+    <string name="play_done_update">Yuklab olindi. app-release.aab ni Play Console’ga yangi reliz sifatida yuklang.</string>
+    <string name="play_err_package_format">com.yourname.appname kabi paket nomidan foydalaning: kichik harflar, raqamlar va pastki chiziqlar, nuqtalar bilan ajratilgan kamida ikki qism.</string>
+    <string name="play_err_package_reserved">com.vibebuild bilan boshlanadigan paket nomlari band qilingan. com.yourname.appname kabi o‘z nomingizdan foydalaning.</string>
+    <string name="play_err_package_example">Google Play com.example bilan boshlanadigan paket nomlarini qabul qilmaydi. O‘z nomingizdan foydalaning.</string>
+    <string name="play_err_package_locked">Bu ilovada Google Play uchun paket nomi allaqachon bor. Uni o‘zgartirib bo‘lmaydi.</string>
+    <string name="play_err_key_invalid">Yuklash kaliti yoki uning paroli noto‘g‘ri. .jks faylini, parolni va kalit taxallusini tekshiring.</string>
+    <string name="play_err_key_type">Yuklash kaliti faylingizni (.jks, .keystore yoki .p12) biriktiring.</string>
+    <string name="play_err_key_size">Bu fayl yuklash kalitiga o‘xshamaydi. .jks faylingizni biriktiring.</string>
+    <string name="play_err_key_missing">Yuklash kalitingizni biriktiring.</string>
+    <string name="play_err_password_missing">Kalit parolini kiriting.</string>
+    <string name="play_err_no_host">Google Play uchun yuklab olishdan oldin ilovani bir marta nashr qiling yoki oldindan ko‘ring.</string>
+    <string name="play_err_busy">Boshqa Android yig‘ilishi ishlamoqda. Bir daqiqadan keyin qayta urinib ko‘ring.</string>
+    <string name="play_err_failed">Google Play uchun yuklab olish faylini yaratib bo‘lmadi. Qayta urinib ko‘ring.</string>
+</resources>

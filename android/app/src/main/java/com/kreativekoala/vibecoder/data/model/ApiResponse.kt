@@ -209,7 +209,9 @@ data class GenerateRequest(
     /** "slides" builds a slide deck instead of an app; null (left out) = an app, as before. */
     val outputType: String? = null,
     /** A document whose text the build uses (the server keeps only the text, never the file); null = left out. */
-    val sourceDoc: SourceDoc? = null
+    val sourceDoc: SourceDoc? = null,
+    /** The spreadsheet for outputType "dashboard" (parsed by the server; its rows stay with the dashboard); null = left out. */
+    val dataFile: DataFile? = null
 )
 
 data class TweakRequest(

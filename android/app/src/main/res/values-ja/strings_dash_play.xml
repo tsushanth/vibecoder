@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">スライドの準備ができました</string>
+    <string name="slides_start_new">新しいスライドを作成</string>
+
+    <string name="create_mode_dashboard">ダッシュボード</string>
+    <string name="create_dash_hint">ダッシュボードに何を表示しますか？例: 月別・地域別の売上。</string>
+    <string name="dash_file_attach">スプレッドシートを添付</string>
+    <string name="dash_file_hint">CSV または Excel（.xlsx）、最大 5 MB・50,000 行まで。行データはダッシュボードと一緒に保存されます。AI に送信されるのは列名、いくつかのサンプル行、合計だけです。</string>
+    <string name="dash_file_err_missing">まずスプレッドシートを添付してください。</string>
+    <string name="dash_file_err_type">CSV または Excel（.xlsx）ファイルを添付してください。</string>
+    <string name="dash_file_err_too_large">ファイルのサイズが大きすぎます。5 MB 未満のものを添付してください。</string>
+    <string name="dash_file_err_unreadable">スプレッドシートを読み取れませんでした。別のファイルをお試しください。</string>
+    <string name="dash_file_err_empty">行が見つかりませんでした。1 行目には列名を入れてください。</string>
+    <string name="dash_file_err_too_many_rows">このファイルは 50,000 行を超えています。もっと小さいファイルを添付してください。</string>
+    <string name="dash_file_err_too_many_columns">このファイルは 50 列を超えています。列の少ないファイルを添付してください。</string>
+    <string name="dash_file_err_too_big">このファイルはデータが多すぎて表示できません。行または列を減らして添付してください。</string>
+    <string name="dash_file_err_columns_changed">新しいファイルの列に合うグラフがありません。同じ列名のファイルを添付してください。</string>
+    <string name="dash_open">ダッシュボードを開く</string>
+    <string name="dash_replace">データを置き換える</string>
+    <string name="dash_replaced">%1$s からデータを更新しました。グラフには新しい行が使われています。</string>
+    <string name="dash_err_build">ダッシュボードを作成できませんでした。もう一度お試しください。</string>
+    <string name="dash_err_change">ダッシュボードに変更を適用できませんでした。もう一度お試しください。</string>
+    <string name="dash_err_not_dashboard">このプロジェクトはダッシュボードではありません</string>
+    <string name="dash_err_save">新しいデータを保存できませんでした。もう一度お試しください。</string>
+
+    <string name="play_button">Google Play 用にダウンロード</string>
+    <string name="play_intro">Google Play Console にアップロードするアプリバンドル（.aab）を入手します。アプリを作成するときは Play App Signing をオンのままにしてください。</string>
+    <string name="play_package_label">パッケージ名</string>
+    <string name="play_package_hint">Google Play でのアプリの固定 ID です（例: com.yourname.appname）。最初のダウンロード後は変更できません。</string>
+    <string name="play_package_locked">パッケージ名: %1$s</string>
+    <string name="play_first">初回リリース（新しいアップロード鍵を作成します）</string>
+    <string name="play_update">アップデート（アップロード鍵を添付）</string>
+    <string name="play_first_hint">ダウンロードにはアップロード鍵とそのパスワードが含まれます。大切に保管してください。VibeBuild はコピーを保存しません。アップデートのたびに必要になります。</string>
+    <string name="play_key_label">アップロード鍵（.jks）</string>
+    <string name="play_password_label">鍵のパスワード</string>
+    <string name="play_alias_label">鍵のエイリアス</string>
+    <string name="play_key_hint">鍵はこのダウンロードにのみ使われ、保存されません。</string>
+    <string name="play_download">ダウンロード</string>
+    <string name="play_building">ビルド中... 数分かかることがあります。</string>
+    <string name="play_cancel">キャンセル</string>
+    <string name="play_done_first">ダウンロードしました。解凍して upload-key.jks と README.txt に記載のパスワードを安全な場所に保管し、app-release.aab を Play Console にアップロードしてください。</string>
+    <string name="play_done_update">ダウンロードしました。app-release.aab を新しいリリースとして Play Console にアップロードしてください。</string>
+    <string name="play_err_package_format">com.yourname.appname のようなパッケージ名を使ってください。小文字、数字、アンダースコアを使い、ドットで区切った 2 つ以上の部分が必要です。</string>
+    <string name="play_err_package_reserved">com.vibebuild で始まるパッケージ名は予約されています。com.yourname.appname のような独自の名前を使ってください。</string>
+    <string name="play_err_package_example">Google Play では com.example で始まるパッケージ名は使えません。独自の名前を使ってください。</string>
+    <string name="play_err_package_locked">このアプリには Google Play 用のパッケージ名がすでにあります。変更できません。</string>
+    <string name="play_err_key_invalid">アップロード鍵またはパスワードが正しくありません。.jks ファイル、パスワード、鍵のエイリアスを確認してください。</string>
+    <string name="play_err_key_type">アップロード鍵のファイル（.jks、.keystore、.p12）を添付してください。</string>
+    <string name="play_err_key_size">このファイルはアップロード鍵ではないようです。.jks ファイルを添付してください。</string>
+    <string name="play_err_key_missing">アップロード鍵を添付してください。</string>
+    <string name="play_err_password_missing">鍵のパスワードを入力してください。</string>
+    <string name="play_err_no_host">Google Play 用にダウンロードする前に、アプリを一度公開またはプレビューしてください。</string>
+    <string name="play_err_busy">別の Android ビルドを実行中です。1 分後にもう一度お試しください。</string>
+    <string name="play_err_failed">Google Play 用のダウンロードを作成できませんでした。もう一度お試しください。</string>
+</resources>

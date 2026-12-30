@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Diapozitivele tale sunt gata</string>
+    <string name="slides_start_new">Începe o prezentare nouă</string>
+
+    <string name="create_mode_dashboard">Tablou de bord</string>
+    <string name="create_dash_hint">Ce ar trebui să arate tabloul de bord? De exemplu: venituri pe lună și pe regiune.</string>
+    <string name="dash_file_attach">Atașează o foaie de calcul</string>
+    <string name="dash_file_hint">CSV sau Excel (.xlsx), până la 5 MB și 50.000 de rânduri. Rândurile sunt păstrate împreună cu tabloul de bord; la AI sunt trimise doar numele coloanelor, câteva rânduri exemplu și totalurile.</string>
+    <string name="dash_file_err_missing">Atașează mai întâi o foaie de calcul.</string>
+    <string name="dash_file_err_type">Atașează un fișier CSV sau Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Fișierul este prea mare. Atașează unul sub 5 MB.</string>
+    <string name="dash_file_err_unreadable">Foaia de calcul nu a putut fi citită. Încearcă alt fișier.</string>
+    <string name="dash_file_err_empty">Nu s-au găsit rânduri. Primul rând trebuie să conțină numele coloanelor.</string>
+    <string name="dash_file_err_too_many_rows">Fișierul are peste 50.000 de rânduri. Atașează unul mai mic.</string>
+    <string name="dash_file_err_too_many_columns">Fișierul are peste 50 de coloane. Atașează unul cu mai puține.</string>
+    <string name="dash_file_err_too_big">Fișierul conține prea multe date pentru a fi afișate. Atașează mai puține rânduri sau coloane.</string>
+    <string name="dash_file_err_columns_changed">Niciun grafic nu se potrivește cu coloanele noului fișier. Atașează un fișier cu aceleași nume de coloane.</string>
+    <string name="dash_open">Deschide tabloul de bord</string>
+    <string name="dash_replace">Înlocuiește datele</string>
+    <string name="dash_replaced">Date actualizate din %1$s. Graficele folosesc acum rândurile noi.</string>
+    <string name="dash_err_build">Tabloul de bord nu a putut fi creat. Încearcă din nou.</string>
+    <string name="dash_err_change">Modificarea nu a putut fi aplicată tabloului de bord. Încearcă din nou.</string>
+    <string name="dash_err_not_dashboard">Acest proiect nu este un tablou de bord</string>
+    <string name="dash_err_save">Datele noi nu au putut fi salvate. Încearcă din nou.</string>
+
+    <string name="play_button">Descarcă pentru Google Play</string>
+    <string name="play_intro">Obține un pachet de aplicație (.aab) pe care să-l încarci în Google Play Console. Lasă Play App Signing activat când creezi aplicația.</string>
+    <string name="play_package_label">Numele pachetului</string>
+    <string name="play_package_hint">ID-ul permanent al aplicației tale pe Google Play, de exemplu com.yourname.appname. Nu îl poți schimba după prima descărcare.</string>
+    <string name="play_package_locked">Numele pachetului: %1$s</string>
+    <string name="play_first">Prima lansare (îți creăm o cheie de încărcare nouă)</string>
+    <string name="play_update">Actualizare (atașează cheia ta de încărcare)</string>
+    <string name="play_first_hint">Descărcarea include cheia ta de încărcare și parola ei. Păstrează-le în siguranță: VibeBuild nu păstrează o copie, iar ai nevoie de ele pentru fiecare actualizare.</string>
+    <string name="play_key_label">Cheie de încărcare (.jks)</string>
+    <string name="play_password_label">Parola cheii</string>
+    <string name="play_alias_label">Aliasul cheii</string>
+    <string name="play_key_hint">Cheia ta este folosită doar pentru această descărcare. Nu este salvată.</string>
+    <string name="play_download">Descarcă</string>
+    <string name="play_building">Se construiește... poate dura câteva minute.</string>
+    <string name="play_cancel">Anulează</string>
+    <string name="play_done_first">Descărcat. Dezarhivează fișierul, păstrează upload-key.jks și parola din README.txt într-un loc sigur, apoi încarcă app-release.aab în Play Console.</string>
+    <string name="play_done_update">Descărcat. Încarcă app-release.aab în Play Console ca o lansare nouă.</string>
+    <string name="play_err_package_format">Folosește un nume de pachet ca com.yourname.appname: litere mici, cifre și liniuțe de subliniere, cel puțin două părți separate prin puncte.</string>
+    <string name="play_err_package_reserved">Numele de pachete care încep cu com.vibebuild sunt rezervate. Folosește-l pe al tău, de exemplu com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play nu acceptă nume de pachete care încep cu com.example. Folosește-l pe al tău.</string>
+    <string name="play_err_package_locked">Această aplicație are deja un nume de pachet pentru Google Play. Nu poate fi schimbat.</string>
+    <string name="play_err_key_invalid">Cheia de încărcare sau parola ei nu este corectă. Verifică fișierul .jks, parola și aliasul cheii.</string>
+    <string name="play_err_key_type">Atașează fișierul cheii de încărcare (.jks, .keystore sau .p12).</string>
+    <string name="play_err_key_size">Fișierul nu pare a fi o cheie de încărcare. Atașează fișierul tău .jks.</string>
+    <string name="play_err_key_missing">Atașează cheia ta de încărcare.</string>
+    <string name="play_err_password_missing">Introdu parola cheii.</string>
+    <string name="play_err_no_host">Publică sau previzualizează aplicația o dată înainte să o descarci pentru Google Play.</string>
+    <string name="play_err_busy">Rulează deja o altă compilare Android. Încearcă din nou peste un minut.</string>
+    <string name="play_err_failed">Descărcarea pentru Google Play nu a putut fi creată. Încearcă din nou.</string>
+</resources>

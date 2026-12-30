@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">ສະໄລ້ຂອງທ່ານພ້ອມແລ້ວ</string>
+    <string name="slides_start_new">ເລີ່ມການນຳສະເໜີໃໝ່</string>
+
+    <string name="create_mode_dashboard">ແດຊບອດ</string>
+    <string name="create_dash_hint">ແດຊບອດຄວນສະແດງຫຍັງ? ຕົວຢ່າງ: ລາຍຮັບຕາມເດືອນ ແລະ ຕາມພາກພື້ນ.</string>
+    <string name="dash_file_attach">ແນບສະເປຣດຊີດ</string>
+    <string name="dash_file_hint">CSV ຫຼື Excel (.xlsx), ສູງສຸດ 5 MB ແລະ 50,000 ແຖວ. ແຖວຕ່າງໆຈະຖືກເກັບໄວ້ກັບແດຊບອດຂອງທ່ານ; ມີພຽງຊື່ຖັນ, ແຖວຕົວຢ່າງຈຳນວນໜຶ່ງ ແລະ ຍອດລວມເທົ່ານັ້ນທີ່ຖືກສົ່ງໄປຫາ AI.</string>
+    <string name="dash_file_err_missing">ກະລຸນາແນບສະເປຣດຊີດກ່ອນ.</string>
+    <string name="dash_file_err_type">ກະລຸນາແນບໄຟລ໌ CSV ຫຼື Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">ໄຟລ໌ນັ້ນໃຫຍ່ເກີນໄປ. ກະລຸນາແນບໄຟລ໌ທີ່ນ້ອຍກວ່າ 5 MB.</string>
+    <string name="dash_file_err_unreadable">ບໍ່ສາມາດອ່ານສະເປຣດຊີດໄດ້. ກະລຸນາລອງໄຟລ໌ອື່ນ.</string>
+    <string name="dash_file_err_empty">ບໍ່ພົບແຖວໃດເລີຍ. ແຖວທຳອິດຄວນມີຊື່ຖັນ.</string>
+    <string name="dash_file_err_too_many_rows">ໄຟລ໌ນັ້ນມີຫຼາຍກວ່າ 50,000 ແຖວ. ກະລຸນາແນບໄຟລ໌ທີ່ນ້ອຍກວ່ານີ້.</string>
+    <string name="dash_file_err_too_many_columns">ໄຟລ໌ນັ້ນມີຫຼາຍກວ່າ 50 ຖັນ. ກະລຸນາແນບໄຟລ໌ທີ່ມີຖັນໜ້ອຍກວ່ານີ້.</string>
+    <string name="dash_file_err_too_big">ໄຟລ໌ນັ້ນມີຂໍ້ມູນຫຼາຍເກີນໄປທີ່ຈະສະແດງ. ກະລຸນາແນບໄຟລ໌ທີ່ມີແຖວ ຫຼື ຖັນໜ້ອຍກວ່ານີ້.</string>
+    <string name="dash_file_err_columns_changed">ບໍ່ມີແຜນພູມໃດກົງກັບຖັນຂອງໄຟລ໌ໃໝ່. ກະລຸນາແນບໄຟລ໌ທີ່ມີຊື່ຖັນດຽວກັນ.</string>
+    <string name="dash_open">ເປີດແດຊບອດ</string>
+    <string name="dash_replace">ແທນທີ່ຂໍ້ມູນ</string>
+    <string name="dash_replaced">ອັບເດດຂໍ້ມູນຈາກ %1$s ແລ້ວ. ຕອນນີ້ແຜນພູມໃຊ້ແຖວໃໝ່.</string>
+    <string name="dash_err_build">ບໍ່ສາມາດສ້າງແດຊບອດໄດ້. ກະລຸນາລອງໃໝ່.</string>
+    <string name="dash_err_change">ບໍ່ສາມາດນຳໃຊ້ການປ່ຽນແປງກັບແດຊບອດໄດ້. ກະລຸນາລອງໃໝ່.</string>
+    <string name="dash_err_not_dashboard">ໂປຣເຈັກນີ້ບໍ່ແມ່ນແດຊບອດ</string>
+    <string name="dash_err_save">ບໍ່ສາມາດບັນທຶກຂໍ້ມູນໃໝ່ໄດ້. ກະລຸນາລອງໃໝ່.</string>
+
+    <string name="play_button">ດາວໂຫລດສຳລັບ Google Play</string>
+    <string name="play_intro">ຮັບແພັກເກັດແອັບ (.aab) ເພື່ອອັບໂຫລດໄປ Google Play Console. ເປີດ Play App Signing ໄວ້ເມື່ອທ່ານສ້າງແອັບ.</string>
+    <string name="play_package_label">ຊື່ແພັກເກັດ</string>
+    <string name="play_package_hint">ID ຖາວອນຂອງແອັບທ່ານໃນ Google Play, ເຊັ່ນ com.yourname.appname. ທ່ານບໍ່ສາມາດປ່ຽນມັນໄດ້ຫຼັງຈາກການດາວໂຫລດຄັ້ງທຳອິດ.</string>
+    <string name="play_package_locked">ຊື່ແພັກເກັດ: %1$s</string>
+    <string name="play_first">ການເຜີຍແຜ່ຄັ້ງທຳອິດ (ພວກເຮົາສ້າງກະແຈອັບໂຫລດໃໝ່ໃຫ້ທ່ານ)</string>
+    <string name="play_update">ອັບເດດ (ແນບກະແຈອັບໂຫລດຂອງທ່ານ)</string>
+    <string name="play_first_hint">ໄຟລ໌ທີ່ດາວໂຫລດມີກະແຈອັບໂຫລດ ແລະ ລະຫັດຜ່ານຂອງມັນ. ເກັບຮັກສາໄວ້ໃຫ້ປອດໄພ: VibeBuild ບໍ່ເກັບສຳເນົາໄວ້, ແລະ ທ່ານຕ້ອງໃຊ້ມັນທຸກຄັ້ງທີ່ອັບເດດ.</string>
+    <string name="play_key_label">ກະແຈອັບໂຫລດ (.jks)</string>
+    <string name="play_password_label">ລະຫັດຜ່ານກະແຈ</string>
+    <string name="play_alias_label">ຊື່ແທນກະແຈ</string>
+    <string name="play_key_hint">ກະແຈຂອງທ່ານຖືກໃຊ້ສຳລັບການດາວໂຫລດນີ້ເທົ່ານັ້ນ. ມັນບໍ່ຖືກບັນທຶກໄວ້.</string>
+    <string name="play_download">ດາວໂຫລດ</string>
+    <string name="play_building">ກຳລັງສ້າງ... ອາດໃຊ້ເວລາສອງສາມນາທີ.</string>
+    <string name="play_cancel">ຍົກເລີກ</string>
+    <string name="play_done_first">ດາວໂຫລດແລ້ວ. ແຕກໄຟລ໌, ເກັບ upload-key.jks ແລະ ລະຫັດຜ່ານຈາກ README.txt ໄວ້ບ່ອນປອດໄພ, ຈາກນັ້ນອັບໂຫລດ app-release.aab ໄປ Play Console.</string>
+    <string name="play_done_update">ດາວໂຫລດແລ້ວ. ອັບໂຫລດ app-release.aab ໄປ Play Console ເປັນການເຜີຍແຜ່ໃໝ່.</string>
+    <string name="play_err_package_format">ໃຊ້ຊື່ແພັກເກັດເຊັ່ນ com.yourname.appname: ຕົວອັກສອນນ້ອຍ, ຕົວເລກ ແລະ ຂີດກ້ອງ, ຢ່າງໜ້ອຍສອງສ່ວນທີ່ແຍກດ້ວຍຈຸດ.</string>
+    <string name="play_err_package_reserved">ຊື່ແພັກເກັດທີ່ຂຶ້ນຕົ້ນດ້ວຍ com.vibebuild ຖືກສະຫງວນໄວ້. ກະລຸນາໃຊ້ຊື່ຂອງທ່ານເອງ, ເຊັ່ນ com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play ບໍ່ຮັບຊື່ແພັກເກັດທີ່ຂຶ້ນຕົ້ນດ້ວຍ com.example. ກະລຸນາໃຊ້ຊື່ຂອງທ່ານເອງ.</string>
+    <string name="play_err_package_locked">ແອັບນີ້ມີຊື່ແພັກເກັດສຳລັບ Google Play ແລ້ວ. ບໍ່ສາມາດປ່ຽນໄດ້.</string>
+    <string name="play_err_key_invalid">ກະແຈອັບໂຫລດ ຫຼື ລະຫັດຜ່ານຂອງມັນບໍ່ຖືກຕ້ອງ. ກວດສອບໄຟລ໌ .jks, ລະຫັດຜ່ານ ແລະ ຊື່ແທນກະແຈ.</string>
+    <string name="play_err_key_type">ກະລຸນາແນບໄຟລ໌ກະແຈອັບໂຫລດຂອງທ່ານ (.jks, .keystore ຫຼື .p12).</string>
+    <string name="play_err_key_size">ໄຟລ໌ນັ້ນເບິ່ງຄືບໍ່ແມ່ນກະແຈອັບໂຫລດ. ກະລຸນາແນບໄຟລ໌ .jks ຂອງທ່ານ.</string>
+    <string name="play_err_key_missing">ກະລຸນາແນບກະແຈອັບໂຫລດຂອງທ່ານ.</string>
+    <string name="play_err_password_missing">ກະລຸນາປ້ອນລະຫັດຜ່ານກະແຈ.</string>
+    <string name="play_err_no_host">ເຜີຍແຜ່ ຫຼື ເບິ່ງຕົວຢ່າງແອັບໜຶ່ງຄັ້ງກ່ອນດາວໂຫລດມັນສຳລັບ Google Play.</string>
+    <string name="play_err_busy">ມີການສ້າງ Android ອື່ນກຳລັງດຳເນີນຢູ່. ກະລຸນາລອງໃໝ່ໃນອີກໜຶ່ງນາທີ.</string>
+    <string name="play_err_failed">ບໍ່ສາມາດສ້າງໄຟລ໌ດາວໂຫລດສຳລັບ Google Play ໄດ້. ກະລຸນາລອງໃໝ່.</string>
+</resources>

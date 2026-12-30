@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">ನಿಮ್ಮ ಸ್ಲೈಡ್‌ಗಳು ಸಿದ್ಧವಾಗಿವೆ</string>
+    <string name="slides_start_new">ಹೊಸ ಡೆಕ್ ಪ್ರಾರಂಭಿಸಿ</string>
+
+    <string name="create_mode_dashboard">ಡ್ಯಾಶ್‌ಬೋರ್ಡ್</string>
+    <string name="create_dash_hint">ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಏನನ್ನು ತೋರಿಸಬೇಕು? ಉದಾಹರಣೆಗೆ: ತಿಂಗಳು ಮತ್ತು ಪ್ರದೇಶವಾರು ಆದಾಯ.</string>
+    <string name="dash_file_attach">ಸ್ಪ್ರೆಡ್‌ಶೀಟ್ ಲಗತ್ತಿಸಿ</string>
+    <string name="dash_file_hint">CSV ಅಥವಾ Excel (.xlsx), 5 MB ಮತ್ತು 50,000 ಸಾಲುಗಳವರೆಗೆ. ಸಾಲುಗಳನ್ನು ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಜೊತೆಗೆ ಇರಿಸಲಾಗುತ್ತದೆ; ಕಾಲಮ್ ಹೆಸರುಗಳು, ಕೆಲವು ಮಾದರಿ ಸಾಲುಗಳು ಮತ್ತು ಮೊತ್ತಗಳನ್ನು ಮಾತ್ರ AI ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="dash_file_err_missing">ದಯವಿಟ್ಟು ಮೊದಲು ಸ್ಪ್ರೆಡ್‌ಶೀಟ್ ಲಗತ್ತಿಸಿ.</string>
+    <string name="dash_file_err_type">ದಯವಿಟ್ಟು CSV ಅಥವಾ Excel (.xlsx) ಫೈಲ್ ಲಗತ್ತಿಸಿ.</string>
+    <string name="dash_file_err_too_large">ಆ ಫೈಲ್ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ. ದಯವಿಟ್ಟು 5 MB ಗಿಂತ ಚಿಕ್ಕದನ್ನು ಲಗತ್ತಿಸಿ.</string>
+    <string name="dash_file_err_unreadable">ಸ್ಪ್ರೆಡ್‌ಶೀಟ್ ಅನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಬೇರೆ ಫೈಲ್ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="dash_file_err_empty">ಯಾವುದೇ ಸಾಲುಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಮೊದಲ ಸಾಲಿನಲ್ಲಿ ಕಾಲಮ್ ಹೆಸರುಗಳು ಇರಬೇಕು.</string>
+    <string name="dash_file_err_too_many_rows">ಆ ಫೈಲ್‌ನಲ್ಲಿ 50,000 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಸಾಲುಗಳಿವೆ. ದಯವಿಟ್ಟು ಚಿಕ್ಕದನ್ನು ಲಗತ್ತಿಸಿ.</string>
+    <string name="dash_file_err_too_many_columns">ಆ ಫೈಲ್‌ನಲ್ಲಿ 50 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಕಾಲಮ್‌ಗಳಿವೆ. ದಯವಿಟ್ಟು ಕಡಿಮೆ ಕಾಲಮ್‌ಗಳಿರುವ ಫೈಲ್ ಲಗತ್ತಿಸಿ.</string>
+    <string name="dash_file_err_too_big">ಆ ಫೈಲ್‌ನಲ್ಲಿ ತೋರಿಸಲು ತುಂಬಾ ಹೆಚ್ಚು ಡೇಟಾ ಇದೆ. ದಯವಿಟ್ಟು ಕಡಿಮೆ ಸಾಲುಗಳು ಅಥವಾ ಕಾಲಮ್‌ಗಳಿರುವ ಫೈಲ್ ಲಗತ್ತಿಸಿ.</string>
+    <string name="dash_file_err_columns_changed">ಯಾವುದೇ ಚಾರ್ಟ್ ಹೊಸ ಫೈಲ್‌ನ ಕಾಲಮ್‌ಗಳಿಗೆ ಹೊಂದುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಅದೇ ಕಾಲಮ್ ಹೆಸರುಗಳಿರುವ ಫೈಲ್ ಲಗತ್ತಿಸಿ.</string>
+    <string name="dash_open">ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ</string>
+    <string name="dash_replace">ಡೇಟಾ ಬದಲಾಯಿಸಿ</string>
+    <string name="dash_replaced">%1$s ನಿಂದ ಡೇಟಾ ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ. ಚಾರ್ಟ್‌ಗಳು ಈಗ ಹೊಸ ಸಾಲುಗಳನ್ನು ಬಳಸುತ್ತವೆ.</string>
+    <string name="dash_err_build">ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="dash_err_change">ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ ಬದಲಾವಣೆ ಅನ್ವಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="dash_err_not_dashboard">ಈ ಪ್ರಾಜೆಕ್ಟ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಅಲ್ಲ</string>
+    <string name="dash_err_save">ಹೊಸ ಡೇಟಾವನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+
+    <string name="play_button">Google Play ಗಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
+    <string name="play_intro">Google Play Console ಗೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ಆ್ಯಪ್ ಬಂಡಲ್ (.aab) ಪಡೆಯಿರಿ. ಆ್ಯಪ್ ರಚಿಸುವಾಗ Play App Signing ಆನ್ ಆಗಿಯೇ ಇರಿಸಿ.</string>
+    <string name="play_package_label">ಪ್ಯಾಕೇಜ್ ಹೆಸರು</string>
+    <string name="play_package_hint">Google Play ನಲ್ಲಿ ನಿಮ್ಮ ಆ್ಯಪ್‌ನ ಶಾಶ್ವತ ID, ಉದಾಹರಣೆಗೆ com.yourname.appname. ಮೊದಲ ಡೌನ್‌ಲೋಡ್ ನಂತರ ಇದನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
+    <string name="play_package_locked">ಪ್ಯಾಕೇಜ್ ಹೆಸರು: %1$s</string>
+    <string name="play_first">ಮೊದಲ ಬಿಡುಗಡೆ (ನಾವು ನಿಮಗಾಗಿ ಹೊಸ ಅಪ್‌ಲೋಡ್ ಕೀ ಮಾಡುತ್ತೇವೆ)</string>
+    <string name="play_update">ಅಪ್‌ಡೇಟ್ (ನಿಮ್ಮ ಅಪ್‌ಲೋಡ್ ಕೀ ಲಗತ್ತಿಸಿ)</string>
+    <string name="play_first_hint">ಡೌನ್‌ಲೋಡ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಅಪ್‌ಲೋಡ್ ಕೀ ಮತ್ತು ಅದರ ಪಾಸ್‌ವರ್ಡ್ ಇರುತ್ತದೆ. ಅವುಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಇರಿಸಿ: VibeBuild ಪ್ರತಿಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ, ಮತ್ತು ಪ್ರತಿ ಅಪ್‌ಡೇಟ್‌ಗೆ ನಿಮಗೆ ಅವು ಬೇಕು.</string>
+    <string name="play_key_label">ಅಪ್‌ಲೋಡ್ ಕೀ (.jks)</string>
+    <string name="play_password_label">ಕೀ ಪಾಸ್‌ವರ್ಡ್</string>
+    <string name="play_alias_label">ಕೀ ಅಲಿಯಾಸ್</string>
+    <string name="play_key_hint">ನಿಮ್ಮ ಕೀಯನ್ನು ಈ ಡೌನ್‌ಲೋಡ್‌ಗೆ ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ. ಅದನ್ನು ಉಳಿಸಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="play_download">ಡೌನ್‌ಲೋಡ್</string>
+    <string name="play_building">ಬಿಲ್ಡ್ ಆಗುತ್ತಿದೆ... ಇದಕ್ಕೆ ಕೆಲವು ನಿಮಿಷಗಳು ಬೇಕಾಗಬಹುದು.</string>
+    <string name="play_cancel">ರದ್ದುಮಾಡಿ</string>
+    <string name="play_done_first">ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ. ಅದನ್ನು ಅನ್‌ಜಿಪ್ ಮಾಡಿ, upload-key.jks ಮತ್ತು README.txt ನಲ್ಲಿರುವ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ಸುರಕ್ಷಿತ ಸ್ಥಳದಲ್ಲಿ ಇರಿಸಿ, ನಂತರ app-release.aab ಅನ್ನು Play Console ಗೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.</string>
+    <string name="play_done_update">ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ. app-release.aab ಅನ್ನು Play Console ಗೆ ಹೊಸ ಬಿಡುಗಡೆಯಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.</string>
+    <string name="play_err_package_format">com.yourname.appname ನಂತಹ ಪ್ಯಾಕೇಜ್ ಹೆಸರನ್ನು ಬಳಸಿ: ಸಣ್ಣ ಅಕ್ಷರಗಳು, ಅಂಕಿಗಳು ಮತ್ತು ಅಂಡರ್‌ಸ್ಕೋರ್‌ಗಳು, ಚುಕ್ಕೆಗಳಿಂದ ಬೇರ್ಪಡಿಸಿದ ಕನಿಷ್ಠ ಎರಡು ಭಾಗಗಳು.</string>
+    <string name="play_err_package_reserved">com.vibebuild ನಿಂದ ಪ್ರಾರಂಭವಾಗುವ ಪ್ಯಾಕೇಜ್ ಹೆಸರುಗಳನ್ನು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮದೇ ಹೆಸರನ್ನು ಬಳಸಿ, ಉದಾಹರಣೆಗೆ com.yourname.appname.</string>
+    <string name="play_err_package_example">com.example ನಿಂದ ಪ್ರಾರಂಭವಾಗುವ ಪ್ಯಾಕೇಜ್ ಹೆಸರುಗಳನ್ನು Google Play ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮದೇ ಹೆಸರನ್ನು ಬಳಸಿ.</string>
+    <string name="play_err_package_locked">ಈ ಆ್ಯಪ್‌ಗೆ ಈಗಾಗಲೇ Google Play ಗಾಗಿ ಪ್ಯಾಕೇಜ್ ಹೆಸರು ಇದೆ. ಅದನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
+    <string name="play_err_key_invalid">ಅಪ್‌ಲೋಡ್ ಕೀ ಅಥವಾ ಅದರ ಪಾಸ್‌ವರ್ಡ್ ಸರಿಯಾಗಿಲ್ಲ. .jks ಫೈಲ್, ಪಾಸ್‌ವರ್ಡ್ ಮತ್ತು ಕೀ ಅಲಿಯಾಸ್ ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="play_err_key_type">ದಯವಿಟ್ಟು ನಿಮ್ಮ ಅಪ್‌ಲೋಡ್ ಕೀ ಫೈಲ್ ಲಗತ್ತಿಸಿ (.jks, .keystore ಅಥವಾ .p12).</string>
+    <string name="play_err_key_size">ಆ ಫೈಲ್ ಅಪ್‌ಲೋಡ್ ಕೀಯಂತೆ ಕಾಣುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ .jks ಫೈಲ್ ಲಗತ್ತಿಸಿ.</string>
+    <string name="play_err_key_missing">ದಯವಿಟ್ಟು ನಿಮ್ಮ ಅಪ್‌ಲೋಡ್ ಕೀ ಲಗತ್ತಿಸಿ.</string>
+    <string name="play_err_password_missing">ದಯವಿಟ್ಟು ಕೀ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.</string>
+    <string name="play_err_no_host">Google Play ಗಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ಆ್ಯಪ್ ಅನ್ನು ಒಮ್ಮೆ ಪ್ರಕಟಿಸಿ ಅಥವಾ ಪೂರ್ವವೀಕ್ಷಿಸಿ.</string>
+    <string name="play_err_busy">ಇನ್ನೊಂದು Android ಬಿಲ್ಡ್ ನಡೆಯುತ್ತಿದೆ. ದಯವಿಟ್ಟು ಒಂದು ನಿಮಿಷದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="play_err_failed">Google Play ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Jūsų skaidrės paruoštos</string>
+    <string name="slides_start_new">Pradėti naują pateiktį</string>
+
+    <string name="create_mode_dashboard">Ataskaitų skydelis</string>
+    <string name="create_dash_hint">Ką turėtų rodyti skydelis? Pavyzdžiui: pajamos pagal mėnesius ir regionus.</string>
+    <string name="dash_file_attach">Pridėti skaičiuoklę</string>
+    <string name="dash_file_hint">CSV arba Excel (.xlsx), iki 5 MB ir 50 000 eilučių. Eilutės saugomos kartu su jūsų skydeliu; AI siunčiami tik stulpelių pavadinimai, kelios pavyzdinės eilutės ir sumos.</string>
+    <string name="dash_file_err_missing">Pirmiausia pridėkite skaičiuoklę.</string>
+    <string name="dash_file_err_type">Pridėkite CSV arba Excel (.xlsx) failą.</string>
+    <string name="dash_file_err_too_large">Šis failas per didelis. Pridėkite mažesnį nei 5 MB.</string>
+    <string name="dash_file_err_unreadable">Nepavyko perskaityti skaičiuoklės. Pabandykite kitą failą.</string>
+    <string name="dash_file_err_empty">Eilučių nerasta. Pirmoje eilutėje turi būti stulpelių pavadinimai.</string>
+    <string name="dash_file_err_too_many_rows">Šiame faile yra daugiau nei 50 000 eilučių. Pridėkite mažesnį failą.</string>
+    <string name="dash_file_err_too_many_columns">Šiame faile yra daugiau nei 50 stulpelių. Pridėkite failą su mažiau stulpelių.</string>
+    <string name="dash_file_err_too_big">Šiame faile per daug duomenų, kad juos būtų galima parodyti. Pridėkite failą su mažiau eilučių ar stulpelių.</string>
+    <string name="dash_file_err_columns_changed">Nė viena diagrama netinka naujo failo stulpeliams. Pridėkite failą su tais pačiais stulpelių pavadinimais.</string>
+    <string name="dash_open">Atidaryti skydelį</string>
+    <string name="dash_replace">Pakeisti duomenis</string>
+    <string name="dash_replaced">Duomenys atnaujinti iš %1$s. Diagramos dabar naudoja naujas eilutes.</string>
+    <string name="dash_err_build">Nepavyko sukurti skydelio. Bandykite dar kartą.</string>
+    <string name="dash_err_change">Nepavyko pritaikyti pakeitimo skydeliui. Bandykite dar kartą.</string>
+    <string name="dash_err_not_dashboard">Šis projektas nėra ataskaitų skydelis</string>
+    <string name="dash_err_save">Nepavyko išsaugoti naujų duomenų. Bandykite dar kartą.</string>
+
+    <string name="play_button">Atsisiųsti Google Play versiją</string>
+    <string name="play_intro">Gaukite programos paketą (.aab), kurį galėsite įkelti į Google Play Console. Kurdami programą palikite įjungtą Play App Signing.</string>
+    <string name="play_package_label">Paketo pavadinimas</string>
+    <string name="play_package_hint">Nuolatinis jūsų programos ID Google Play, pvz., com.yourname.appname. Po pirmojo atsisiuntimo jo pakeisti negalėsite.</string>
+    <string name="play_package_locked">Paketo pavadinimas: %1$s</string>
+    <string name="play_first">Pirmasis leidimas (sukursime jums naują įkėlimo raktą)</string>
+    <string name="play_update">Atnaujinimas (pridėkite savo įkėlimo raktą)</string>
+    <string name="play_first_hint">Atsisiuntime yra jūsų įkėlimo raktas ir jo slaptažodis. Saugokite juos: VibeBuild kopijos nesaugo, o jų reikės kiekvienam atnaujinimui.</string>
+    <string name="play_key_label">Įkėlimo raktas (.jks)</string>
+    <string name="play_password_label">Rakto slaptažodis</string>
+    <string name="play_alias_label">Rakto slapyvardis</string>
+    <string name="play_key_hint">Jūsų raktas naudojamas tik šiam atsisiuntimui. Jis nesaugomas.</string>
+    <string name="play_download">Atsisiųsti</string>
+    <string name="play_building">Kuriama... tai gali užtrukti kelias minutes.</string>
+    <string name="play_cancel">Atšaukti</string>
+    <string name="play_done_first">Atsisiųsta. Išskleiskite archyvą, saugioje vietoje laikykite upload-key.jks ir slaptažodį iš README.txt, tada įkelkite app-release.aab į Play Console.</string>
+    <string name="play_done_update">Atsisiųsta. Įkelkite app-release.aab į Play Console kaip naują leidimą.</string>
+    <string name="play_err_package_format">Naudokite paketo pavadinimą, pvz., com.yourname.appname: mažosios raidės, skaitmenys ir pabraukimai, bent dvi taškais atskirtos dalys.</string>
+    <string name="play_err_package_reserved">Paketų pavadinimai, prasidedantys com.vibebuild, yra rezervuoti. Naudokite savo, pvz., com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play nepriima paketų pavadinimų, prasidedančių com.example. Naudokite savo.</string>
+    <string name="play_err_package_locked">Ši programa jau turi paketo pavadinimą Google Play. Jo pakeisti negalima.</string>
+    <string name="play_err_key_invalid">Neteisingas įkėlimo raktas arba jo slaptažodis. Patikrinkite .jks failą, slaptažodį ir rakto slapyvardį.</string>
+    <string name="play_err_key_type">Pridėkite įkėlimo rakto failą (.jks, .keystore arba .p12).</string>
+    <string name="play_err_key_size">Šis failas nepanašus į įkėlimo raktą. Pridėkite savo .jks failą.</string>
+    <string name="play_err_key_missing">Pridėkite savo įkėlimo raktą.</string>
+    <string name="play_err_password_missing">Įveskite rakto slaptažodį.</string>
+    <string name="play_err_no_host">Prieš atsisiųsdami programą Google Play, vieną kartą ją paskelbkite arba peržiūrėkite.</string>
+    <string name="play_err_busy">Vyksta kitas Android kūrimas. Bandykite dar kartą po minutės.</string>
+    <string name="play_err_failed">Nepavyko paruošti Google Play atsisiuntimo. Bandykite dar kartą.</string>
+</resources>

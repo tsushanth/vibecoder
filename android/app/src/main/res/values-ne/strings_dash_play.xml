@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">तपाईंका स्लाइडहरू तयार छन्</string>
+    <string name="slides_start_new">नयाँ स्लाइड प्रस्तुति सुरु गर्नुहोस्</string>
+
+    <string name="create_mode_dashboard">ड्यासबोर्ड</string>
+    <string name="create_dash_hint">ड्यासबोर्डले के देखाउनुपर्छ? उदाहरणका लागि: महिना र क्षेत्रअनुसार आम्दानी।</string>
+    <string name="dash_file_attach">स्प्रेडसिट संलग्न गर्नुहोस्</string>
+    <string name="dash_file_hint">CSV वा Excel (.xlsx), 5 MB र 50,000 पङ्क्तिसम्म। पङ्क्तिहरू तपाईंको ड्यासबोर्डसँगै राखिन्छन्; AI लाई स्तम्भका नाम, केही नमुना पङ्क्ति र जम्मा मात्र पठाइन्छ।</string>
+    <string name="dash_file_err_missing">कृपया पहिले स्प्रेडसिट संलग्न गर्नुहोस्।</string>
+    <string name="dash_file_err_type">कृपया CSV वा Excel (.xlsx) फाइल संलग्न गर्नुहोस्।</string>
+    <string name="dash_file_err_too_large">त्यो फाइल धेरै ठूलो छ। कृपया 5 MB भन्दा सानो फाइल संलग्न गर्नुहोस्।</string>
+    <string name="dash_file_err_unreadable">स्प्रेडसिट पढ्न सकिएन। कृपया अर्को फाइल प्रयास गर्नुहोस्।</string>
+    <string name="dash_file_err_empty">कुनै पङ्क्ति भेटिएन। पहिलो पङ्क्तिमा स्तम्भका नाम हुनुपर्छ।</string>
+    <string name="dash_file_err_too_many_rows">त्यो फाइलमा 50,000 भन्दा बढी पङ्क्ति छन्। कृपया सानो फाइल संलग्न गर्नुहोस्।</string>
+    <string name="dash_file_err_too_many_columns">त्यो फाइलमा 50 भन्दा बढी स्तम्भ छन्। कृपया कम स्तम्भ भएको फाइल संलग्न गर्नुहोस्।</string>
+    <string name="dash_file_err_too_big">त्यो फाइलमा देखाउन सकिने भन्दा धेरै डेटा छ। कृपया कम पङ्क्ति वा स्तम्भ संलग्न गर्नुहोस्।</string>
+    <string name="dash_file_err_columns_changed">कुनै पनि चार्ट नयाँ फाइलका स्तम्भहरूसँग मेल खाँदैन। कृपया उही स्तम्भ नाम भएको फाइल संलग्न गर्नुहोस्।</string>
+    <string name="dash_open">ड्यासबोर्ड खोल्नुहोस्</string>
+    <string name="dash_replace">डेटा बदल्नुहोस्</string>
+    <string name="dash_replaced">%1$s बाट डेटा अद्यावधिक भयो। चार्टहरूले अब नयाँ पङ्क्तिहरू प्रयोग गर्छन्।</string>
+    <string name="dash_err_build">ड्यासबोर्ड बनाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
+    <string name="dash_err_change">ड्यासबोर्डमा परिवर्तन लागू गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
+    <string name="dash_err_not_dashboard">यो प्रोजेक्ट ड्यासबोर्ड होइन</string>
+    <string name="dash_err_save">नयाँ डेटा सेभ गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
+
+    <string name="play_button">Google Play का लागि डाउनलोड गर्नुहोस्</string>
+    <string name="play_intro">Google Play Console मा अपलोड गर्न एप बन्डल (.aab) पाउनुहोस्। एप बनाउँदा Play App Signing खुला राख्नुहोस्।</string>
+    <string name="play_package_label">प्याकेजको नाम</string>
+    <string name="play_package_hint">Google Play मा तपाईंको एपको स्थायी ID, जस्तै com.yourname.appname। पहिलो डाउनलोडपछि यसलाई बदल्न सकिँदैन।</string>
+    <string name="play_package_locked">प्याकेजको नाम: %1$s</string>
+    <string name="play_first">पहिलो रिलिज (हामी तपाईंका लागि नयाँ अपलोड कुञ्जी बनाउँछौं)</string>
+    <string name="play_update">अपडेट (आफ्नो अपलोड कुञ्जी संलग्न गर्नुहोस्)</string>
+    <string name="play_first_hint">डाउनलोडमा तपाईंको अपलोड कुञ्जी र त्यसको पासवर्ड हुन्छ। तिनलाई सुरक्षित राख्नुहोस्: VibeBuild ले प्रतिलिपि राख्दैन, र हरेक अपडेटका लागि तपाईंलाई तिनको आवश्यकता पर्छ।</string>
+    <string name="play_key_label">अपलोड कुञ्जी (.jks)</string>
+    <string name="play_password_label">कुञ्जीको पासवर्ड</string>
+    <string name="play_alias_label">कुञ्जीको उपनाम</string>
+    <string name="play_key_hint">तपाईंको कुञ्जी यो डाउनलोडका लागि मात्र प्रयोग हुन्छ। यो सेभ गरिँदैन।</string>
+    <string name="play_download">डाउनलोड गर्नुहोस्</string>
+    <string name="play_building">बनाउँदै... यसमा केही मिनेट लाग्न सक्छ।</string>
+    <string name="play_cancel">रद्द गर्नुहोस्</string>
+    <string name="play_done_first">डाउनलोड भयो। यसलाई अनजिप गर्नुहोस्, upload-key.jks र README.txt मा भएको पासवर्ड सुरक्षित ठाउँमा राख्नुहोस्, त्यसपछि app-release.aab लाई Play Console मा अपलोड गर्नुहोस्।</string>
+    <string name="play_done_update">डाउनलोड भयो। app-release.aab लाई नयाँ रिलिजको रूपमा Play Console मा अपलोड गर्नुहोस्।</string>
+    <string name="play_err_package_format">com.yourname.appname जस्तो प्याकेज नाम प्रयोग गर्नुहोस्: साना अक्षर, अङ्क र अन्डरस्कोर, थोप्लाले छुट्याइएका कम्तीमा दुई भाग।</string>
+    <string name="play_err_package_reserved">com.vibebuild बाट सुरु हुने प्याकेज नामहरू आरक्षित छन्। कृपया com.yourname.appname जस्तो आफ्नै नाम प्रयोग गर्नुहोस्।</string>
+    <string name="play_err_package_example">Google Play ले com.example बाट सुरु हुने प्याकेज नाम स्वीकार गर्दैन। कृपया आफ्नै नाम प्रयोग गर्नुहोस्।</string>
+    <string name="play_err_package_locked">यो एपसँग Google Play का लागि पहिले नै प्याकेज नाम छ। यसलाई बदल्न सकिँदैन।</string>
+    <string name="play_err_key_invalid">अपलोड कुञ्जी वा त्यसको पासवर्ड मिलेन। .jks फाइल, पासवर्ड र कुञ्जीको उपनाम जाँच गर्नुहोस्।</string>
+    <string name="play_err_key_type">कृपया आफ्नो अपलोड कुञ्जी फाइल (.jks, .keystore वा .p12) संलग्न गर्नुहोस्।</string>
+    <string name="play_err_key_size">त्यो फाइल अपलोड कुञ्जी जस्तो देखिँदैन। कृपया आफ्नो .jks फाइल संलग्न गर्नुहोस्।</string>
+    <string name="play_err_key_missing">कृपया आफ्नो अपलोड कुञ्जी संलग्न गर्नुहोस्।</string>
+    <string name="play_err_password_missing">कृपया कुञ्जीको पासवर्ड हाल्नुहोस्।</string>
+    <string name="play_err_no_host">Google Play का लागि डाउनलोड गर्नुअघि एपलाई एक पटक प्रकाशित वा पूर्वावलोकन गर्नुहोस्।</string>
+    <string name="play_err_busy">अर्को Android बिल्ड चलिरहेको छ। कृपया एक मिनेटपछि फेरि प्रयास गर्नुहोस्।</string>
+    <string name="play_err_failed">Google Play डाउनलोड बनाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
+</resources>

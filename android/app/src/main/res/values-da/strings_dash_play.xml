@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Dine dias er klar</string>
+    <string name="slides_start_new">Start en ny præsentation</string>
+
+    <string name="create_mode_dashboard">Dashboard</string>
+    <string name="create_dash_hint">Hvad skal dashboardet vise? For eksempel: omsætning pr. måned og pr. region.</string>
+    <string name="dash_file_attach">Vedhæft et regneark</string>
+    <string name="dash_file_hint">CSV eller Excel (.xlsx), op til 5 MB og 50.000 rækker. Rækkerne gemmes sammen med dit dashboard; kun kolonnenavnene, nogle få eksempelrækker og totaler sendes til AI.</string>
+    <string name="dash_file_err_missing">Vedhæft først et regneark.</string>
+    <string name="dash_file_err_type">Vedhæft en CSV- eller Excel-fil (.xlsx).</string>
+    <string name="dash_file_err_too_large">Filen er for stor. Vedhæft en fil på under 5 MB.</string>
+    <string name="dash_file_err_unreadable">Regnearket kunne ikke læses. Prøv en anden fil.</string>
+    <string name="dash_file_err_empty">Der blev ikke fundet nogen rækker. Den første række skal indeholde kolonnenavnene.</string>
+    <string name="dash_file_err_too_many_rows">Filen har mere end 50.000 rækker. Vedhæft en mindre fil.</string>
+    <string name="dash_file_err_too_many_columns">Filen har mere end 50 kolonner. Vedhæft en fil med færre kolonner.</string>
+    <string name="dash_file_err_too_big">Filen indeholder for mange data til at blive vist. Vedhæft færre rækker eller kolonner.</string>
+    <string name="dash_file_err_columns_changed">Ingen af diagrammerne passer til den nye fils kolonner. Vedhæft en fil med de samme kolonnenavne.</string>
+    <string name="dash_open">Åbn dashboard</string>
+    <string name="dash_replace">Erstat data</string>
+    <string name="dash_replaced">Data er opdateret fra %1$s. Diagrammerne bruger nu de nye rækker.</string>
+    <string name="dash_err_build">Dashboardet kunne ikke laves. Prøv igen.</string>
+    <string name="dash_err_change">Ændringen kunne ikke anvendes på dashboardet. Prøv igen.</string>
+    <string name="dash_err_not_dashboard">Dette projekt er ikke et dashboard</string>
+    <string name="dash_err_save">De nye data kunne ikke gemmes. Prøv igen.</string>
+
+    <string name="play_button">Download til Google Play</string>
+    <string name="play_intro">Få en app-bundle (.aab), som du kan uploade til Google Play Console. Lad Play App Signing være slået til, når du opretter appen.</string>
+    <string name="play_package_label">Pakkenavn</string>
+    <string name="play_package_hint">Din apps permanente ID på Google Play, f.eks. com.yourname.appname. Du kan ikke ændre det efter den første download.</string>
+    <string name="play_package_locked">Pakkenavn: %1$s</string>
+    <string name="play_first">Første udgivelse (vi laver en ny uploadnøgle til dig)</string>
+    <string name="play_update">Opdatering (vedhæft din uploadnøgle)</string>
+    <string name="play_first_hint">Downloaden indeholder din uploadnøgle og dens adgangskode. Opbevar dem sikkert: VibeBuild gemmer ikke en kopi, og du skal bruge dem til hver opdatering.</string>
+    <string name="play_key_label">Uploadnøgle (.jks)</string>
+    <string name="play_password_label">Nøgleadgangskode</string>
+    <string name="play_alias_label">Nøglealias</string>
+    <string name="play_key_hint">Din nøgle bruges kun til denne download. Den gemmes ikke.</string>
+    <string name="play_download">Download</string>
+    <string name="play_building">Bygger... det kan tage et par minutter.</string>
+    <string name="play_cancel">Annuller</string>
+    <string name="play_done_first">Downloadet. Pak den ud, gem upload-key.jks og adgangskoden fra README.txt et sikkert sted, og upload derefter app-release.aab til Play Console.</string>
+    <string name="play_done_update">Downloadet. Upload app-release.aab til Play Console som en ny udgivelse.</string>
+    <string name="play_err_package_format">Brug et pakkenavn som com.yourname.appname: små bogstaver, cifre og understregninger, mindst to dele adskilt af punktummer.</string>
+    <string name="play_err_package_reserved">Pakkenavne, der starter med com.vibebuild, er reserveret. Brug dit eget, f.eks. com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play accepterer ikke pakkenavne, der starter med com.example. Brug dit eget.</string>
+    <string name="play_err_package_locked">Denne app har allerede et pakkenavn til Google Play. Det kan ikke ændres.</string>
+    <string name="play_err_key_invalid">Uploadnøglen eller dens adgangskode er forkert. Tjek .jks-filen, adgangskoden og nøglealiasset.</string>
+    <string name="play_err_key_type">Vedhæft din uploadnøglefil (.jks, .keystore eller .p12).</string>
+    <string name="play_err_key_size">Filen ligner ikke en uploadnøgle. Vedhæft din .jks-fil.</string>
+    <string name="play_err_key_missing">Vedhæft din uploadnøgle.</string>
+    <string name="play_err_password_missing">Indtast nøgleadgangskoden.</string>
+    <string name="play_err_no_host">Udgiv eller forhåndsvis appen én gang, før du downloader den til Google Play.</string>
+    <string name="play_err_busy">Et andet Android-build kører. Prøv igen om et minut.</string>
+    <string name="play_err_failed">Google Play-downloaden kunne ikke laves. Prøv igen.</string>
+</resources>

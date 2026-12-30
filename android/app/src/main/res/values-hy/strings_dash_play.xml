@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Ձեր սլայդները պատրաստ են</string>
+    <string name="slides_start_new">Սկսել նոր ներկայացում</string>
+
+    <string name="create_mode_dashboard">Վահանակ</string>
+    <string name="create_dash_hint">Ի՞նչ պետք է ցույց տա վահանակը։ Օրինակ՝ եկամուտն ըստ ամիսների և տարածաշրջանների։</string>
+    <string name="dash_file_attach">Կցել աղյուսակ</string>
+    <string name="dash_file_hint">CSV կամ Excel (.xlsx), մինչև 5 MB և 50 000 տող։ Տողերը պահվում են ձեր վահանակի հետ. AI-ին ուղարկվում են միայն սյունակների անունները, մի քանի օրինակային տող և հանրագումարները։</string>
+    <string name="dash_file_err_missing">Խնդրում ենք նախ կցել աղյուսակ։</string>
+    <string name="dash_file_err_type">Խնդրում ենք կցել CSV կամ Excel (.xlsx) ֆայլ։</string>
+    <string name="dash_file_err_too_large">Այդ ֆայլը չափազանց մեծ է։ Խնդրում ենք կցել 5 MB-ից փոքր ֆայլ։</string>
+    <string name="dash_file_err_unreadable">Չհաջողվեց կարդալ աղյուսակը։ Խնդրում ենք փորձել այլ ֆայլ։</string>
+    <string name="dash_file_err_empty">Տողեր չգտնվեցին։ Առաջին տողը պետք է պարունակի սյունակների անունները։</string>
+    <string name="dash_file_err_too_many_rows">Այդ ֆայլն ունի 50 000-ից ավելի տող։ Խնդրում ենք կցել ավելի փոքր ֆայլ։</string>
+    <string name="dash_file_err_too_many_columns">Այդ ֆայլն ունի 50-ից ավելի սյունակ։ Խնդրում ենք կցել ավելի քիչ սյունակներով ֆայլ։</string>
+    <string name="dash_file_err_too_big">Այդ ֆայլը ցուցադրելու համար չափազանց շատ տվյալներ ունի։ Խնդրում ենք կցել ավելի քիչ տողեր կամ սյունակներ։</string>
+    <string name="dash_file_err_columns_changed">Գծապատկերներից ոչ մեկը չի համապատասխանում նոր ֆայլի սյունակներին։ Խնդրում ենք կցել նույն սյունակների անուններով ֆայլ։</string>
+    <string name="dash_open">Բացել վահանակը</string>
+    <string name="dash_replace">Փոխարինել տվյալները</string>
+    <string name="dash_replaced">Տվյալները թարմացվեցին %1$s ֆայլից։ Գծապատկերներն այժմ օգտագործում են նոր տողերը։</string>
+    <string name="dash_err_build">Չհաջողվեց պատրաստել վահանակը։ Խնդրում ենք նորից փորձել։</string>
+    <string name="dash_err_change">Չհաջողվեց կիրառել փոփոխությունը վահանակում։ Խնդրում ենք նորից փորձել։</string>
+    <string name="dash_err_not_dashboard">Այս նախագիծը վահանակ չէ</string>
+    <string name="dash_err_save">Չհաջողվեց պահել նոր տվյալները։ Խնդրում ենք նորից փորձել։</string>
+
+    <string name="play_button">Ներբեռնել Google Play-ի համար</string>
+    <string name="play_intro">Ստացեք հավելվածի փաթեթ (.aab)՝ Google Play Console վերբեռնելու համար։ Հավելվածը ստեղծելիս Play App Signing-ը թողեք միացված։</string>
+    <string name="play_package_label">Փաթեթի անուն</string>
+    <string name="play_package_hint">Ձեր հավելվածի մշտական ID-ն Google Play-ում, օրինակ՝ com.yourname.appname։ Առաջին ներբեռնումից հետո այն փոխել չեք կարող։</string>
+    <string name="play_package_locked">Փաթեթի անուն՝ %1$s</string>
+    <string name="play_first">Առաջին թողարկում (մենք ձեզ համար ստեղծում ենք նոր վերբեռնման բանալի)</string>
+    <string name="play_update">Թարմացում (կցեք ձեր վերբեռնման բանալին)</string>
+    <string name="play_first_hint">Ներբեռնումը ներառում է ձեր վերբեռնման բանալին և դրա գաղտնաբառը։ Պահեք դրանք ապահով տեղում. VibeBuild-ը դրանց պատճենը չի պահում, և դրանք ձեզ պետք կլինեն յուրաքանչյուր թարմացման համար։</string>
+    <string name="play_key_label">Վերբեռնման բանալի (.jks)</string>
+    <string name="play_password_label">Բանալու գաղտնաբառ</string>
+    <string name="play_alias_label">Բանալու կեղծանուն</string>
+    <string name="play_key_hint">Ձեր բանալին օգտագործվում է միայն այս ներբեռնման համար։ Այն չի պահվում։</string>
+    <string name="play_download">Ներբեռնել</string>
+    <string name="play_building">Կառուցվում է... սա կարող է տևել մի քանի րոպե։</string>
+    <string name="play_cancel">Չեղարկել</string>
+    <string name="play_done_first">Ներբեռնված է։ Բացեք արխիվը, upload-key.jks-ը և README.txt-ում նշված գաղտնաբառը պահեք ապահով տեղում, ապա app-release.aab-ը վերբեռնեք Play Console։</string>
+    <string name="play_done_update">Ներբեռնված է։ app-release.aab-ը վերբեռնեք Play Console որպես նոր թողարկում։</string>
+    <string name="play_err_package_format">Օգտագործեք com.yourname.appname-ի նման փաթեթի անուն՝ փոքրատառեր, թվեր և ընդգծման նշաններ, առնվազն երկու մաս՝ կետերով բաժանված։</string>
+    <string name="play_err_package_reserved">com.vibebuild-ով սկսվող փաթեթի անունները վերապահված են։ Խնդրում ենք օգտագործել ձերը, օրինակ՝ com.yourname.appname։</string>
+    <string name="play_err_package_example">Google Play-ը չի ընդունում com.example-ով սկսվող փաթեթի անուններ։ Խնդրում ենք օգտագործել ձերը։</string>
+    <string name="play_err_package_locked">Այս հավելվածն արդեն ունի փաթեթի անուն Google Play-ի համար։ Այն հնարավոր չէ փոխել։</string>
+    <string name="play_err_key_invalid">Վերբեռնման բանալին կամ դրա գաղտնաբառը ճիշտ չէ։ Ստուգեք .jks ֆայլը, գաղտնաբառը և բանալու կեղծանունը։</string>
+    <string name="play_err_key_type">Խնդրում ենք կցել ձեր վերբեռնման բանալու ֆայլը (.jks, .keystore կամ .p12)։</string>
+    <string name="play_err_key_size">Այդ ֆայլը վերբեռնման բանալու նման չէ։ Խնդրում ենք կցել ձեր .jks ֆայլը։</string>
+    <string name="play_err_key_missing">Խնդրում ենք կցել ձեր վերբեռնման բանալին։</string>
+    <string name="play_err_password_missing">Խնդրում ենք մուտքագրել բանալու գաղտնաբառը։</string>
+    <string name="play_err_no_host">Նախքան Google Play-ի համար ներբեռնելը մեկ անգամ հրապարակեք կամ նախադիտեք հավելվածը։</string>
+    <string name="play_err_busy">Մեկ այլ Android կառուցում է ընթանում։ Խնդրում ենք նորից փորձել մեկ րոպեից։</string>
+    <string name="play_err_failed">Չհաջողվեց պատրաստել Google Play-ի ներբեռնումը։ Խնդրում ենք նորից փորձել։</string>
+</resources>

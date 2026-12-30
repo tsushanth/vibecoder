@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Οι διαφάνειές σας είναι έτοιμες</string>
+    <string name="slides_start_new">Ξεκινήστε νέα παρουσίαση</string>
+
+    <string name="create_mode_dashboard">Πίνακας ελέγχου</string>
+    <string name="create_dash_hint">Τι πρέπει να δείχνει ο πίνακας ελέγχου; Για παράδειγμα: έσοδα ανά μήνα και ανά περιοχή.</string>
+    <string name="dash_file_attach">Επισύναψη υπολογιστικού φύλλου</string>
+    <string name="dash_file_hint">CSV ή Excel (.xlsx), έως 5 MB και 50.000 γραμμές. Οι γραμμές φυλάσσονται μαζί με τον πίνακα ελέγχου σας· στην ΤΝ στέλνονται μόνο τα ονόματα των στηλών, λίγες ενδεικτικές γραμμές και τα σύνολα.</string>
+    <string name="dash_file_err_missing">Επισυνάψτε πρώτα ένα υπολογιστικό φύλλο.</string>
+    <string name="dash_file_err_type">Επισυνάψτε ένα αρχείο CSV ή Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Το αρχείο είναι πολύ μεγάλο. Επισυνάψτε ένα αρχείο κάτω από 5 MB.</string>
+    <string name="dash_file_err_unreadable">Δεν ήταν δυνατή η ανάγνωση του υπολογιστικού φύλλου. Δοκιμάστε άλλο αρχείο.</string>
+    <string name="dash_file_err_empty">Δεν βρέθηκαν γραμμές. Η πρώτη γραμμή πρέπει να περιέχει τα ονόματα των στηλών.</string>
+    <string name="dash_file_err_too_many_rows">Το αρχείο έχει περισσότερες από 50.000 γραμμές. Επισυνάψτε ένα μικρότερο.</string>
+    <string name="dash_file_err_too_many_columns">Το αρχείο έχει περισσότερες από 50 στήλες. Επισυνάψτε ένα με λιγότερες.</string>
+    <string name="dash_file_err_too_big">Το αρχείο περιέχει πάρα πολλά δεδομένα για εμφάνιση. Επισυνάψτε λιγότερες γραμμές ή στήλες.</string>
+    <string name="dash_file_err_columns_changed">Κανένα από τα γραφήματα δεν ταιριάζει με τις στήλες του νέου αρχείου. Επισυνάψτε ένα αρχείο με τα ίδια ονόματα στηλών.</string>
+    <string name="dash_open">Άνοιγμα πίνακα ελέγχου</string>
+    <string name="dash_replace">Αντικατάσταση δεδομένων</string>
+    <string name="dash_replaced">Τα δεδομένα ενημερώθηκαν από το %1$s. Τα γραφήματα χρησιμοποιούν πλέον τις νέες γραμμές.</string>
+    <string name="dash_err_build">Δεν ήταν δυνατή η δημιουργία του πίνακα ελέγχου. Δοκιμάστε ξανά.</string>
+    <string name="dash_err_change">Δεν ήταν δυνατή η εφαρμογή της αλλαγής στον πίνακα ελέγχου. Δοκιμάστε ξανά.</string>
+    <string name="dash_err_not_dashboard">Αυτό το έργο δεν είναι πίνακας ελέγχου</string>
+    <string name="dash_err_save">Δεν ήταν δυνατή η αποθήκευση των νέων δεδομένων. Δοκιμάστε ξανά.</string>
+
+    <string name="play_button">Λήψη για το Google Play</string>
+    <string name="play_intro">Αποκτήστε ένα πακέτο εφαρμογής (.aab) για μεταφόρτωση στο Google Play Console. Αφήστε ενεργό το Play App Signing όταν δημιουργείτε την εφαρμογή.</string>
+    <string name="play_package_label">Όνομα πακέτου</string>
+    <string name="play_package_hint">Το μόνιμο αναγνωριστικό της εφαρμογής σας στο Google Play, όπως com.yourname.appname. Δεν μπορείτε να το αλλάξετε μετά την πρώτη λήψη.</string>
+    <string name="play_package_locked">Όνομα πακέτου: %1$s</string>
+    <string name="play_first">Πρώτη έκδοση (δημιουργούμε για εσάς ένα νέο κλειδί μεταφόρτωσης)</string>
+    <string name="play_update">Ενημέρωση (επισυνάψτε το κλειδί μεταφόρτωσής σας)</string>
+    <string name="play_first_hint">Η λήψη περιλαμβάνει το κλειδί μεταφόρτωσης και τον κωδικό του. Φυλάξτε τα με ασφάλεια: το VibeBuild δεν κρατά αντίγραφο και θα τα χρειάζεστε σε κάθε ενημέρωση.</string>
+    <string name="play_key_label">Κλειδί μεταφόρτωσης (.jks)</string>
+    <string name="play_password_label">Κωδικός κλειδιού</string>
+    <string name="play_alias_label">Ψευδώνυμο κλειδιού</string>
+    <string name="play_key_hint">Το κλειδί σας χρησιμοποιείται μόνο για αυτή τη λήψη. Δεν αποθηκεύεται.</string>
+    <string name="play_download">Λήψη</string>
+    <string name="play_building">Δημιουργία... μπορεί να διαρκέσει μερικά λεπτά.</string>
+    <string name="play_cancel">Ακύρωση</string>
+    <string name="play_done_first">Η λήψη ολοκληρώθηκε. Αποσυμπιέστε το, φυλάξτε το upload-key.jks και τον κωδικό από το README.txt σε ασφαλές μέρος και, στη συνέχεια, μεταφορτώστε το app-release.aab στο Play Console.</string>
+    <string name="play_done_update">Η λήψη ολοκληρώθηκε. Μεταφορτώστε το app-release.aab στο Play Console ως νέα έκδοση.</string>
+    <string name="play_err_package_format">Χρησιμοποιήστε όνομα πακέτου όπως com.yourname.appname: πεζά γράμματα, ψηφία και κάτω παύλες, τουλάχιστον δύο μέρη χωρισμένα με τελείες.</string>
+    <string name="play_err_package_reserved">Τα ονόματα πακέτων που ξεκινούν με com.vibebuild είναι δεσμευμένα. Χρησιμοποιήστε δικό σας, όπως com.yourname.appname.</string>
+    <string name="play_err_package_example">Το Google Play δεν δέχεται ονόματα πακέτων που ξεκινούν με com.example. Χρησιμοποιήστε δικό σας.</string>
+    <string name="play_err_package_locked">Αυτή η εφαρμογή έχει ήδη όνομα πακέτου για το Google Play. Δεν μπορεί να αλλάξει.</string>
+    <string name="play_err_key_invalid">Το κλειδί μεταφόρτωσης ή ο κωδικός του δεν είναι σωστά. Ελέγξτε το αρχείο .jks, τον κωδικό και το ψευδώνυμο κλειδιού.</string>
+    <string name="play_err_key_type">Επισυνάψτε το αρχείο του κλειδιού μεταφόρτωσης (.jks, .keystore ή .p12).</string>
+    <string name="play_err_key_size">Αυτό το αρχείο δεν μοιάζει με κλειδί μεταφόρτωσης. Επισυνάψτε το αρχείο .jks σας.</string>
+    <string name="play_err_key_missing">Επισυνάψτε το κλειδί μεταφόρτωσής σας.</string>
+    <string name="play_err_password_missing">Εισαγάγετε τον κωδικό του κλειδιού.</string>
+    <string name="play_err_no_host">Δημοσιεύστε ή κάντε προεπισκόπηση της εφαρμογής μία φορά πριν από τη λήψη για το Google Play.</string>
+    <string name="play_err_busy">Εκτελείται ήδη άλλη δημιουργία Android. Δοκιμάστε ξανά σε ένα λεπτό.</string>
+    <string name="play_err_failed">Δεν ήταν δυνατή η δημιουργία της λήψης για το Google Play. Δοκιμάστε ξανά.</string>
+</resources>

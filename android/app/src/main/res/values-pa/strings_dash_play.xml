@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">ਤੁਹਾਡੀਆਂ ਸਲਾਈਡਾਂ ਤਿਆਰ ਹਨ</string>
+    <string name="slides_start_new">ਨਵਾਂ ਸਲਾਈਡ ਡੈੱਕ ਸ਼ੁਰੂ ਕਰੋ</string>
+
+    <string name="create_mode_dashboard">ਡੈਸ਼ਬੋਰਡ</string>
+    <string name="create_dash_hint">ਡੈਸ਼ਬੋਰਡ ਕੀ ਦਿਖਾਵੇ? ਉਦਾਹਰਨ ਲਈ: ਮਹੀਨੇ ਅਤੇ ਖੇਤਰ ਮੁਤਾਬਕ ਆਮਦਨ।</string>
+    <string name="dash_file_attach">ਸਪ੍ਰੈਡਸ਼ੀਟ ਨੱਥੀ ਕਰੋ</string>
+    <string name="dash_file_hint">CSV ਜਾਂ Excel (.xlsx), 5 MB ਅਤੇ 50,000 ਕਤਾਰਾਂ ਤੱਕ। ਕਤਾਰਾਂ ਤੁਹਾਡੇ ਡੈਸ਼ਬੋਰਡ ਨਾਲ ਰੱਖੀਆਂ ਜਾਂਦੀਆਂ ਹਨ; AI ਨੂੰ ਸਿਰਫ਼ ਕਾਲਮਾਂ ਦੇ ਨਾਮ, ਕੁਝ ਨਮੂਨਾ ਕਤਾਰਾਂ ਅਤੇ ਕੁੱਲ ਜੋੜ ਭੇਜੇ ਜਾਂਦੇ ਹਨ।</string>
+    <string name="dash_file_err_missing">ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ ਸਪ੍ਰੈਡਸ਼ੀਟ ਨੱਥੀ ਕਰੋ।</string>
+    <string name="dash_file_err_type">ਕਿਰਪਾ ਕਰਕੇ CSV ਜਾਂ Excel (.xlsx) ਫ਼ਾਈਲ ਨੱਥੀ ਕਰੋ।</string>
+    <string name="dash_file_err_too_large">ਇਹ ਫ਼ਾਈਲ ਬਹੁਤ ਵੱਡੀ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ 5 MB ਤੋਂ ਛੋਟੀ ਫ਼ਾਈਲ ਨੱਥੀ ਕਰੋ।</string>
+    <string name="dash_file_err_unreadable">ਸਪ੍ਰੈਡਸ਼ੀਟ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਫ਼ਾਈਲ ਅਜ਼ਮਾਓ।</string>
+    <string name="dash_file_err_empty">ਕੋਈ ਕਤਾਰ ਨਹੀਂ ਮਿਲੀ। ਪਹਿਲੀ ਕਤਾਰ ਵਿੱਚ ਕਾਲਮਾਂ ਦੇ ਨਾਮ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ।</string>
+    <string name="dash_file_err_too_many_rows">ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ 50,000 ਤੋਂ ਵੱਧ ਕਤਾਰਾਂ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਛੋਟੀ ਫ਼ਾਈਲ ਨੱਥੀ ਕਰੋ।</string>
+    <string name="dash_file_err_too_many_columns">ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ 50 ਤੋਂ ਵੱਧ ਕਾਲਮ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਘੱਟ ਕਾਲਮਾਂ ਵਾਲੀ ਫ਼ਾਈਲ ਨੱਥੀ ਕਰੋ।</string>
+    <string name="dash_file_err_too_big">ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ ਦਿਖਾਉਣ ਲਈ ਬਹੁਤ ਜ਼ਿਆਦਾ ਡਾਟਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਘੱਟ ਕਤਾਰਾਂ ਜਾਂ ਕਾਲਮ ਨੱਥੀ ਕਰੋ।</string>
+    <string name="dash_file_err_columns_changed">ਕੋਈ ਵੀ ਚਾਰਟ ਨਵੀਂ ਫ਼ਾਈਲ ਦੇ ਕਾਲਮਾਂ ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ। ਕਿਰਪਾ ਕਰਕੇ ਉਹੀ ਕਾਲਮ ਨਾਮਾਂ ਵਾਲੀ ਫ਼ਾਈਲ ਨੱਥੀ ਕਰੋ।</string>
+    <string name="dash_open">ਡੈਸ਼ਬੋਰਡ ਖੋਲ੍ਹੋ</string>
+    <string name="dash_replace">ਡਾਟਾ ਬਦਲੋ</string>
+    <string name="dash_replaced">%1$s ਤੋਂ ਡਾਟਾ ਅੱਪਡੇਟ ਹੋ ਗਿਆ। ਚਾਰਟ ਹੁਣ ਨਵੀਆਂ ਕਤਾਰਾਂ ਵਰਤਦੇ ਹਨ।</string>
+    <string name="dash_err_build">ਡੈਸ਼ਬੋਰਡ ਨਹੀਂ ਬਣਾਇਆ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="dash_err_change">ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਬਦਲਾਅ ਲਾਗੂ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="dash_err_not_dashboard">ਇਹ ਪ੍ਰੋਜੈਕਟ ਡੈਸ਼ਬੋਰਡ ਨਹੀਂ ਹੈ</string>
+    <string name="dash_err_save">ਨਵਾਂ ਡਾਟਾ ਸੇਵ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+
+    <string name="play_button">Google Play ਲਈ ਡਾਊਨਲੋਡ ਕਰੋ</string>
+    <string name="play_intro">Google Play Console ਉੱਤੇ ਅੱਪਲੋਡ ਕਰਨ ਲਈ ਐਪ ਬੰਡਲ (.aab) ਲਓ। ਐਪ ਬਣਾਉਂਦੇ ਸਮੇਂ Play App Signing ਚਾਲੂ ਰੱਖੋ।</string>
+    <string name="play_package_label">ਪੈਕੇਜ ਨਾਮ</string>
+    <string name="play_package_hint">Google Play ਉੱਤੇ ਤੁਹਾਡੀ ਐਪ ਦੀ ਪੱਕੀ ID, ਜਿਵੇਂ com.yourname.appname। ਪਹਿਲੇ ਡਾਊਨਲੋਡ ਤੋਂ ਬਾਅਦ ਤੁਸੀਂ ਇਸਨੂੰ ਬਦਲ ਨਹੀਂ ਸਕਦੇ।</string>
+    <string name="play_package_locked">ਪੈਕੇਜ ਨਾਮ: %1$s</string>
+    <string name="play_first">ਪਹਿਲੀ ਰਿਲੀਜ਼ (ਅਸੀਂ ਤੁਹਾਡੇ ਲਈ ਨਵੀਂ ਅੱਪਲੋਡ ਕੁੰਜੀ ਬਣਾਉਂਦੇ ਹਾਂ)</string>
+    <string name="play_update">ਅੱਪਡੇਟ (ਆਪਣੀ ਅੱਪਲੋਡ ਕੁੰਜੀ ਨੱਥੀ ਕਰੋ)</string>
+    <string name="play_first_hint">ਡਾਊਨਲੋਡ ਵਿੱਚ ਤੁਹਾਡੀ ਅੱਪਲੋਡ ਕੁੰਜੀ ਅਤੇ ਉਸਦਾ ਪਾਸਵਰਡ ਸ਼ਾਮਲ ਹੈ। ਇਹਨਾਂ ਨੂੰ ਸੁਰੱਖਿਅਤ ਰੱਖੋ: VibeBuild ਕੋਈ ਕਾਪੀ ਨਹੀਂ ਰੱਖਦਾ, ਅਤੇ ਹਰ ਅੱਪਡੇਟ ਲਈ ਤੁਹਾਨੂੰ ਇਹਨਾਂ ਦੀ ਲੋੜ ਪਵੇਗੀ।</string>
+    <string name="play_key_label">ਅੱਪਲੋਡ ਕੁੰਜੀ (.jks)</string>
+    <string name="play_password_label">ਕੁੰਜੀ ਪਾਸਵਰਡ</string>
+    <string name="play_alias_label">ਕੁੰਜੀ ਉਪਨਾਮ</string>
+    <string name="play_key_hint">ਤੁਹਾਡੀ ਕੁੰਜੀ ਸਿਰਫ਼ ਇਸ ਡਾਊਨਲੋਡ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। ਇਹ ਸੇਵ ਨਹੀਂ ਕੀਤੀ ਜਾਂਦੀ।</string>
+    <string name="play_download">ਡਾਊਨਲੋਡ ਕਰੋ</string>
+    <string name="play_building">ਬਣ ਰਿਹਾ ਹੈ... ਇਸ ਵਿੱਚ ਕੁਝ ਮਿੰਟ ਲੱਗ ਸਕਦੇ ਹਨ।</string>
+    <string name="play_cancel">ਰੱਦ ਕਰੋ</string>
+    <string name="play_done_first">ਡਾਊਨਲੋਡ ਹੋ ਗਿਆ। ਇਸਨੂੰ ਅਨਜ਼ਿੱਪ ਕਰੋ, upload-key.jks ਅਤੇ README.txt ਵਿਚਲਾ ਪਾਸਵਰਡ ਕਿਸੇ ਸੁਰੱਖਿਅਤ ਥਾਂ ਰੱਖੋ, ਫਿਰ app-release.aab ਨੂੰ Play Console ਉੱਤੇ ਅੱਪਲੋਡ ਕਰੋ।</string>
+    <string name="play_done_update">ਡਾਊਨਲੋਡ ਹੋ ਗਿਆ। app-release.aab ਨੂੰ ਨਵੀਂ ਰਿਲੀਜ਼ ਵਜੋਂ Play Console ਉੱਤੇ ਅੱਪਲੋਡ ਕਰੋ।</string>
+    <string name="play_err_package_format">com.yourname.appname ਵਰਗਾ ਪੈਕੇਜ ਨਾਮ ਵਰਤੋ: ਛੋਟੇ ਅੱਖਰ, ਅੰਕ ਅਤੇ ਅੰਡਰਸਕੋਰ, ਬਿੰਦੂਆਂ ਨਾਲ ਵੱਖ ਕੀਤੇ ਘੱਟੋ-ਘੱਟ ਦੋ ਹਿੱਸੇ।</string>
+    <string name="play_err_package_reserved">com.vibebuild ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੇ ਪੈਕੇਜ ਨਾਮ ਰਾਖਵੇਂ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਨਾਮ ਵਰਤੋ, ਜਿਵੇਂ com.yourname.appname।</string>
+    <string name="play_err_package_example">Google Play com.example ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੇ ਪੈਕੇਜ ਨਾਮ ਸਵੀਕਾਰ ਨਹੀਂ ਕਰਦਾ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਨਾਮ ਵਰਤੋ।</string>
+    <string name="play_err_package_locked">ਇਸ ਐਪ ਦਾ Google Play ਲਈ ਪਹਿਲਾਂ ਹੀ ਇੱਕ ਪੈਕੇਜ ਨਾਮ ਹੈ। ਇਸਨੂੰ ਬਦਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।</string>
+    <string name="play_err_key_invalid">ਅੱਪਲੋਡ ਕੁੰਜੀ ਜਾਂ ਉਸਦਾ ਪਾਸਵਰਡ ਸਹੀ ਨਹੀਂ ਹੈ। .jks ਫ਼ਾਈਲ, ਪਾਸਵਰਡ ਅਤੇ ਕੁੰਜੀ ਉਪਨਾਮ ਦੀ ਜਾਂਚ ਕਰੋ।</string>
+    <string name="play_err_key_type">ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਅੱਪਲੋਡ ਕੁੰਜੀ ਫ਼ਾਈਲ (.jks, .keystore ਜਾਂ .p12) ਨੱਥੀ ਕਰੋ।</string>
+    <string name="play_err_key_size">ਇਹ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕੁੰਜੀ ਵਰਗੀ ਨਹੀਂ ਲੱਗਦੀ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ .jks ਫ਼ਾਈਲ ਨੱਥੀ ਕਰੋ।</string>
+    <string name="play_err_key_missing">ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਅੱਪਲੋਡ ਕੁੰਜੀ ਨੱਥੀ ਕਰੋ।</string>
+    <string name="play_err_password_missing">ਕਿਰਪਾ ਕਰਕੇ ਕੁੰਜੀ ਪਾਸਵਰਡ ਦਾਖਲ ਕਰੋ।</string>
+    <string name="play_err_no_host">Google Play ਲਈ ਡਾਊਨਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਐਪ ਨੂੰ ਇੱਕ ਵਾਰ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ ਜਾਂ ਉਸਦੀ ਝਲਕ ਦੇਖੋ।</string>
+    <string name="play_err_busy">ਇੱਕ ਹੋਰ Android ਬਿਲਡ ਚੱਲ ਰਿਹਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="play_err_failed">Google Play ਡਾਊਨਲੋਡ ਨਹੀਂ ਬਣਾਇਆ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+</resources>

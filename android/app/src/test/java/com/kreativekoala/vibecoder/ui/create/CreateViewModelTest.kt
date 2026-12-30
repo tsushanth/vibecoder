@@ -1137,6 +1137,53 @@ class CreateViewModelTest {
         assertNull(vm.uiState.value.sourceDoc)
     }
 
+    // ---------- dashboard from a spreadsheet (server mode dataDash) ----------
+
+    @Test fun dashboard_pick_is_ignored_while_the_mode_is_off() = runTest {
+        coEvery { modes.refresh() } returns com.kreativekoala.vibecoder.data.repository.Modes(slides = true)
+        val vm = vm(); vm.refreshModes(); advanceUntilIdle()
+        vm.setDashMode(true)
+        assertFalse(vm.uiState.value.dashMode)
+    }
+
+    @Test fun dashboard_without_a_spreadsheet_says_so_and_sends_nothing() = runTest {
+        coEvery { modes.refresh() } returns com.kreativekoala.vibecoder.data.repository.Modes(dataDash = true)
+        val vm = vm(); vm.refreshModes(); advanceUntilIdle()
+        vm.setDashMode(true)
+        vm.updatePrompt("revenue by month"); vm.startGeneration(); advanceUntilIdle()
+        assertEquals("res:${com.kreativekoala.vibecoder.R.string.dash_file_err_missing}", vm.uiState.value.errorMessage)
+        assertEquals(ChatStage.Idle, vm.uiState.value.chatStage)
+        verify(exactly = 0) { projects.generate(any(), any(), any(), any(), any(), any(), any(), any()) }
+    }
+
+    @Test fun dashboard_builds_from_the_spreadsheet_without_an_outline() = runTest {
+        coEvery { modes.refresh() } returns com.kreativekoala.vibecoder.data.repository.Modes(slides = true, dataDash = true)
+        every { projects.generate(any(), any(), any(), any(), any(), any(), any(), any()) } returns flow { emit(SseEvent.Queued("p1")); awaitCancellation() }
+        val vm = vm(); vm.refreshModes(); advanceUntilIdle()
+        vm.setSlidesMode(true); vm.setDashMode(true)
+        assertFalse(vm.uiState.value.slidesMode) // one pick at a time
+        val file = com.kreativekoala.vibecoder.data.model.DataFile("sales.csv", "YSxiCjEsMgo=")
+        vm.setDataFileForTest(file)
+        vm.updatePrompt("Show revenue by month and by region, with the best region highlighted at the top of the page"); vm.startGeneration(); runCurrent()
+        coVerify(exactly = 0) { projects.planAttempt(any(), any()) } // a long prompt, still no app outline
+        verify { projects.generate(any(), any(), any(), any(), any(), "dashboard", null, file) }
+        assertTrue(vm.uiState.value.chatDash)
+        assertNull(vm.uiState.value.dataFile)
+        vm.cancelGeneration()
+        assertTrue(vm.uiState.value.dashMode) // Edit puts the pick and the file back
+        assertEquals(file, vm.uiState.value.dataFile)
+    }
+
+    @Test fun dashboard_mode_switched_off_later_drops_the_pick_and_file() = runTest {
+        coEvery { modes.refresh() } returns com.kreativekoala.vibecoder.data.repository.Modes(dataDash = true)
+        val vm = vm(); vm.refreshModes(); advanceUntilIdle()
+        vm.setDashMode(true); vm.setDataFileForTest(com.kreativekoala.vibecoder.data.model.DataFile("a.csv", "YQ=="))
+        coEvery { modes.refresh() } returns com.kreativekoala.vibecoder.data.repository.Modes.OFF
+        vm.refreshModes(); advanceUntilIdle()
+        assertFalse(vm.uiState.value.dashMode)
+        assertNull(vm.uiState.value.dataFile)
+    }
+
     // ---------- taps that cannot go through say so (owner rule 2026-12-29) ----------
 
     @Test fun publish_answered_without_a_link_says_it_did_not_publish() = runTest {

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">আপনার স্লাইড তৈরি</string>
+    <string name="slides_start_new">নতুন স্লাইড ডেক শুরু করুন</string>
+
+    <string name="create_mode_dashboard">ড্যাশবোর্ড</string>
+    <string name="create_dash_hint">ড্যাশবোর্ডে কী দেখানো উচিত? যেমন: মাস ও অঞ্চল অনুযায়ী আয়।</string>
+    <string name="dash_file_attach">একটি স্প্রেডশিট সংযুক্ত করুন</string>
+    <string name="dash_file_hint">CSV বা Excel (.xlsx), সর্বোচ্চ 5 MB এবং 50,000 সারি। সারিগুলি আপনার ড্যাশবোর্ডের সাথে রাখা হয়; AI-তে শুধু কলামের নাম, কয়েকটি নমুনা সারি এবং মোট পাঠানো হয়।</string>
+    <string name="dash_file_err_missing">প্রথমে একটি স্প্রেডশিট সংযুক্ত করুন।</string>
+    <string name="dash_file_err_type">একটি CSV বা Excel (.xlsx) ফাইল সংযুক্ত করুন।</string>
+    <string name="dash_file_err_too_large">ফাইলটি খুব বড়। 5 MB-এর কম একটি ফাইল সংযুক্ত করুন।</string>
+    <string name="dash_file_err_unreadable">স্প্রেডশিটটি পড়া যায়নি। অন্য একটি ফাইল চেষ্টা করুন।</string>
+    <string name="dash_file_err_empty">কোনো সারি পাওয়া যায়নি। প্রথম সারিতে কলামের নাম থাকা উচিত।</string>
+    <string name="dash_file_err_too_many_rows">ফাইলটিতে 50,000-এর বেশি সারি আছে। একটি ছোট ফাইল সংযুক্ত করুন।</string>
+    <string name="dash_file_err_too_many_columns">ফাইলটিতে 50-এর বেশি কলাম আছে। কম কলামের একটি ফাইল সংযুক্ত করুন।</string>
+    <string name="dash_file_err_too_big">ফাইলটিতে দেখানোর জন্য অনেক বেশি ডেটা আছে। কম সারি বা কলাম সংযুক্ত করুন।</string>
+    <string name="dash_file_err_columns_changed">কোনো চার্টই নতুন ফাইলের কলামের সাথে মেলে না। একই কলামের নামসহ একটি ফাইল সংযুক্ত করুন।</string>
+    <string name="dash_open">ড্যাশবোর্ড খুলুন</string>
+    <string name="dash_replace">ডেটা বদলান</string>
+    <string name="dash_replaced">%1$s থেকে ডেটা আপডেট হয়েছে। চার্টগুলি এখন নতুন সারি ব্যবহার করছে।</string>
+    <string name="dash_err_build">ড্যাশবোর্ড তৈরি করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="dash_err_change">ড্যাশবোর্ডে পরিবর্তনটি প্রয়োগ করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="dash_err_not_dashboard">এই প্রজেক্টটি ড্যাশবোর্ড নয়</string>
+    <string name="dash_err_save">নতুন ডেটা সেভ করা যায়নি। আবার চেষ্টা করুন।</string>
+
+    <string name="play_button">Google Play-এর জন্য ডাউনলোড করুন</string>
+    <string name="play_intro">Google Play Console-এ আপলোড করার জন্য একটি অ্যাপ বান্ডেল (.aab) নিন। অ্যাপ তৈরি করার সময় Play App Signing চালু রাখুন।</string>
+    <string name="play_package_label">প্যাকেজের নাম</string>
+    <string name="play_package_hint">Google Play-তে আপনার অ্যাপের স্থায়ী ID, যেমন com.yourname.appname। প্রথম ডাউনলোডের পরে এটি বদলাতে পারবেন না।</string>
+    <string name="play_package_locked">প্যাকেজের নাম: %1$s</string>
+    <string name="play_first">প্রথম রিলিজ (আমরা আপনার জন্য একটি নতুন আপলোড কী তৈরি করব)</string>
+    <string name="play_update">আপডেট (আপনার আপলোড কী সংযুক্ত করুন)</string>
+    <string name="play_first_hint">ডাউনলোডে আপনার আপলোড কী এবং তার পাসওয়ার্ড আছে। এগুলি নিরাপদে রাখুন: VibeBuild কোনো কপি রাখে না, এবং প্রতিটি আপডেটের জন্য এগুলি আপনার লাগবে।</string>
+    <string name="play_key_label">আপলোড কী (.jks)</string>
+    <string name="play_password_label">কী-এর পাসওয়ার্ড</string>
+    <string name="play_alias_label">কী-এর উপনাম</string>
+    <string name="play_key_hint">আপনার কী শুধু এই ডাউনলোডের জন্য ব্যবহার করা হয়। এটি সেভ করা হয় না।</string>
+    <string name="play_download">ডাউনলোড করুন</string>
+    <string name="play_building">তৈরি হচ্ছে... এতে কয়েক মিনিট লাগতে পারে।</string>
+    <string name="play_cancel">বাতিল</string>
+    <string name="play_done_first">ডাউনলোড হয়েছে। আনজিপ করুন, upload-key.jks এবং README.txt-এর পাসওয়ার্ড নিরাপদ জায়গায় রাখুন, তারপর app-release.aab Play Console-এ আপলোড করুন।</string>
+    <string name="play_done_update">ডাউনলোড হয়েছে। app-release.aab নতুন রিলিজ হিসেবে Play Console-এ আপলোড করুন।</string>
+    <string name="play_err_package_format">com.yourname.appname-এর মতো একটি প্যাকেজের নাম ব্যবহার করুন: ছোট হাতের অক্ষর, সংখ্যা এবং আন্ডারস্কোর, বিন্দু দিয়ে আলাদা অন্তত দুটি অংশ।</string>
+    <string name="play_err_package_reserved">com.vibebuild দিয়ে শুরু হওয়া প্যাকেজের নাম সংরক্ষিত। নিজের নাম ব্যবহার করুন, যেমন com.yourname.appname।</string>
+    <string name="play_err_package_example">Google Play com.example দিয়ে শুরু হওয়া প্যাকেজের নাম গ্রহণ করে না। নিজের নাম ব্যবহার করুন।</string>
+    <string name="play_err_package_locked">এই অ্যাপের ইতিমধ্যে Google Play-এর জন্য একটি প্যাকেজের নাম আছে। এটি বদলানো যাবে না।</string>
+    <string name="play_err_key_invalid">আপলোড কী বা তার পাসওয়ার্ড সঠিক নয়। .jks ফাইল, পাসওয়ার্ড এবং কী-এর উপনাম পরীক্ষা করুন।</string>
+    <string name="play_err_key_type">আপনার আপলোড কী ফাইল সংযুক্ত করুন (.jks, .keystore বা .p12)।</string>
+    <string name="play_err_key_size">ফাইলটি আপলোড কী বলে মনে হচ্ছে না। আপনার .jks ফাইল সংযুক্ত করুন।</string>
+    <string name="play_err_key_missing">আপনার আপলোড কী সংযুক্ত করুন।</string>
+    <string name="play_err_password_missing">কী-এর পাসওয়ার্ড লিখুন।</string>
+    <string name="play_err_no_host">Google Play-এর জন্য ডাউনলোড করার আগে অ্যাপটি একবার প্রকাশ বা প্রিভিউ করুন।</string>
+    <string name="play_err_busy">আরেকটি Android বিল্ড চলছে। এক মিনিট পরে আবার চেষ্টা করুন।</string>
+    <string name="play_err_failed">Google Play ডাউনলোড তৈরি করা যায়নি। আবার চেষ্টা করুন।</string>
+</resources>

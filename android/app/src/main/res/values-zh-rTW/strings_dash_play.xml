@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">你的簡報已準備就緒</string>
+    <string name="slides_start_new">開始新簡報</string>
+
+    <string name="create_mode_dashboard">資訊主頁</string>
+    <string name="create_dash_hint">資訊主頁要顯示什麼？例如：依月份和地區區分的營收。</string>
+    <string name="dash_file_attach">附加試算表</string>
+    <string name="dash_file_hint">CSV 或 Excel (.xlsx)，上限 5 MB、50,000 列。資料列會與你的資訊主頁一起保存；只有欄名、幾列範例資料和總計會傳送給 AI。</string>
+    <string name="dash_file_err_missing">請先附加試算表。</string>
+    <string name="dash_file_err_type">請附加 CSV 或 Excel (.xlsx) 檔案。</string>
+    <string name="dash_file_err_too_large">這個檔案太大了，請附加小於 5 MB 的檔案。</string>
+    <string name="dash_file_err_unreadable">無法讀取這份試算表，請試試其他檔案。</string>
+    <string name="dash_file_err_empty">找不到任何資料列。第一列應為欄名。</string>
+    <string name="dash_file_err_too_many_rows">這個檔案超過 50,000 列，請附加較小的檔案。</string>
+    <string name="dash_file_err_too_many_columns">這個檔案超過 50 欄，請附加欄數較少的檔案。</string>
+    <string name="dash_file_err_too_big">這個檔案的資料太多，無法顯示。請附加列數或欄數較少的檔案。</string>
+    <string name="dash_file_err_columns_changed">沒有任何圖表符合新檔案的欄位。請附加欄名相同的檔案。</string>
+    <string name="dash_open">開啟資訊主頁</string>
+    <string name="dash_replace">取代資料</string>
+    <string name="dash_replaced">已使用 %1$s 更新資料。圖表現在會使用新的資料列。</string>
+    <string name="dash_err_build">無法製作資訊主頁，請再試一次。</string>
+    <string name="dash_err_change">無法將變更套用到資訊主頁，請再試一次。</string>
+    <string name="dash_err_not_dashboard">這個專案不是資訊主頁</string>
+    <string name="dash_err_save">無法儲存新資料，請再試一次。</string>
+
+    <string name="play_button">下載 Google Play 版本</string>
+    <string name="play_intro">取得可上傳至 Google Play Console 的應用程式套件 (.aab)。建立應用程式時，請保持開啟 Play App Signing。</string>
+    <string name="play_package_label">套件名稱</string>
+    <string name="play_package_hint">你的應用程式在 Google Play 上的永久 ID，例如 com.yourname.appname。首次下載後就無法變更。</string>
+    <string name="play_package_locked">套件名稱：%1$s</string>
+    <string name="play_first">首次發布（我們會為你建立新的上傳金鑰）</string>
+    <string name="play_update">更新（附加你的上傳金鑰）</string>
+    <string name="play_first_hint">下載內容包含你的上傳金鑰及其密碼。請妥善保管：VibeBuild 不會保留副本，而每次更新都需要用到它們。</string>
+    <string name="play_key_label">上傳金鑰 (.jks)</string>
+    <string name="play_password_label">金鑰密碼</string>
+    <string name="play_alias_label">金鑰別名</string>
+    <string name="play_key_hint">你的金鑰只會用於這次下載，不會被儲存。</string>
+    <string name="play_download">下載</string>
+    <string name="play_building">正在建置…可能需要幾分鐘。</string>
+    <string name="play_cancel">取消</string>
+    <string name="play_done_first">已下載。請解壓縮，將 upload-key.jks 和 README.txt 中的密碼存放在安全的地方，然後將 app-release.aab 上傳至 Play Console。</string>
+    <string name="play_done_update">已下載。請將 app-release.aab 作為新版本上傳至 Play Console。</string>
+    <string name="play_err_package_format">請使用類似 com.yourname.appname 的套件名稱：小寫字母、數字和底線，至少兩個部分，以點分隔。</string>
+    <string name="play_err_package_reserved">以 com.vibebuild 開頭的套件名稱已保留。請使用你自己的名稱，例如 com.yourname.appname。</string>
+    <string name="play_err_package_example">Google Play 不接受以 com.example 開頭的套件名稱。請使用你自己的名稱。</string>
+    <string name="play_err_package_locked">這個應用程式已有 Google Play 套件名稱，無法變更。</string>
+    <string name="play_err_key_invalid">上傳金鑰或其密碼不正確。請檢查 .jks 檔案、密碼和金鑰別名。</string>
+    <string name="play_err_key_type">請附加你的上傳金鑰檔案（.jks、.keystore 或 .p12）。</string>
+    <string name="play_err_key_size">這個檔案看起來不是上傳金鑰。請附加你的 .jks 檔案。</string>
+    <string name="play_err_key_missing">請附加你的上傳金鑰。</string>
+    <string name="play_err_password_missing">請輸入金鑰密碼。</string>
+    <string name="play_err_no_host">請先發布或預覽應用程式一次，再下載 Google Play 版本。</string>
+    <string name="play_err_busy">另一個 Android 建置正在執行，請過一分鐘後再試。</string>
+    <string name="play_err_failed">無法製作 Google Play 下載檔案，請再試一次。</string>
+</resources>

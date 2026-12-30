@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Deine Folien sind fertig</string>
+    <string name="slides_start_new">Neue Präsentation beginnen</string>
+
+    <string name="create_mode_dashboard">Dashboard</string>
+    <string name="create_dash_hint">Was soll das Dashboard zeigen? Zum Beispiel: Umsatz nach Monat und nach Region.</string>
+    <string name="dash_file_attach">Tabelle anhängen</string>
+    <string name="dash_file_hint">CSV oder Excel (.xlsx), bis zu 5 MB und 50.000 Zeilen. Die Zeilen werden mit deinem Dashboard gespeichert; an die KI gehen nur die Spaltennamen, einige Beispielzeilen und Summen.</string>
+    <string name="dash_file_err_missing">Bitte hänge zuerst eine Tabelle an.</string>
+    <string name="dash_file_err_type">Bitte hänge eine CSV- oder Excel-Datei (.xlsx) an.</string>
+    <string name="dash_file_err_too_large">Diese Datei ist zu groß. Bitte hänge eine Datei unter 5 MB an.</string>
+    <string name="dash_file_err_unreadable">Die Tabelle konnte nicht gelesen werden. Bitte versuche eine andere Datei.</string>
+    <string name="dash_file_err_empty">Es wurden keine Zeilen gefunden. Die erste Zeile sollte die Spaltennamen enthalten.</string>
+    <string name="dash_file_err_too_many_rows">Diese Datei hat mehr als 50.000 Zeilen. Bitte hänge eine kleinere an.</string>
+    <string name="dash_file_err_too_many_columns">Diese Datei hat mehr als 50 Spalten. Bitte hänge eine mit weniger Spalten an.</string>
+    <string name="dash_file_err_too_big">Diese Datei enthält zu viele Daten für die Anzeige. Bitte hänge weniger Zeilen oder Spalten an.</string>
+    <string name="dash_file_err_columns_changed">Keines der Diagramme passt zu den Spalten der neuen Datei. Bitte hänge eine Datei mit denselben Spaltennamen an.</string>
+    <string name="dash_open">Dashboard öffnen</string>
+    <string name="dash_replace">Daten ersetzen</string>
+    <string name="dash_replaced">Daten aus %1$s aktualisiert. Die Diagramme verwenden jetzt die neuen Zeilen.</string>
+    <string name="dash_err_build">Das Dashboard konnte nicht erstellt werden. Bitte versuche es noch einmal.</string>
+    <string name="dash_err_change">Die Änderung konnte nicht auf das Dashboard angewendet werden. Bitte versuche es noch einmal.</string>
+    <string name="dash_err_not_dashboard">Dieses Projekt ist kein Dashboard</string>
+    <string name="dash_err_save">Die neuen Daten konnten nicht gespeichert werden. Bitte versuche es noch einmal.</string>
+
+    <string name="play_button">Für Google Play herunterladen</string>
+    <string name="play_intro">Lade ein App-Bundle (.aab) herunter, das du in die Google Play Console hochladen kannst. Lass Play App Signing aktiviert, wenn du die App erstellst.</string>
+    <string name="play_package_label">Paketname</string>
+    <string name="play_package_hint">Die dauerhafte ID deiner App bei Google Play, zum Beispiel com.yourname.appname. Nach dem ersten Download kannst du sie nicht mehr ändern.</string>
+    <string name="play_package_locked">Paketname: %1$s</string>
+    <string name="play_first">Erste Veröffentlichung (wir erstellen einen neuen Upload-Schlüssel für dich)</string>
+    <string name="play_update">Update (hänge deinen Upload-Schlüssel an)</string>
+    <string name="play_first_hint">Der Download enthält deinen Upload-Schlüssel und sein Passwort. Bewahre beides sicher auf: VibeBuild behält keine Kopie, und du brauchst sie für jedes Update.</string>
+    <string name="play_key_label">Upload-Schlüssel (.jks)</string>
+    <string name="play_password_label">Schlüsselpasswort</string>
+    <string name="play_alias_label">Schlüsselalias</string>
+    <string name="play_key_hint">Dein Schlüssel wird nur für diesen Download verwendet. Er wird nicht gespeichert.</string>
+    <string name="play_download">Herunterladen</string>
+    <string name="play_building">Wird erstellt... das kann ein paar Minuten dauern.</string>
+    <string name="play_cancel">Abbrechen</string>
+    <string name="play_done_first">Heruntergeladen. Entpacke die Datei, bewahre upload-key.jks und das Passwort aus README.txt sicher auf und lade dann app-release.aab in die Play Console hoch.</string>
+    <string name="play_done_update">Heruntergeladen. Lade app-release.aab als neue Version in die Play Console hoch.</string>
+    <string name="play_err_package_format">Verwende einen Paketnamen wie com.yourname.appname: Kleinbuchstaben, Ziffern und Unterstriche, mindestens zwei durch Punkte getrennte Teile.</string>
+    <string name="play_err_package_reserved">Paketnamen, die mit com.vibebuild beginnen, sind reserviert. Bitte verwende deinen eigenen, zum Beispiel com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play akzeptiert keine Paketnamen, die mit com.example beginnen. Bitte verwende deinen eigenen.</string>
+    <string name="play_err_package_locked">Diese App hat bereits einen Paketnamen für Google Play. Er kann nicht geändert werden.</string>
+    <string name="play_err_key_invalid">Der Upload-Schlüssel oder sein Passwort ist nicht korrekt. Prüfe die .jks-Datei, das Passwort und den Schlüsselalias.</string>
+    <string name="play_err_key_type">Bitte hänge deine Upload-Schlüsseldatei an (.jks, .keystore oder .p12).</string>
+    <string name="play_err_key_size">Diese Datei sieht nicht wie ein Upload-Schlüssel aus. Bitte hänge deine .jks-Datei an.</string>
+    <string name="play_err_key_missing">Bitte hänge deinen Upload-Schlüssel an.</string>
+    <string name="play_err_password_missing">Bitte gib das Schlüsselpasswort ein.</string>
+    <string name="play_err_no_host">Veröffentliche die App oder öffne einmal die Vorschau, bevor du sie für Google Play herunterlädst.</string>
+    <string name="play_err_busy">Ein anderer Android-Build läuft gerade. Bitte versuche es in einer Minute noch einmal.</string>
+    <string name="play_err_failed">Der Google Play-Download konnte nicht erstellt werden. Bitte versuche es noch einmal.</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">మీ స్లయిడ్‌లు సిద్ధంగా ఉన్నాయి</string>
+    <string name="slides_start_new">కొత్త డెక్ ప్రారంభించండి</string>
+
+    <string name="create_mode_dashboard">డాష్‌బోర్డ్</string>
+    <string name="create_dash_hint">డాష్‌బోర్డ్ ఏమి చూపించాలి? ఉదాహరణకు: నెల వారీగా, ప్రాంతం వారీగా ఆదాయం.</string>
+    <string name="dash_file_attach">స్ప్రెడ్‌షీట్‌ను జోడించండి</string>
+    <string name="dash_file_hint">CSV లేదా Excel (.xlsx), గరిష్టంగా 5 MB, 50,000 అడ్డు వరుసలు. అడ్డు వరుసలు మీ డాష్‌బోర్డ్‌తో ఉంచబడతాయి; కాలమ్ పేర్లు, కొన్ని నమూనా అడ్డు వరుసలు, మొత్తాలు మాత్రమే AIకి పంపబడతాయి.</string>
+    <string name="dash_file_err_missing">దయచేసి ముందుగా స్ప్రెడ్‌షీట్‌ను జోడించండి.</string>
+    <string name="dash_file_err_type">దయచేసి CSV లేదా Excel (.xlsx) ఫైల్‌ను జోడించండి.</string>
+    <string name="dash_file_err_too_large">ఆ ఫైల్ చాలా పెద్దది. దయచేసి 5 MB కంటే చిన్నదాన్ని జోడించండి.</string>
+    <string name="dash_file_err_unreadable">స్ప్రెడ్‌షీట్‌ను చదవడం సాధ్యం కాలేదు. దయచేసి వేరే ఫైల్‌ను ప్రయత్నించండి.</string>
+    <string name="dash_file_err_empty">అడ్డు వరుసలు ఏవీ కనుగొనబడలేదు. మొదటి అడ్డు వరుసలో కాలమ్ పేర్లు ఉండాలి.</string>
+    <string name="dash_file_err_too_many_rows">ఆ ఫైల్‌లో 50,000 కంటే ఎక్కువ అడ్డు వరుసలు ఉన్నాయి. దయచేసి చిన్న ఫైల్‌ను జోడించండి.</string>
+    <string name="dash_file_err_too_many_columns">ఆ ఫైల్‌లో 50 కంటే ఎక్కువ కాలమ్‌లు ఉన్నాయి. దయచేసి తక్కువ కాలమ్‌లు ఉన్న ఫైల్‌ను జోడించండి.</string>
+    <string name="dash_file_err_too_big">ఆ ఫైల్‌లో చూపించలేనంత ఎక్కువ డేటా ఉంది. దయచేసి తక్కువ అడ్డు వరుసలు లేదా కాలమ్‌లను జోడించండి.</string>
+    <string name="dash_file_err_columns_changed">కొత్త ఫైల్ కాలమ్‌లకు ఏ చార్ట్ కూడా సరిపోలలేదు. దయచేసి అవే కాలమ్ పేర్లు ఉన్న ఫైల్‌ను జోడించండి.</string>
+    <string name="dash_open">డాష్‌బోర్డ్ తెరవండి</string>
+    <string name="dash_replace">డేటాను మార్చండి</string>
+    <string name="dash_replaced">%1$s నుండి డేటా అప్‌డేట్ అయింది. చార్ట్‌లు ఇప్పుడు కొత్త అడ్డు వరుసలను ఉపయోగిస్తున్నాయి.</string>
+    <string name="dash_err_build">డాష్‌బోర్డ్‌ను రూపొందించడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="dash_err_change">డాష్‌బోర్డ్‌కు మార్పును వర్తింపజేయడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="dash_err_not_dashboard">ఈ ప్రాజెక్ట్ డాష్‌బోర్డ్ కాదు</string>
+    <string name="dash_err_save">కొత్త డేటాను సేవ్ చేయడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+
+    <string name="play_button">Google Play కోసం డౌన్‌లోడ్ చేయండి</string>
+    <string name="play_intro">Google Play Consoleకు అప్‌లోడ్ చేయడానికి యాప్ బండిల్ (.aab) పొందండి. యాప్‌ను సృష్టించేటప్పుడు Play App Signingను ఆన్‌లోనే ఉంచండి.</string>
+    <string name="play_package_label">ప్యాకేజీ పేరు</string>
+    <string name="play_package_hint">Google Playలో మీ యాప్ శాశ్వత ID, ఉదాహరణకు com.yourname.appname. మొదటి డౌన్‌లోడ్ తర్వాత దీన్ని మార్చలేరు.</string>
+    <string name="play_package_locked">ప్యాకేజీ పేరు: %1$s</string>
+    <string name="play_first">మొదటి విడుదల (మేము మీ కోసం కొత్త అప్‌లోడ్ కీని తయారు చేస్తాము)</string>
+    <string name="play_update">అప్‌డేట్ (మీ అప్‌లోడ్ కీని జోడించండి)</string>
+    <string name="play_first_hint">డౌన్‌లోడ్‌లో మీ అప్‌లోడ్ కీ, దాని పాస్‌వర్డ్ ఉంటాయి. వాటిని సురక్షితంగా ఉంచండి: VibeBuild కాపీని ఉంచదు, ప్రతి అప్‌డేట్‌కు అవి మీకు అవసరం.</string>
+    <string name="play_key_label">అప్‌లోడ్ కీ (.jks)</string>
+    <string name="play_password_label">కీ పాస్‌వర్డ్</string>
+    <string name="play_alias_label">కీ అలియాస్</string>
+    <string name="play_key_hint">మీ కీ ఈ డౌన్‌లోడ్‌కు మాత్రమే ఉపయోగించబడుతుంది. ఇది సేవ్ చేయబడదు.</string>
+    <string name="play_download">డౌన్‌లోడ్ చేయండి</string>
+    <string name="play_building">రూపొందిస్తోంది... దీనికి కొన్ని నిమిషాలు పట్టవచ్చు.</string>
+    <string name="play_cancel">రద్దు చేయి</string>
+    <string name="play_done_first">డౌన్‌లోడ్ అయింది. దాన్ని అన్‌జిప్ చేసి, upload-key.jksను, README.txtలోని పాస్‌వర్డ్‌ను సురక్షితమైన చోట భద్రపరచండి, తర్వాత app-release.aabను Play Consoleకు అప్‌లోడ్ చేయండి.</string>
+    <string name="play_done_update">డౌన్‌లోడ్ అయింది. app-release.aabను కొత్త విడుదలగా Play Consoleకు అప్‌లోడ్ చేయండి.</string>
+    <string name="play_err_package_format">com.yourname.appname లాంటి ప్యాకేజీ పేరును ఉపయోగించండి: చిన్న అక్షరాలు, అంకెలు, అండర్‌స్కోర్‌లు, చుక్కలతో వేరు చేసిన కనీసం రెండు భాగాలు.</string>
+    <string name="play_err_package_reserved">com.vibebuildతో ప్రారంభమయ్యే ప్యాకేజీ పేర్లు రిజర్వ్ చేయబడ్డాయి. దయచేసి com.yourname.appname లాంటి మీ సొంత పేరును ఉపయోగించండి.</string>
+    <string name="play_err_package_example">com.exampleతో ప్రారంభమయ్యే ప్యాకేజీ పేర్లను Google Play అంగీకరించదు. దయచేసి మీ సొంత పేరును ఉపయోగించండి.</string>
+    <string name="play_err_package_locked">ఈ యాప్‌కు ఇప్పటికే Google Play కోసం ప్యాకేజీ పేరు ఉంది. దాన్ని మార్చలేరు.</string>
+    <string name="play_err_key_invalid">అప్‌లోడ్ కీ లేదా దాని పాస్‌వర్డ్ సరైనది కాదు. .jks ఫైల్, పాస్‌వర్డ్, కీ అలియాస్‌ను తనిఖీ చేయండి.</string>
+    <string name="play_err_key_type">దయచేసి మీ అప్‌లోడ్ కీ ఫైల్‌ను (.jks, .keystore లేదా .p12) జోడించండి.</string>
+    <string name="play_err_key_size">ఆ ఫైల్ అప్‌లోడ్ కీలా కనిపించడం లేదు. దయచేసి మీ .jks ఫైల్‌ను జోడించండి.</string>
+    <string name="play_err_key_missing">దయచేసి మీ అప్‌లోడ్ కీని జోడించండి.</string>
+    <string name="play_err_password_missing">దయచేసి కీ పాస్‌వర్డ్‌ను నమోదు చేయండి.</string>
+    <string name="play_err_no_host">Google Play కోసం డౌన్‌లోడ్ చేయడానికి ముందు యాప్‌ను ఒకసారి పబ్లిష్ చేయండి లేదా ప్రివ్యూ చేయండి.</string>
+    <string name="play_err_busy">మరో Android బిల్డ్ రన్ అవుతోంది. దయచేసి ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+    <string name="play_err_failed">Google Play డౌన్‌లోడ్‌ను రూపొందించడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
+</resources>

@@ -105,7 +105,12 @@ class SseStreamReader @Inject constructor(
                 val docProblem = com.kreativekoala.vibecoder.data.repository.SourceDocRules.problemForCode(
                     com.kreativekoala.vibecoder.data.repository.PlanRetry.codeOf(errorBody)
                 )
+                // a refused spreadsheet (400/413 { code: data_* }) likewise
+                val dashProblem = com.kreativekoala.vibecoder.data.repository.DashRules.problemForCode(
+                    com.kreativekoala.vibecoder.data.repository.PlanRetry.codeOf(errorBody)
+                )
                 val text = docProblem?.let { appContext.appString(com.kreativekoala.vibecoder.data.repository.SourceDocRules.message(it)) }
+                    ?: dashProblem?.let { appContext.appString(com.kreativekoala.vibecoder.data.repository.DashRules.message(it)) }
                     ?: SseHttpErrors.message(response.code, errorBody, appContext.appString(R.string.err_rate_limit))
                 trySend(SseEvent.Error(text, httpStatus = response.code))
                 close()
@@ -185,7 +190,8 @@ class SseStreamReader @Inject constructor(
 
     /** The slides errors the server sends in English, in the app's language; other text as it is. */
     private fun localized(message: String): String =
-        com.kreativekoala.vibecoder.data.repository.SlidesText.resFor(message)?.let { appContext.appString(it) } ?: message
+        (com.kreativekoala.vibecoder.data.repository.SlidesText.resFor(message) ?: com.kreativekoala.vibecoder.data.repository.DashRules.resForServerLine(message))
+            ?.let { appContext.appString(it) } ?: message
 
     private fun parseEvent(json: String): SseEvent? {
         return try {

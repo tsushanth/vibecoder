@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Zure diapositibak prest daude</string>
+    <string name="slides_start_new">Hasi aurkezpen berri bat</string>
+
+    <string name="create_mode_dashboard">Panela</string>
+    <string name="create_dash_hint">Zer erakutsi behar du panelak? Adibidez: diru-sarrerak hilabeteka eta eskualdeka.</string>
+    <string name="dash_file_attach">Erantsi kalkulu-orri bat</string>
+    <string name="dash_file_hint">CSV edo Excel (.xlsx), gehienez 5 MB eta 50.000 errenkada. Errenkadak zure panelarekin gordetzen dira; zutabeen izenak, lagin-errenkada batzuk eta guztizkoak bakarrik bidaltzen zaizkio AAri.</string>
+    <string name="dash_file_err_missing">Erantsi lehenik kalkulu-orri bat.</string>
+    <string name="dash_file_err_type">Erantsi CSV edo Excel (.xlsx) fitxategi bat.</string>
+    <string name="dash_file_err_too_large">Fitxategi hori handiegia da. Erantsi 5 MB baino txikiagoa den bat.</string>
+    <string name="dash_file_err_unreadable">Ezin izan da kalkulu-orria irakurri. Saiatu beste fitxategi batekin.</string>
+    <string name="dash_file_err_empty">Ez da errenkadarik aurkitu. Lehen errenkadak zutabeen izenak izan behar ditu.</string>
+    <string name="dash_file_err_too_many_rows">Fitxategi horrek 50.000 errenkada baino gehiago ditu. Erantsi txikiagoa den bat.</string>
+    <string name="dash_file_err_too_many_columns">Fitxategi horrek 50 zutabe baino gehiago ditu. Erantsi zutabe gutxiago dituen bat.</string>
+    <string name="dash_file_err_too_big">Fitxategi horrek datu gehiegi ditu erakusteko. Erantsi errenkada edo zutabe gutxiago.</string>
+    <string name="dash_file_err_columns_changed">Grafikoetako bat ere ez dator bat fitxategi berriaren zutabeekin. Erantsi zutabe-izen berberak dituen fitxategi bat.</string>
+    <string name="dash_open">Ireki panela</string>
+    <string name="dash_replace">Ordeztu datuak</string>
+    <string name="dash_replaced">Datuak eguneratu dira %1$s fitxategitik. Grafikoek errenkada berriak erabiltzen dituzte orain.</string>
+    <string name="dash_err_build">Ezin izan da panela egin. Saiatu berriro.</string>
+    <string name="dash_err_change">Ezin izan da aldaketa panelean aplikatu. Saiatu berriro.</string>
+    <string name="dash_err_not_dashboard">Proiektu hau ez da panel bat</string>
+    <string name="dash_err_save">Ezin izan dira datu berriak gorde. Saiatu berriro.</string>
+
+    <string name="play_button">Deskargatu Google Play-rako</string>
+    <string name="play_intro">Lortu aplikazio-sorta bat (.aab) Google Play Console-ra igotzeko. Mantendu Play App Signing aktibatuta aplikazioa sortzean.</string>
+    <string name="play_package_label">Pakete-izena</string>
+    <string name="play_package_hint">Zure aplikazioaren ID iraunkorra Google Play-n, adibidez com.yourname.appname. Ezin duzu aldatu lehen deskargaren ondoren.</string>
+    <string name="play_package_locked">Pakete-izena: %1$s</string>
+    <string name="play_first">Lehen bertsioa (igotzeko gako berri bat sortzen dizugu)</string>
+    <string name="play_update">Eguneratzea (erantsi zure igotzeko gakoa)</string>
+    <string name="play_first_hint">Deskargak zure igotzeko gakoa eta haren pasahitza ditu. Gorde leku seguruan: VibeBuild-ek ez du kopiarik gordetzen, eta eguneratze guztietarako behar dituzu.</string>
+    <string name="play_key_label">Igotzeko gakoa (.jks)</string>
+    <string name="play_password_label">Gakoaren pasahitza</string>
+    <string name="play_alias_label">Gakoaren aliasa</string>
+    <string name="play_key_hint">Zure gakoa deskarga honetarako bakarrik erabiltzen da. Ez da gordetzen.</string>
+    <string name="play_download">Deskargatu</string>
+    <string name="play_building">Sortzen... minutu batzuk behar izan ditzake.</string>
+    <string name="play_cancel">Utzi</string>
+    <string name="play_done_first">Deskargatu da. Deskonprimatu, gorde upload-key.jks eta README.txt fitxategiko pasahitza leku seguruan, eta igo app-release.aab Play Console-ra.</string>
+    <string name="play_done_update">Deskargatu da. Igo app-release.aab Play Console-ra bertsio berri gisa.</string>
+    <string name="play_err_package_format">Erabili com.yourname.appname bezalako pakete-izen bat: letra xeheak, digituak eta azpimarrak, puntuz bereizitako bi zati gutxienez.</string>
+    <string name="play_err_package_reserved">com.vibebuild-ekin hasten diren pakete-izenak erreserbatuta daude. Erabili zurea, adibidez com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play-k ez ditu onartzen com.example-ekin hasten diren pakete-izenak. Erabili zurea.</string>
+    <string name="play_err_package_locked">Aplikazio honek badu Google Play-rako pakete-izen bat. Ezin da aldatu.</string>
+    <string name="play_err_key_invalid">Igotzeko gakoa edo haren pasahitza ez dira zuzenak. Egiaztatu .jks fitxategia, pasahitza eta gakoaren aliasa.</string>
+    <string name="play_err_key_type">Erantsi zure igotzeko gakoaren fitxategia (.jks, .keystore edo .p12).</string>
+    <string name="play_err_key_size">Fitxategi horrek ez du igotzeko gakoa dirudi. Erantsi zure .jks fitxategia.</string>
+    <string name="play_err_key_missing">Erantsi zure igotzeko gakoa.</string>
+    <string name="play_err_password_missing">Idatzi gakoaren pasahitza.</string>
+    <string name="play_err_no_host">Argitaratu edo aurreikusi aplikazioa behin Google Play-rako deskargatu aurretik.</string>
+    <string name="play_err_busy">Beste Android konpilazio bat abian da. Saiatu berriro minutu batean.</string>
+    <string name="play_err_failed">Ezin izan da Google Play-rako deskarga egin. Saiatu berriro.</string>
+</resources>

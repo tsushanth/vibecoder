@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Слайдовете ви са готови</string>
+    <string name="slides_start_new">Започнете нова презентация</string>
+
+    <string name="create_mode_dashboard">Табло</string>
+    <string name="create_dash_hint">Какво трябва да показва таблото? Например: приходи по месеци и по региони.</string>
+    <string name="dash_file_attach">Прикачете таблица</string>
+    <string name="dash_file_hint">CSV или Excel (.xlsx), до 5 MB и 50 000 реда. Редовете се пазят заедно с таблото ви; към ИИ се изпращат само имената на колоните, няколко примерни реда и сборовете.</string>
+    <string name="dash_file_err_missing">Първо прикачете таблица.</string>
+    <string name="dash_file_err_type">Прикачете CSV или Excel (.xlsx) файл.</string>
+    <string name="dash_file_err_too_large">Файлът е твърде голям. Прикачете файл под 5 MB.</string>
+    <string name="dash_file_err_unreadable">Таблицата не можа да бъде прочетена. Опитайте с друг файл.</string>
+    <string name="dash_file_err_empty">Не са намерени редове. Първият ред трябва да съдържа имената на колоните.</string>
+    <string name="dash_file_err_too_many_rows">Файлът има повече от 50 000 реда. Прикачете по-малък файл.</string>
+    <string name="dash_file_err_too_many_columns">Файлът има повече от 50 колони. Прикачете файл с по-малко колони.</string>
+    <string name="dash_file_err_too_big">Файлът съдържа твърде много данни за показване. Прикачете по-малко редове или колони.</string>
+    <string name="dash_file_err_columns_changed">Нито една от диаграмите не пасва на колоните на новия файл. Прикачете файл със същите имена на колони.</string>
+    <string name="dash_open">Отвори таблото</string>
+    <string name="dash_replace">Замени данните</string>
+    <string name="dash_replaced">Данните са обновени от %1$s. Диаграмите вече използват новите редове.</string>
+    <string name="dash_err_build">Таблото не можа да бъде създадено. Опитайте отново.</string>
+    <string name="dash_err_change">Промяната не можа да бъде приложена към таблото. Опитайте отново.</string>
+    <string name="dash_err_not_dashboard">Този проект не е табло</string>
+    <string name="dash_err_save">Новите данни не можаха да бъдат запазени. Опитайте отново.</string>
+
+    <string name="play_button">Изтегли за Google Play</string>
+    <string name="play_intro">Вземете пакет на приложението (.aab), който да качите в Google Play Console. Оставете Play App Signing включено, когато създавате приложението.</string>
+    <string name="play_package_label">Име на пакета</string>
+    <string name="play_package_hint">Постоянният ID на приложението ви в Google Play, например com.yourname.appname. Не можете да го промените след първото изтегляне.</string>
+    <string name="play_package_locked">Име на пакета: %1$s</string>
+    <string name="play_first">Първо издание (ще създадем нов ключ за качване за вас)</string>
+    <string name="play_update">Актуализация (прикачете ключа си за качване)</string>
+    <string name="play_first_hint">Изтеглянето съдържа ключа ви за качване и паролата му. Пазете ги на сигурно място: VibeBuild не пази копие, а ще ви трябват за всяка актуализация.</string>
+    <string name="play_key_label">Ключ за качване (.jks)</string>
+    <string name="play_password_label">Парола на ключа</string>
+    <string name="play_alias_label">Псевдоним на ключа</string>
+    <string name="play_key_hint">Ключът ви се използва само за това изтегляне. Не се запазва.</string>
+    <string name="play_download">Изтегли</string>
+    <string name="play_building">Изгражда се... това може да отнеме няколко минути.</string>
+    <string name="play_cancel">Отказ</string>
+    <string name="play_done_first">Изтеглено. Разархивирайте го, запазете upload-key.jks и паролата от README.txt на сигурно място, след което качете app-release.aab в Play Console.</string>
+    <string name="play_done_update">Изтеглено. Качете app-release.aab в Play Console като ново издание.</string>
+    <string name="play_err_package_format">Използвайте име на пакет като com.yourname.appname: малки букви, цифри и долни черти, поне две части, разделени с точки.</string>
+    <string name="play_err_package_reserved">Имената на пакети, започващи с com.vibebuild, са запазени. Използвайте свое, например com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play не приема имена на пакети, започващи с com.example. Използвайте свое.</string>
+    <string name="play_err_package_locked">Това приложение вече има име на пакет за Google Play. То не може да бъде променено.</string>
+    <string name="play_err_key_invalid">Ключът за качване или паролата му не са правилни. Проверете .jks файла, паролата и псевдонима на ключа.</string>
+    <string name="play_err_key_type">Прикачете файла с ключа си за качване (.jks, .keystore или .p12).</string>
+    <string name="play_err_key_size">Този файл не прилича на ключ за качване. Прикачете своя .jks файл.</string>
+    <string name="play_err_key_missing">Прикачете ключа си за качване.</string>
+    <string name="play_err_password_missing">Въведете паролата на ключа.</string>
+    <string name="play_err_no_host">Публикувайте или прегледайте приложението веднъж, преди да го изтеглите за Google Play.</string>
+    <string name="play_err_busy">Тече друго изграждане за Android. Опитайте отново след минута.</string>
+    <string name="play_err_failed">Изтеглянето за Google Play не можа да бъде създадено. Опитайте отново.</string>
+</resources>

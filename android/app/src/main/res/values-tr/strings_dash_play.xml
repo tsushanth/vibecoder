@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Slaytlarınız hazır</string>
+    <string name="slides_start_new">Yeni bir sunum başlat</string>
+
+    <string name="create_mode_dashboard">Pano</string>
+    <string name="create_dash_hint">Pano neyi göstermeli? Örneğin: aya ve bölgeye göre gelir.</string>
+    <string name="dash_file_attach">Elektronik tablo ekle</string>
+    <string name="dash_file_hint">CSV veya Excel (.xlsx), en fazla 5 MB ve 50.000 satır. Satırlar panonuzla birlikte saklanır; AI\'a yalnızca sütun adları, birkaç örnek satır ve toplamlar gönderilir.</string>
+    <string name="dash_file_err_missing">Lütfen önce bir elektronik tablo ekleyin.</string>
+    <string name="dash_file_err_type">Lütfen bir CSV veya Excel (.xlsx) dosyası ekleyin.</string>
+    <string name="dash_file_err_too_large">Bu dosya çok büyük. Lütfen 5 MB\'den küçük bir dosya ekleyin.</string>
+    <string name="dash_file_err_unreadable">Elektronik tablo okunamadı. Lütfen başka bir dosya deneyin.</string>
+    <string name="dash_file_err_empty">Hiç satır bulunamadı. İlk satırda sütun adları olmalıdır.</string>
+    <string name="dash_file_err_too_many_rows">Bu dosyada 50.000\'den fazla satır var. Lütfen daha küçük bir dosya ekleyin.</string>
+    <string name="dash_file_err_too_many_columns">Bu dosyada 50\'den fazla sütun var. Lütfen daha az sütunlu bir dosya ekleyin.</string>
+    <string name="dash_file_err_too_big">Bu dosyada gösterilemeyecek kadar çok veri var. Lütfen daha az satır veya sütun içeren bir dosya ekleyin.</string>
+    <string name="dash_file_err_columns_changed">Grafiklerin hiçbiri yeni dosyanın sütunlarına uymuyor. Lütfen aynı sütun adlarına sahip bir dosya ekleyin.</string>
+    <string name="dash_open">Panoyu aç</string>
+    <string name="dash_replace">Verileri değiştir</string>
+    <string name="dash_replaced">Veriler %1$s dosyasından güncellendi. Grafikler artık yeni satırları kullanıyor.</string>
+    <string name="dash_err_build">Pano oluşturulamadı. Lütfen tekrar deneyin.</string>
+    <string name="dash_err_change">Değişiklik panoya uygulanamadı. Lütfen tekrar deneyin.</string>
+    <string name="dash_err_not_dashboard">Bu proje bir pano değil</string>
+    <string name="dash_err_save">Yeni veriler kaydedilemedi. Lütfen tekrar deneyin.</string>
+
+    <string name="play_button">Google Play için indir</string>
+    <string name="play_intro">Google Play Console\'a yüklemek için bir uygulama paketi (.aab) alın. Uygulamayı oluştururken Play App Signing\'i açık tutun.</string>
+    <string name="play_package_label">Paket adı</string>
+    <string name="play_package_hint">Uygulamanızın Google Play\'deki kalıcı kimliği, örneğin com.yourname.appname. İlk indirmeden sonra değiştiremezsiniz.</string>
+    <string name="play_package_locked">Paket adı: %1$s</string>
+    <string name="play_first">İlk sürüm (sizin için yeni bir yükleme anahtarı oluştururuz)</string>
+    <string name="play_update">Güncelleme (yükleme anahtarınızı ekleyin)</string>
+    <string name="play_first_hint">İndirilen dosyada yükleme anahtarınız ve şifresi bulunur. Bunları güvende tutun: VibeBuild bir kopyasını saklamaz ve her güncelleme için bunlara ihtiyacınız olur.</string>
+    <string name="play_key_label">Yükleme anahtarı (.jks)</string>
+    <string name="play_password_label">Anahtar şifresi</string>
+    <string name="play_alias_label">Anahtar takma adı</string>
+    <string name="play_key_hint">Anahtarınız yalnızca bu indirme için kullanılır. Kaydedilmez.</string>
+    <string name="play_download">İndir</string>
+    <string name="play_building">Derleniyor... bu birkaç dakika sürebilir.</string>
+    <string name="play_cancel">İptal</string>
+    <string name="play_done_first">İndirildi. Arşivi açın, upload-key.jks dosyasını ve README.txt içindeki şifreyi güvenli bir yerde saklayın, ardından app-release.aab dosyasını Play Console\'a yükleyin.</string>
+    <string name="play_done_update">İndirildi. app-release.aab dosyasını yeni bir sürüm olarak Play Console\'a yükleyin.</string>
+    <string name="play_err_package_format">com.yourname.appname gibi bir paket adı kullanın: küçük harfler, rakamlar ve alt çizgiler; noktalarla ayrılmış en az iki bölüm.</string>
+    <string name="play_err_package_reserved">com.vibebuild ile başlayan paket adları ayrılmıştır. Lütfen com.yourname.appname gibi kendi adınızı kullanın.</string>
+    <string name="play_err_package_example">Google Play, com.example ile başlayan paket adlarını kabul etmez. Lütfen kendi adınızı kullanın.</string>
+    <string name="play_err_package_locked">Bu uygulamanın Google Play için zaten bir paket adı var. Değiştirilemez.</string>
+    <string name="play_err_key_invalid">Yükleme anahtarı veya şifresi doğru değil. .jks dosyasını, şifreyi ve anahtar takma adını kontrol edin.</string>
+    <string name="play_err_key_type">Lütfen yükleme anahtarı dosyanızı (.jks, .keystore veya .p12) ekleyin.</string>
+    <string name="play_err_key_size">Bu dosya bir yükleme anahtarına benzemiyor. Lütfen .jks dosyanızı ekleyin.</string>
+    <string name="play_err_key_missing">Lütfen yükleme anahtarınızı ekleyin.</string>
+    <string name="play_err_password_missing">Lütfen anahtar şifresini girin.</string>
+    <string name="play_err_no_host">Google Play için indirmeden önce uygulamayı bir kez yayınlayın veya önizleyin.</string>
+    <string name="play_err_busy">Başka bir Android derlemesi çalışıyor. Lütfen bir dakika sonra tekrar deneyin.</string>
+    <string name="play_err_failed">Google Play indirmesi oluşturulamadı. Lütfen tekrar deneyin.</string>
+</resources>

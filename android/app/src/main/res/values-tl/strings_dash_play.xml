@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Handa na ang iyong slides</string>
+    <string name="slides_start_new">Magsimula ng bagong presentasyon</string>
+
+    <string name="create_mode_dashboard">Dashboard</string>
+    <string name="create_dash_hint">Ano ang dapat ipakita ng dashboard? Halimbawa: kita bawat buwan at bawat rehiyon.</string>
+    <string name="dash_file_attach">Mag-attach ng spreadsheet</string>
+    <string name="dash_file_hint">CSV o Excel (.xlsx), hanggang 5 MB at 50,000 row. Itinatago ang mga row kasama ng iyong dashboard; ang mga pangalan ng column, ilang sample na row at mga kabuuan lang ang ipinapadala sa AI.</string>
+    <string name="dash_file_err_missing">Pakiattach muna ang isang spreadsheet.</string>
+    <string name="dash_file_err_type">Pakiattach ang isang CSV o Excel (.xlsx) file.</string>
+    <string name="dash_file_err_too_large">Masyadong malaki ang file na iyon. Pakiattach ang isang mas maliit sa 5 MB.</string>
+    <string name="dash_file_err_unreadable">Hindi nabasa ang spreadsheet. Pakisubukan ang ibang file.</string>
+    <string name="dash_file_err_empty">Walang nakitang row. Dapat nasa unang row ang mga pangalan ng column.</string>
+    <string name="dash_file_err_too_many_rows">Mahigit 50,000 row ang file na iyon. Pakiattach ang isang mas maliit.</string>
+    <string name="dash_file_err_too_many_columns">Mahigit 50 column ang file na iyon. Pakiattach ang isang may mas kaunting column.</string>
+    <string name="dash_file_err_too_big">Masyadong maraming data ang file na iyon para maipakita. Pakiattach ang may mas kaunting row o column.</string>
+    <string name="dash_file_err_columns_changed">Walang chart na tumutugma sa mga column ng bagong file. Pakiattach ang file na may parehong mga pangalan ng column.</string>
+    <string name="dash_open">Buksan ang dashboard</string>
+    <string name="dash_replace">Palitan ang data</string>
+    <string name="dash_replaced">Na-update ang data mula sa %1$s. Ginagamit na ng mga chart ang mga bagong row.</string>
+    <string name="dash_err_build">Hindi nagawa ang dashboard. Pakisubukang muli.</string>
+    <string name="dash_err_change">Hindi nailapat ang pagbabago sa dashboard. Pakisubukang muli.</string>
+    <string name="dash_err_not_dashboard">Hindi dashboard ang proyektong ito</string>
+    <string name="dash_err_save">Hindi na-save ang bagong data. Pakisubukang muli.</string>
+
+    <string name="play_button">I-download para sa Google Play</string>
+    <string name="play_intro">Kumuha ng app bundle (.aab) na ia-upload sa Google Play Console. Panatilihing naka-on ang Play App Signing kapag ginawa mo ang app.</string>
+    <string name="play_package_label">Pangalan ng package</string>
+    <string name="play_package_hint">Ang permanenteng ID ng iyong app sa Google Play, gaya ng com.yourname.appname. Hindi mo na ito mapapalitan pagkatapos ng unang download.</string>
+    <string name="play_package_locked">Pangalan ng package: %1$s</string>
+    <string name="play_first">Unang release (gagawa kami ng bagong upload key para sa iyo)</string>
+    <string name="play_update">Update (i-attach ang iyong upload key)</string>
+    <string name="play_first_hint">Kasama sa download ang iyong upload key at ang password nito. Itago ang mga ito nang ligtas: walang kopya ang VibeBuild, at kailangan mo ang mga ito sa bawat update.</string>
+    <string name="play_key_label">Upload key (.jks)</string>
+    <string name="play_password_label">Password ng key</string>
+    <string name="play_alias_label">Alias ng key</string>
+    <string name="play_key_hint">Para sa download na ito lang gagamitin ang iyong key. Hindi ito sine-save.</string>
+    <string name="play_download">I-download</string>
+    <string name="play_building">Binubuo... maaaring tumagal ito nang ilang minuto.</string>
+    <string name="play_cancel">Kanselahin</string>
+    <string name="play_done_first">Na-download na. I-unzip ito, itago sa ligtas na lugar ang upload-key.jks at ang password mula sa README.txt, saka i-upload ang app-release.aab sa Play Console.</string>
+    <string name="play_done_update">Na-download na. I-upload ang app-release.aab sa Play Console bilang bagong release.</string>
+    <string name="play_err_package_format">Gumamit ng pangalan ng package gaya ng com.yourname.appname: maliliit na titik, numero at underscore, kahit dalawang bahagi na pinaghihiwalay ng tuldok.</string>
+    <string name="play_err_package_reserved">Nakareserba ang mga pangalan ng package na nagsisimula sa com.vibebuild. Pakigamit ang sarili mo, gaya ng com.yourname.appname.</string>
+    <string name="play_err_package_example">Hindi tinatanggap ng Google Play ang mga pangalan ng package na nagsisimula sa com.example. Pakigamit ang sarili mo.</string>
+    <string name="play_err_package_locked">May pangalan na ng package para sa Google Play ang app na ito. Hindi na ito mapapalitan.</string>
+    <string name="play_err_key_invalid">Mali ang upload key o ang password nito. Suriin ang .jks file, ang password at ang alias ng key.</string>
+    <string name="play_err_key_type">Pakiattach ang iyong upload key file (.jks, .keystore o .p12).</string>
+    <string name="play_err_key_size">Mukhang hindi upload key ang file na iyon. Pakiattach ang iyong .jks file.</string>
+    <string name="play_err_key_missing">Pakiattach ang iyong upload key.</string>
+    <string name="play_err_password_missing">Pakilagay ang password ng key.</string>
+    <string name="play_err_no_host">I-publish o i-preview muna ang app nang isang beses bago ito i-download para sa Google Play.</string>
+    <string name="play_err_busy">May ibang Android build na tumatakbo. Pakisubukang muli pagkalipas ng isang minuto.</string>
+    <string name="play_err_failed">Hindi nagawa ang download para sa Google Play. Pakisubukang muli.</string>
+</resources>

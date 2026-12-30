@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Vaši diapozitivi so pripravljeni</string>
+    <string name="slides_start_new">Začni novo predstavitev</string>
+
+    <string name="create_mode_dashboard">Nadzorna plošča</string>
+    <string name="create_dash_hint">Kaj naj prikazuje nadzorna plošča? Na primer: prihodke po mesecih in regijah.</string>
+    <string name="dash_file_attach">Priloži preglednico</string>
+    <string name="dash_file_hint">CSV ali Excel (.xlsx), do 5 MB in 50.000 vrstic. Vrstice se shranijo z vašo nadzorno ploščo; AI prejme le imena stolpcev, nekaj vzorčnih vrstic in vsote.</string>
+    <string name="dash_file_err_missing">Najprej priložite preglednico.</string>
+    <string name="dash_file_err_type">Priložite datoteko CSV ali Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Datoteka je prevelika. Priložite datoteko, manjšo od 5 MB.</string>
+    <string name="dash_file_err_unreadable">Preglednice ni bilo mogoče prebrati. Poskusite z drugo datoteko.</string>
+    <string name="dash_file_err_empty">Ni najdenih vrstic. Prva vrstica naj vsebuje imena stolpcev.</string>
+    <string name="dash_file_err_too_many_rows">Datoteka ima več kot 50.000 vrstic. Priložite manjšo datoteko.</string>
+    <string name="dash_file_err_too_many_columns">Datoteka ima več kot 50 stolpcev. Priložite datoteko z manj stolpci.</string>
+    <string name="dash_file_err_too_big">Datoteka vsebuje preveč podatkov za prikaz. Priložite manj vrstic ali stolpcev.</string>
+    <string name="dash_file_err_columns_changed">Noben grafikon se ne ujema s stolpci nove datoteke. Priložite datoteko z enakimi imeni stolpcev.</string>
+    <string name="dash_open">Odpri nadzorno ploščo</string>
+    <string name="dash_replace">Zamenjaj podatke</string>
+    <string name="dash_replaced">Podatki so posodobljeni iz %1$s. Grafikoni zdaj uporabljajo nove vrstice.</string>
+    <string name="dash_err_build">Nadzorne plošče ni bilo mogoče ustvariti. Poskusite znova.</string>
+    <string name="dash_err_change">Spremembe na nadzorni plošči ni bilo mogoče uveljaviti. Poskusite znova.</string>
+    <string name="dash_err_not_dashboard">Ta projekt ni nadzorna plošča</string>
+    <string name="dash_err_save">Novih podatkov ni bilo mogoče shraniti. Poskusite znova.</string>
+
+    <string name="play_button">Prenesi za Google Play</string>
+    <string name="play_intro">Pridobite paket aplikacije (.aab) za nalaganje v Google Play Console. Ko ustvarjate aplikacijo, pustite Play App Signing vklopljen.</string>
+    <string name="play_package_label">Ime paketa</string>
+    <string name="play_package_hint">Stalni ID vaše aplikacije v Google Play, na primer com.yourname.appname. Po prvem prenosu ga ne morete več spremeniti.</string>
+    <string name="play_package_locked">Ime paketa: %1$s</string>
+    <string name="play_first">Prva izdaja (za vas ustvarimo nov ključ za nalaganje)</string>
+    <string name="play_update">Posodobitev (priložite svoj ključ za nalaganje)</string>
+    <string name="play_first_hint">Prenos vsebuje vaš ključ za nalaganje in njegovo geslo. Hranite ju na varnem: VibeBuild ne hrani kopije, potrebovali pa ju boste za vsako posodobitev.</string>
+    <string name="play_key_label">Ključ za nalaganje (.jks)</string>
+    <string name="play_password_label">Geslo ključa</string>
+    <string name="play_alias_label">Vzdevek ključa</string>
+    <string name="play_key_hint">Vaš ključ se uporabi samo za ta prenos. Ne shrani se.</string>
+    <string name="play_download">Prenesi</string>
+    <string name="play_building">Gradnja ... to lahko traja nekaj minut.</string>
+    <string name="play_cancel">Prekliči</string>
+    <string name="play_done_first">Preneseno. Razpakirajte datoteko, shranite upload-key.jks in geslo iz README.txt na varno mesto, nato naložite app-release.aab v Play Console.</string>
+    <string name="play_done_update">Preneseno. Naložite app-release.aab v Play Console kot novo izdajo.</string>
+    <string name="play_err_package_format">Uporabite ime paketa, kot je com.yourname.appname: male črke, števke in podčrtaji, vsaj dva dela, ločena s pikami.</string>
+    <string name="play_err_package_reserved">Imena paketov, ki se začnejo s com.vibebuild, so rezervirana. Uporabite svoje, na primer com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play ne sprejema imen paketov, ki se začnejo s com.example. Uporabite svoje.</string>
+    <string name="play_err_package_locked">Ta aplikacija že ima ime paketa za Google Play. Ni ga mogoče spremeniti.</string>
+    <string name="play_err_key_invalid">Ključ za nalaganje ali njegovo geslo ni pravilno. Preverite datoteko .jks, geslo in vzdevek ključa.</string>
+    <string name="play_err_key_type">Priložite datoteko ključa za nalaganje (.jks, .keystore ali .p12).</string>
+    <string name="play_err_key_size">Ta datoteka ni videti kot ključ za nalaganje. Priložite svojo datoteko .jks.</string>
+    <string name="play_err_key_missing">Priložite svoj ključ za nalaganje.</string>
+    <string name="play_err_password_missing">Vnesite geslo ključa.</string>
+    <string name="play_err_no_host">Preden aplikacijo prenesete za Google Play, jo enkrat objavite ali si jo oglejte v predogledu.</string>
+    <string name="play_err_busy">Poteka že druga gradnja za Android. Poskusite znova čez minuto.</string>
+    <string name="play_err_failed">Prenosa za Google Play ni bilo mogoče pripraviti. Poskusite znova.</string>
+</resources>

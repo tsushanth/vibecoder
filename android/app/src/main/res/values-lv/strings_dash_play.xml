@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Jūsu slaidi ir gatavi</string>
+    <string name="slides_start_new">Sākt jaunu prezentāciju</string>
+
+    <string name="create_mode_dashboard">Informācijas panelis</string>
+    <string name="create_dash_hint">Ko panelim jārāda? Piemēram: ieņēmumi pa mēnešiem un reģioniem.</string>
+    <string name="dash_file_attach">Pievienot izklājlapu</string>
+    <string name="dash_file_hint">CSV vai Excel (.xlsx), līdz 5 MB un 50 000 rindām. Rindas tiek glabātas kopā ar jūsu paneli; AI tiek nosūtīti tikai kolonnu nosaukumi, dažas parauga rindas un kopsummas.</string>
+    <string name="dash_file_err_missing">Lūdzu, vispirms pievienojiet izklājlapu.</string>
+    <string name="dash_file_err_type">Lūdzu, pievienojiet CSV vai Excel (.xlsx) failu.</string>
+    <string name="dash_file_err_too_large">Fails ir pārāk liels. Lūdzu, pievienojiet failu, kas mazāks par 5 MB.</string>
+    <string name="dash_file_err_unreadable">Izklājlapu neizdevās nolasīt. Lūdzu, izmēģiniet citu failu.</string>
+    <string name="dash_file_err_empty">Rindas netika atrastas. Pirmajā rindā jābūt kolonnu nosaukumiem.</string>
+    <string name="dash_file_err_too_many_rows">Failā ir vairāk nekā 50 000 rindu. Lūdzu, pievienojiet mazāku failu.</string>
+    <string name="dash_file_err_too_many_columns">Failā ir vairāk nekā 50 kolonnu. Lūdzu, pievienojiet failu ar mazāk kolonnām.</string>
+    <string name="dash_file_err_too_big">Failā ir pārāk daudz datu, lai tos parādītu. Lūdzu, pievienojiet failu ar mazāk rindām vai kolonnām.</string>
+    <string name="dash_file_err_columns_changed">Neviena diagramma neatbilst jaunā faila kolonnām. Lūdzu, pievienojiet failu ar tādiem pašiem kolonnu nosaukumiem.</string>
+    <string name="dash_open">Atvērt paneli</string>
+    <string name="dash_replace">Aizstāt datus</string>
+    <string name="dash_replaced">Dati atjaunināti no %1$s. Diagrammās tagad tiek izmantotas jaunās rindas.</string>
+    <string name="dash_err_build">Paneli neizdevās izveidot. Lūdzu, mēģiniet vēlreiz.</string>
+    <string name="dash_err_change">Izmaiņas panelī neizdevās lietot. Lūdzu, mēģiniet vēlreiz.</string>
+    <string name="dash_err_not_dashboard">Šis projekts nav informācijas panelis</string>
+    <string name="dash_err_save">Jaunos datus neizdevās saglabāt. Lūdzu, mēģiniet vēlreiz.</string>
+
+    <string name="play_button">Lejupielādēt Google Play versiju</string>
+    <string name="play_intro">Saņemiet lietotnes komplektu (.aab), ko augšupielādēt Google Play Console. Veidojot lietotni, atstājiet Play App Signing ieslēgtu.</string>
+    <string name="play_package_label">Pakotnes nosaukums</string>
+    <string name="play_package_hint">Jūsu lietotnes pastāvīgais ID pakalpojumā Google Play, piemēram, com.yourname.appname. Pēc pirmās lejupielādes to nevar mainīt.</string>
+    <string name="play_package_locked">Pakotnes nosaukums: %1$s</string>
+    <string name="play_first">Pirmā versija (mēs jums izveidosim jaunu augšupielādes atslēgu)</string>
+    <string name="play_update">Atjauninājums (pievienojiet savu augšupielādes atslēgu)</string>
+    <string name="play_first_hint">Lejupielādē ir jūsu augšupielādes atslēga un tās parole. Glabājiet tās drošībā: VibeBuild nesaglabā kopiju, un tās būs vajadzīgas katram atjauninājumam.</string>
+    <string name="play_key_label">Augšupielādes atslēga (.jks)</string>
+    <string name="play_password_label">Atslēgas parole</string>
+    <string name="play_alias_label">Atslēgas aizstājvārds</string>
+    <string name="play_key_hint">Jūsu atslēga tiek izmantota tikai šai lejupielādei. Tā netiek saglabāta.</string>
+    <string name="play_download">Lejupielādēt</string>
+    <string name="play_building">Notiek būvēšana... tas var aizņemt dažas minūtes.</string>
+    <string name="play_cancel">Atcelt</string>
+    <string name="play_done_first">Lejupielādēts. Atarhivējiet to, glabājiet upload-key.jks un paroli no README.txt drošā vietā, pēc tam augšupielādējiet app-release.aab Play Console.</string>
+    <string name="play_done_update">Lejupielādēts. Augšupielādējiet app-release.aab Play Console kā jaunu versiju.</string>
+    <string name="play_err_package_format">Izmantojiet pakotnes nosaukumu, piemēram, com.yourname.appname: mazie burti, cipari un pasvītras, vismaz divas ar punktiem atdalītas daļas.</string>
+    <string name="play_err_package_reserved">Pakotņu nosaukumi, kas sākas ar com.vibebuild, ir rezervēti. Lūdzu, izmantojiet savu, piemēram, com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play nepieņem pakotņu nosaukumus, kas sākas ar com.example. Lūdzu, izmantojiet savu.</string>
+    <string name="play_err_package_locked">Šai lietotnei jau ir pakotnes nosaukums Google Play. To nevar mainīt.</string>
+    <string name="play_err_key_invalid">Augšupielādes atslēga vai tās parole nav pareiza. Pārbaudiet .jks failu, paroli un atslēgas aizstājvārdu.</string>
+    <string name="play_err_key_type">Lūdzu, pievienojiet augšupielādes atslēgas failu (.jks, .keystore vai .p12).</string>
+    <string name="play_err_key_size">Šis fails neizskatās pēc augšupielādes atslēgas. Lūdzu, pievienojiet savu .jks failu.</string>
+    <string name="play_err_key_missing">Lūdzu, pievienojiet savu augšupielādes atslēgu.</string>
+    <string name="play_err_password_missing">Lūdzu, ievadiet atslēgas paroli.</string>
+    <string name="play_err_no_host">Pirms lejupielādēt lietotni Google Play, vienreiz to publicējiet vai priekšskatiet.</string>
+    <string name="play_err_busy">Notiek cita Android būvēšana. Lūdzu, mēģiniet vēlreiz pēc minūtes.</string>
+    <string name="play_err_failed">Google Play lejupielādi neizdevās izveidot. Lūdzu, mēģiniet vēlreiz.</string>
+</resources>

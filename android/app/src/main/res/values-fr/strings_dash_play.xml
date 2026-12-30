@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Vos diapositives sont prêtes</string>
+    <string name="slides_start_new">Commencer une nouvelle présentation</string>
+
+    <string name="create_mode_dashboard">Tableau de bord</string>
+    <string name="create_dash_hint">Que doit afficher le tableau de bord ? Par exemple : le chiffre d\'affaires par mois et par région.</string>
+    <string name="dash_file_attach">Joindre une feuille de calcul</string>
+    <string name="dash_file_hint">CSV ou Excel (.xlsx), jusqu\'à 5 Mo et 50 000 lignes. Les lignes sont conservées avec votre tableau de bord ; seuls les noms de colonnes, quelques lignes d\'exemple et les totaux sont envoyés à l\'IA.</string>
+    <string name="dash_file_err_missing">Veuillez d\'abord joindre une feuille de calcul.</string>
+    <string name="dash_file_err_type">Veuillez joindre un fichier CSV ou Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Ce fichier est trop volumineux. Veuillez en joindre un de moins de 5 Mo.</string>
+    <string name="dash_file_err_unreadable">La feuille de calcul n\'a pas pu être lue. Veuillez essayer un autre fichier.</string>
+    <string name="dash_file_err_empty">Aucune ligne n\'a été trouvée. La première ligne doit contenir les noms de colonnes.</string>
+    <string name="dash_file_err_too_many_rows">Ce fichier contient plus de 50 000 lignes. Veuillez en joindre un plus petit.</string>
+    <string name="dash_file_err_too_many_columns">Ce fichier contient plus de 50 colonnes. Veuillez en joindre un avec moins de colonnes.</string>
+    <string name="dash_file_err_too_big">Ce fichier contient trop de données à afficher. Veuillez joindre moins de lignes ou de colonnes.</string>
+    <string name="dash_file_err_columns_changed">Aucun des graphiques ne correspond aux colonnes du nouveau fichier. Veuillez joindre un fichier avec les mêmes noms de colonnes.</string>
+    <string name="dash_open">Ouvrir le tableau de bord</string>
+    <string name="dash_replace">Remplacer les données</string>
+    <string name="dash_replaced">Données mises à jour à partir de %1$s. Les graphiques utilisent maintenant les nouvelles lignes.</string>
+    <string name="dash_err_build">Le tableau de bord n\'a pas pu être créé. Veuillez réessayer.</string>
+    <string name="dash_err_change">Impossible d\'appliquer la modification au tableau de bord. Veuillez réessayer.</string>
+    <string name="dash_err_not_dashboard">Ce projet n\'est pas un tableau de bord</string>
+    <string name="dash_err_save">Impossible d\'enregistrer les nouvelles données. Veuillez réessayer.</string>
+
+    <string name="play_button">Télécharger pour Google Play</string>
+    <string name="play_intro">Obtenez un app bundle (.aab) à importer dans la Google Play Console. Laissez Play App Signing activé lorsque vous créez l\'app.</string>
+    <string name="play_package_label">Nom du package</string>
+    <string name="play_package_hint">L\'identifiant permanent de votre app sur Google Play, par exemple com.yourname.appname. Vous ne pourrez plus le modifier après le premier téléchargement.</string>
+    <string name="play_package_locked">Nom du package : %1$s</string>
+    <string name="play_first">Première version (nous créons une nouvelle clé d\'importation pour vous)</string>
+    <string name="play_update">Mise à jour (joignez votre clé d\'importation)</string>
+    <string name="play_first_hint">Le téléchargement contient votre clé d\'importation et son mot de passe. Conservez-les en lieu sûr : VibeBuild n\'en garde pas de copie, et vous en aurez besoin pour chaque mise à jour.</string>
+    <string name="play_key_label">Clé d\'importation (.jks)</string>
+    <string name="play_password_label">Mot de passe de la clé</string>
+    <string name="play_alias_label">Alias de la clé</string>
+    <string name="play_key_hint">Votre clé est utilisée uniquement pour ce téléchargement. Elle n\'est pas enregistrée.</string>
+    <string name="play_download">Télécharger</string>
+    <string name="play_building">Création en cours... cela peut prendre quelques minutes.</string>
+    <string name="play_cancel">Annuler</string>
+    <string name="play_done_first">Téléchargé. Décompressez-le, conservez upload-key.jks et le mot de passe de README.txt en lieu sûr, puis importez app-release.aab dans la Play Console.</string>
+    <string name="play_done_update">Téléchargé. Importez app-release.aab dans la Play Console comme nouvelle version.</string>
+    <string name="play_err_package_format">Utilisez un nom de package comme com.yourname.appname : lettres minuscules, chiffres et traits de soulignement, au moins deux parties séparées par des points.</string>
+    <string name="play_err_package_reserved">Les noms de package commençant par com.vibebuild sont réservés. Veuillez utiliser le vôtre, par exemple com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play n\'accepte pas les noms de package commençant par com.example. Veuillez utiliser le vôtre.</string>
+    <string name="play_err_package_locked">Cette app a déjà un nom de package pour Google Play. Il ne peut pas être modifié.</string>
+    <string name="play_err_key_invalid">La clé d\'importation ou son mot de passe est incorrect. Vérifiez le fichier .jks, le mot de passe et l\'alias de la clé.</string>
+    <string name="play_err_key_type">Veuillez joindre le fichier de votre clé d\'importation (.jks, .keystore ou .p12).</string>
+    <string name="play_err_key_size">Ce fichier ne ressemble pas à une clé d\'importation. Veuillez joindre votre fichier .jks.</string>
+    <string name="play_err_key_missing">Veuillez joindre votre clé d\'importation.</string>
+    <string name="play_err_password_missing">Veuillez saisir le mot de passe de la clé.</string>
+    <string name="play_err_no_host">Publiez ou prévisualisez l\'app une fois avant de la télécharger pour Google Play.</string>
+    <string name="play_err_busy">Une autre compilation Android est en cours. Veuillez réessayer dans une minute.</string>
+    <string name="play_err_failed">Le téléchargement pour Google Play n\'a pas pu être créé. Veuillez réessayer.</string>
+</resources>

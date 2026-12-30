@@ -356,6 +356,19 @@ fun ProjectDetailScreen(
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
 
+                    // A dashboard: Open dashboard (the live page, else the preview) and Replace data; draws nothing for anything else
+                    var isDash by remember(project.id) { mutableStateOf(false) }
+                    com.kreativekoala.vibecoder.ui.apps.dash.DashSection(
+                        projectId = project.id,
+                        onOpen = {
+                            val live = uiState.deployedUrl ?: project.publishedUrl
+                            if (live != null) com.kreativekoala.vibecoder.util.TapFeedback.openUrl(context, live, "dash_open")
+                            else viewModel.loadPreview()
+                        },
+                        onIsDashboard = { isDash = it },
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+
                     // Deploy section
                     val liveUrl = uiState.deployedUrl ?: project.publishedUrl
                     if (liveUrl != null) {
@@ -495,7 +508,7 @@ fun ProjectDetailScreen(
                     // A deck gets the Publish part only: the tweak ideas are written for apps ("Add a clear button and a dark mode").
                     // The same SlidesViewModel as the deck buttons above (one per screen), so no second request.
                     val slidesVm: com.kreativekoala.vibecoder.ui.apps.slides.SlidesViewModel = androidx.hilt.navigation.compose.hiltViewModel()
-                    val isDeck = slidesVm.controller.state.collectAsState().value.isDeck
+                    val isDeck = slidesVm.controller.state.collectAsState().value.isDeck || isDash // a dashboard likewise gets no app ideas
                     if (liveUrl == null || (project.tweakCount == 0 && !isDeck)) {
                         Spacer(modifier = Modifier.height(12.dp))
                         val category = remember(project.id) { com.kreativekoala.vibecoder.ui.browse.classify(project) }
@@ -566,6 +579,13 @@ fun ProjectDetailScreen(
                             Text(stringResource(R.string.project_detail_export_android), fontWeight = FontWeight.SemiBold)
                         }
                     }
+
+                    // Download for Google Play (a signed .aab): hides itself while the server does not offer it
+                    com.kreativekoala.vibecoder.ui.apps.play.PlayExportSection(
+                        projectId = project.id,
+                        enabled = !uiState.isExportingApk,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
 
                     // Keys the generated app needs (third-party APIs, Stripe); the card hides itself when the app needs none
                     Spacer(modifier = Modifier.height(12.dp))

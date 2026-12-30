@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Sllajdet e tua janë gati</string>
+    <string name="slides_start_new">Nis një prezantim të ri me sllajde</string>
+
+    <string name="create_mode_dashboard">Panel</string>
+    <string name="create_dash_hint">Çfarë duhet të tregojë paneli? Për shembull: të ardhurat sipas muajit dhe rajonit.</string>
+    <string name="dash_file_attach">Bashkëngjit një fletë llogaritëse</string>
+    <string name="dash_file_hint">CSV ose Excel (.xlsx), deri në 5 MB dhe 50.000 rreshta. Rreshtat ruhen me panelin tënd; te AI dërgohen vetëm emrat e kolonave, disa rreshta shembull dhe totalet.</string>
+    <string name="dash_file_err_missing">Bashkëngjit fillimisht një fletë llogaritëse.</string>
+    <string name="dash_file_err_type">Bashkëngjit një skedar CSV ose Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Skedari është shumë i madh. Bashkëngjit një nën 5 MB.</string>
+    <string name="dash_file_err_unreadable">Fleta llogaritëse nuk u lexua dot. Provo një skedar tjetër.</string>
+    <string name="dash_file_err_empty">Nuk u gjet asnjë rresht. Rreshti i parë duhet të ketë emrat e kolonave.</string>
+    <string name="dash_file_err_too_many_rows">Skedari ka më shumë se 50.000 rreshta. Bashkëngjit një më të vogël.</string>
+    <string name="dash_file_err_too_many_columns">Skedari ka më shumë se 50 kolona. Bashkëngjit një me më pak kolona.</string>
+    <string name="dash_file_err_too_big">Skedari ka shumë të dhëna për t\'u shfaqur. Bashkëngjit më pak rreshta ose kolona.</string>
+    <string name="dash_file_err_columns_changed">Asnjë grafik nuk përputhet me kolonat e skedarit të ri. Bashkëngjit një skedar me të njëjtat emra kolonash.</string>
+    <string name="dash_open">Hap panelin</string>
+    <string name="dash_replace">Zëvendëso të dhënat</string>
+    <string name="dash_replaced">Të dhënat u përditësuan nga %1$s. Grafikët tani përdorin rreshtat e rinj.</string>
+    <string name="dash_err_build">Paneli nuk u krijua dot. Provo përsëri.</string>
+    <string name="dash_err_change">Ndryshimi nuk u zbatua dot në panel. Provo përsëri.</string>
+    <string name="dash_err_not_dashboard">Ky projekt nuk është panel</string>
+    <string name="dash_err_save">Të dhënat e reja nuk u ruajtën dot. Provo përsëri.</string>
+
+    <string name="play_button">Shkarko për Google Play</string>
+    <string name="play_intro">Merr një paketë aplikacioni (.aab) për ta ngarkuar në Google Play Console. Mbaje Play App Signing aktiv kur krijon aplikacionin.</string>
+    <string name="play_package_label">Emri i paketës</string>
+    <string name="play_package_hint">ID-ja e përhershme e aplikacionit tënd në Google Play, si com.yourname.appname. Nuk mund ta ndryshosh pas shkarkimit të parë.</string>
+    <string name="play_package_locked">Emri i paketës: %1$s</string>
+    <string name="play_first">Publikimi i parë (krijojmë një çelës të ri ngarkimi për ty)</string>
+    <string name="play_update">Përditësim (bashkëngjit çelësin tënd të ngarkimit)</string>
+    <string name="play_first_hint">Shkarkimi përfshin çelësin tënd të ngarkimit dhe fjalëkalimin e tij. Ruaji në vend të sigurt: VibeBuild nuk mban kopje, dhe të duhen për çdo përditësim.</string>
+    <string name="play_key_label">Çelësi i ngarkimit (.jks)</string>
+    <string name="play_password_label">Fjalëkalimi i çelësit</string>
+    <string name="play_alias_label">Pseudonimi i çelësit</string>
+    <string name="play_key_hint">Çelësi yt përdoret vetëm për këtë shkarkim. Nuk ruhet.</string>
+    <string name="play_download">Shkarko</string>
+    <string name="play_building">Po ndërtohet... kjo mund të zgjasë disa minuta.</string>
+    <string name="play_cancel">Anulo</string>
+    <string name="play_done_first">U shkarkua. Shpaketoje, ruaj upload-key.jks dhe fjalëkalimin nga README.txt në një vend të sigurt, pastaj ngarko app-release.aab në Play Console.</string>
+    <string name="play_done_update">U shkarkua. Ngarko app-release.aab në Play Console si publikim të ri.</string>
+    <string name="play_err_package_format">Përdor një emër pakete si com.yourname.appname: shkronja të vogla, shifra dhe nënvija, të paktën dy pjesë të ndara me pika.</string>
+    <string name="play_err_package_reserved">Emrat e paketave që fillojnë me com.vibebuild janë të rezervuar. Përdor tëndin, si com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play nuk pranon emra paketash që fillojnë me com.example. Përdor tëndin.</string>
+    <string name="play_err_package_locked">Ky aplikacion ka tashmë një emër pakete për Google Play. Nuk mund të ndryshohet.</string>
+    <string name="play_err_key_invalid">Çelësi i ngarkimit ose fjalëkalimi i tij nuk është i saktë. Kontrollo skedarin .jks, fjalëkalimin dhe pseudonimin e çelësit.</string>
+    <string name="play_err_key_type">Bashkëngjit skedarin e çelësit të ngarkimit (.jks, .keystore ose .p12).</string>
+    <string name="play_err_key_size">Ky skedar nuk duket si çelës ngarkimi. Bashkëngjit skedarin tënd .jks.</string>
+    <string name="play_err_key_missing">Bashkëngjit çelësin tënd të ngarkimit.</string>
+    <string name="play_err_password_missing">Fut fjalëkalimin e çelësit.</string>
+    <string name="play_err_no_host">Publiko ose shiko paraprakisht aplikacionin një herë para se ta shkarkosh për Google Play.</string>
+    <string name="play_err_busy">Po ekzekutohet një ndërtim tjetër Android. Provo përsëri pas një minute.</string>
+    <string name="play_err_failed">Shkarkimi për Google Play nuk u krijua dot. Provo përsëri.</string>
+</resources>

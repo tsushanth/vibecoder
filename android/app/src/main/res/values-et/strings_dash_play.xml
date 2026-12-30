@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Sinu slaidid on valmis</string>
+    <string name="slides_start_new">Alusta uut esitlust</string>
+
+    <string name="create_mode_dashboard">Juhtpaneel</string>
+    <string name="create_dash_hint">Mida juhtpaneel peaks näitama? Näiteks: tulu kuude ja piirkondade kaupa.</string>
+    <string name="dash_file_attach">Lisa arvutustabel</string>
+    <string name="dash_file_hint">CSV või Excel (.xlsx), kuni 5 MB ja 50 000 rida. Read hoitakse koos sinu juhtpaneeliga; tehisintellektile saadetakse ainult veergude nimed, mõni näidisrida ja kogusummad.</string>
+    <string name="dash_file_err_missing">Lisa esmalt arvutustabel.</string>
+    <string name="dash_file_err_type">Lisa CSV- või Excel-fail (.xlsx).</string>
+    <string name="dash_file_err_too_large">See fail on liiga suur. Lisa fail, mis on alla 5 MB.</string>
+    <string name="dash_file_err_unreadable">Arvutustabelit ei õnnestunud lugeda. Proovi mõnda muud faili.</string>
+    <string name="dash_file_err_empty">Ühtegi rida ei leitud. Esimeses reas peaksid olema veergude nimed.</string>
+    <string name="dash_file_err_too_many_rows">Selles failis on üle 50 000 rea. Lisa väiksem fail.</string>
+    <string name="dash_file_err_too_many_columns">Selles failis on üle 50 veeru. Lisa fail, milles on vähem veerge.</string>
+    <string name="dash_file_err_too_big">Selles failis on kuvamiseks liiga palju andmeid. Lisa vähem ridu või veerge.</string>
+    <string name="dash_file_err_columns_changed">Ükski diagramm ei sobi uue faili veergudega. Lisa fail, milles on samad veergude nimed.</string>
+    <string name="dash_open">Ava juhtpaneel</string>
+    <string name="dash_replace">Asenda andmed</string>
+    <string name="dash_replaced">Andmed uuendati failist %1$s. Diagrammid kasutavad nüüd uusi ridu.</string>
+    <string name="dash_err_build">Juhtpaneeli ei õnnestunud teha. Proovi uuesti.</string>
+    <string name="dash_err_change">Muudatust ei õnnestunud juhtpaneelile rakendada. Proovi uuesti.</string>
+    <string name="dash_err_not_dashboard">See projekt ei ole juhtpaneel</string>
+    <string name="dash_err_save">Uusi andmeid ei õnnestunud salvestada. Proovi uuesti.</string>
+
+    <string name="play_button">Laadi alla Google Play jaoks</string>
+    <string name="play_intro">Hangi rakenduse kimp (.aab), et see Google Play Console\'i üles laadida. Jäta Play App Signing rakenduse loomisel sisse.</string>
+    <string name="play_package_label">Paketi nimi</string>
+    <string name="play_package_hint">Sinu rakenduse püsiv ID Google Plays, näiteks com.yourname.appname. Pärast esimest allalaadimist ei saa sa seda muuta.</string>
+    <string name="play_package_locked">Paketi nimi: %1$s</string>
+    <string name="play_first">Esimene väljalase (loome sulle uue üleslaadimisvõtme)</string>
+    <string name="play_update">Värskendus (lisa oma üleslaadimisvõti)</string>
+    <string name="play_first_hint">Allalaaditud fail sisaldab sinu üleslaadimisvõtit ja selle parooli. Hoia neid turvaliselt: VibeBuild ei hoia koopiat ja sul on neid vaja iga värskenduse jaoks.</string>
+    <string name="play_key_label">Üleslaadimisvõti (.jks)</string>
+    <string name="play_password_label">Võtme parool</string>
+    <string name="play_alias_label">Võtme alias</string>
+    <string name="play_key_hint">Sinu võtit kasutatakse ainult selle allalaadimise jaoks. Seda ei salvestata.</string>
+    <string name="play_download">Laadi alla</string>
+    <string name="play_building">Koostamine... see võib võtta mõne minuti.</string>
+    <string name="play_cancel">Tühista</string>
+    <string name="play_done_first">Alla laaditud. Paki see lahti, hoia upload-key.jks ja README.txt failis olev parool turvalises kohas ning laadi siis app-release.aab Play Console\'i üles.</string>
+    <string name="play_done_update">Alla laaditud. Laadi app-release.aab uue väljalaskena Play Console\'i üles.</string>
+    <string name="play_err_package_format">Kasuta paketi nime nagu com.yourname.appname: väiketähed, numbrid ja alakriipsud, vähemalt kaks punktiga eraldatud osa.</string>
+    <string name="play_err_package_reserved">Paketinimed, mis algavad com.vibebuild, on reserveeritud. Kasuta oma nime, näiteks com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play ei aktsepteeri paketinimesid, mis algavad com.example. Kasuta oma nime.</string>
+    <string name="play_err_package_locked">Sellel rakendusel on juba Google Play paketi nimi. Seda ei saa muuta.</string>
+    <string name="play_err_key_invalid">Üleslaadimisvõti või selle parool ei ole õige. Kontrolli .jks-faili, parooli ja võtme aliast.</string>
+    <string name="play_err_key_type">Lisa oma üleslaadimisvõtme fail (.jks, .keystore või .p12).</string>
+    <string name="play_err_key_size">See fail ei näe välja nagu üleslaadimisvõti. Lisa oma .jks-fail.</string>
+    <string name="play_err_key_missing">Lisa oma üleslaadimisvõti.</string>
+    <string name="play_err_password_missing">Sisesta võtme parool.</string>
+    <string name="play_err_no_host">Avalda rakendus või vaata selle eelvaadet üks kord enne, kui laadid selle Google Play jaoks alla.</string>
+    <string name="play_err_busy">Teine Androidi koostamine on pooleli. Proovi minuti pärast uuesti.</string>
+    <string name="play_err_failed">Google Play allalaadimist ei õnnestunud teha. Proovi uuesti.</string>
+</resources>

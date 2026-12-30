@@ -174,7 +174,9 @@ class ProjectRepository @Inject constructor(
         editedPlan: BuildPlan? = null,
         /** "slides" for a deck; null = an app (left out of the request). */
         outputType: String? = null,
-        sourceDoc: SourceDoc? = null
+        sourceDoc: SourceDoc? = null,
+        /** The spreadsheet for outputType "dashboard"; null = left out. */
+        dataFile: com.kreativekoala.vibecoder.data.model.DataFile? = null
     ): Flow<SseEvent> {
         val request = GenerateRequest(
             prompt = prompt,
@@ -184,7 +186,8 @@ class ProjectRepository @Inject constructor(
             approvedPlan = editedPlan,
             planEdited = if (editedPlan != null) true else null,
             outputType = outputType,
-            sourceDoc = sourceDoc
+            sourceDoc = sourceDoc,
+            dataFile = dataFile
         )
         val jsonBody = gson.toJson(request)
         return sseStreamReader.stream(
