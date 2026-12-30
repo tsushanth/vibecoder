@@ -20,6 +20,29 @@ export function normalizeChangePlan(raw) {
     return { summary, steps };
 }
 
+// The assistant turn is started with "{" (CHANGE_PLAN_PREFILL) so the reply is the object itself, never a sentence first.
+// 2026-12-24: 4 of 4 change-plan failures in a row were "Change plan failed validation" (no readable object): no prefill, 500 tokens
+// for up to five 400-char steps in any language, and no second try. Same causes /plan had before #658.
+export const CHANGE_PLAN_PREFILL = '{';
+export const CHANGE_PLAN_MAX_TOKENS = 1000;
+
+/** Reads a model reply (with or without the prefilled "{", in a fence, after a sentence). Returns { plan, sawObject }. */
+export function parseChangePlanReply(text) {
+    const body = typeof text === 'string' ? text : '';
+    let sawObject = false;
+    for (const candidate of [CHANGE_PLAN_PREFILL + body, body]) {
+        const start = candidate.indexOf('{');
+        const end = candidate.lastIndexOf('}');
+        if (start < 0 || end <= start) continue;
+        sawObject = true;
+        let raw;
+        try { raw = JSON.parse(candidate.slice(start, end + 1)); } catch { continue; }
+        const plan = normalizeChangePlan(raw);
+        if (plan) return { plan, sawObject };
+    }
+    return { plan: null, sawObject };
+}
+
 /** What the model is told: data only, bounded. */
 export function changePlanUserMessage({ title, initialPrompt, change }) {
     return `App title: ${clean(title, 120) || '(none)'}\nFirst built for: ${clean(initialPrompt, 600) || '(unknown)'}\nChange requested: ${clean(change, 2000)}`;

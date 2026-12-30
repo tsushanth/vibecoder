@@ -75,7 +75,7 @@ import { removeCustomDomains } from '../lib/appDataPurge.js';
 import { removeDomain as removeCustomDomain } from '../services/domainService.js';
 import { looksLikePastedCode } from '../lib/promptGuard.js';
 import { readEditedPlan, EDITED_PLAN_MESSAGES } from '../lib/editedPlan.js';
-import { changePlanEnabled, CHANGE_PLAN_SYSTEM, normalizeChangePlan, changePlanUserMessage } from '../lib/changePlan.js';
+import { changePlanEnabled, CHANGE_PLAN_SYSTEM, CHANGE_PLAN_PREFILL, CHANGE_PLAN_MAX_TOKENS, parseChangePlanReply, changePlanUserMessage } from '../lib/changePlan.js';
 import { knowledgeEnabled, checkKnowledge, readKnowledge, KNOWLEDGE_MESSAGES, KNOWLEDGE_MAX } from '../lib/projectKnowledge.js';
 import { deriveTitle, brandTitleFromBundle } from '../lib/projectTitle.js';
 import { publicCreatorName, withPublicCreator } from '../lib/creatorHandle.js';
@@ -2496,22 +2496,36 @@ router.post('/:id/change-plan', async (req, res, next) => {
         if (!key) { await planCost.release(); return res.status(503).json({ error: 'Planning is temporarily unavailable. You can still make the change directly.' }); }
         let plan = null;
         try {
-            const response = await fetch('https://api.anthropic.com/v1/messages', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-                body: JSON.stringify({
-                    model: 'claude-haiku-4-5-20251001', max_tokens: 500, system: CHANGE_PLAN_SYSTEM,
-                    // redacted copy: a pasted credential must never reach the model provider (the vault capture happens on /tweak)
-                    messages: [{ role: 'user', content: redactForLog(changePlanUserMessage({ title: project.title, initialPrompt: project.initial_prompt, change: tweakDescription })) }],
-                }),
-                signal: AbortSignal.timeout(15000),
-            });
-            if (!response.ok) { recordLlm({ model: 'claude-haiku-4-5', feature: 'change_plan', ok: false }); throw new Error(`Anthropic API error: ${response.status}`); }
-            const data = await response.json();
-            recordLlm({ model: data.model || 'claude-haiku-4-5', usage: data.usage, feature: 'change_plan' });
-            const m = (data.content?.[0]?.text || '').match(/\{[\s\S]*\}/);
-            try { plan = m ? normalizeChangePlan(JSON.parse(m[0])) : null; } catch { plan = null; }
-            if (!plan) throw new Error('Change plan failed validation');
+            let invalid = null;
+            const deadline = Date.now() + 15000; // ONE 15 s budget for the route, retry included (as /plan)
+            for (let attempt = 0; attempt < 2 && !plan; attempt++) {
+                if (attempt && deadline - Date.now() < 3000) break; // no time for a second try: fail with the first error
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+                    body: JSON.stringify({
+                        model: 'claude-haiku-4-5-20251001', max_tokens: CHANGE_PLAN_MAX_TOKENS, system: CHANGE_PLAN_SYSTEM,
+                        // redacted copy: a pasted credential must never reach the model provider (the vault capture happens on /tweak)
+                        messages: [
+                            { role: 'user', content: redactForLog(changePlanUserMessage({ title: project.title, initialPrompt: project.initial_prompt, change: tweakDescription })) },
+                            { role: 'assistant', content: CHANGE_PLAN_PREFILL },
+                        ],
+                    }),
+                    signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
+                });
+                if (!response.ok) { recordLlm({ model: 'claude-haiku-4-5', feature: 'change_plan', ok: false }); throw new Error(`Anthropic API error: ${response.status}`); }
+                const data = await response.json();
+                recordLlm({ model: data.model || 'claude-haiku-4-5', usage: data.usage, feature: 'change_plan' });
+                const text = data.content?.[0]?.text || '';
+                const read = parseChangePlanReply(text);
+                plan = read.plan;
+                if (!plan) {
+                    // fixed messages only: model text must never reach the externally reported error
+                    invalid = invalid || new Error(read.sawObject ? 'Change plan failed validation' : 'No JSON object in change plan reply');
+                    console.error(`[change-plan] unusable model reply (attempt ${attempt + 1}) stop_reason=${data.stop_reason} text=${planLogSnippet(text)}`);
+                }
+            }
+            if (!plan) throw invalid;
         } catch (err) {
             await planCost.release();
             reportFailure('change_plan:llm', err);
@@ -3201,6 +3215,14 @@ router.post('/:id/tweak', watchBuild('tweak'), async (req, res) => {
             .eq('id', id)
             .single();
 
+        // A read that failed (database restart, timeout) is not "deleted": a 404 here makes the Android app close the screen and take
+        // the app off its list (GoneProjects, #665). PGRST116 = no row; 22P02 = an id that is not a uuid (also no such project).
+        if (projectError && projectError.code !== 'PGRST116' && projectError.code !== '22P02') {
+            console.error(`[tweak] project read failed: ${projectError.code || 'error'}`);
+            reportFailure('tweak:project_read', new Error(`project read failed: ${String(projectError.code || 'error').slice(0, 20)}`));
+            res.locals.failureReported = true;
+            return res.status(503).json({ error: 'Could not load this app right now. Please try again in a moment.', code: 'project_read_failed' });
+        }
         if (projectError || !project) {
             console.log(`[tweak] Project not found: ${id}`);
             return res.status(404).json({ error: 'Project not found' });
