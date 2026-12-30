@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -111,6 +112,10 @@ fun CreateScreen(
     val documentPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri -> uri?.let { viewModel.attachDocument(it) } }
+    // "Attach a spreadsheet" for a dashboard: the same system picker (DashRules has the types; the name decides in the end)
+    val dataPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let { viewModel.attachDataFile(it) } }
     // which modes the server offers, asked again each time this screen shows; both off = the screen as before
     LaunchedEffect(Unit) { viewModel.refreshModes() }
 
@@ -331,6 +336,7 @@ fun CreateScreen(
                 onCancel = { viewModel.cancelGeneration() },
                 onOpenPreview = { viewModel.openPreview() },
                 onPublish = { viewModel.openPublish() },
+                onDashReplaced = { viewModel.dashDataReplaced(it) },
                 onNewApp = { viewModel.newChat() },
                 onTweak = gatedTweak,
                 onDraftDropped = { viewModel.dropTweakDraft() },
@@ -372,9 +378,15 @@ fun CreateScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // App or Slides: only while the server offers slides
-                if (uiState.modes.slides) {
-                    OutputPicker(slides = uiState.slidesMode, onSlides = { viewModel.setSlidesMode(it) })
+                // App, Slides or Dashboard: each only while the server offers it
+                if (uiState.modes.slides || uiState.modes.dataDash) {
+                    OutputPicker(
+                        slidesOffered = uiState.modes.slides, dashOffered = uiState.modes.dataDash,
+                        slides = uiState.slidesMode, dash = uiState.dashMode,
+                        onApp = { viewModel.setSlidesMode(false); viewModel.setDashMode(false) },
+                        onSlides = { viewModel.setSlidesMode(true) },
+                        onDash = { viewModel.setDashMode(true) }
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
                 }
 
@@ -395,7 +407,13 @@ fun CreateScreen(
                             .heightIn(min = 120.dp),
                         placeholder = {
                             Text(
-                                text = stringResource(if (uiState.slidesMode) R.string.create_slides_hint else R.string.create_prompt_placeholder),
+                                text = stringResource(
+                                    when {
+                                        uiState.dashMode -> R.string.create_dash_hint
+                                        uiState.slidesMode -> R.string.create_slides_hint
+                                        else -> R.string.create_prompt_placeholder
+                                    }
+                                ),
                                 color = TextTertiary
                             )
                         },
@@ -448,7 +466,7 @@ fun CreateScreen(
                     }
 
                     // The attached document: its name, and a way to take it off
-                    uiState.sourceDoc?.let { doc ->
+                    if (!uiState.dashMode) uiState.sourceDoc?.let { doc ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -461,6 +479,25 @@ fun CreateScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(doc.name, color = TextPrimary, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             IconButton(onClick = { viewModel.removeDocument() }) {
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.app_keys_remove), tint = TextPrimary)
+                            }
+                        }
+                    }
+
+                    // The attached spreadsheet (Dashboard): its name, and a way to take it off
+                    if (uiState.dashMode) uiState.dataFile?.let { file ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(DarkBackground)
+                                .padding(start = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.TableChart, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(file.name, color = TextPrimary, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { viewModel.removeDataFile() }) {
                                 Icon(Icons.Default.Close, contentDescription = stringResource(R.string.app_keys_remove), tint = TextPrimary)
                             }
                         }
@@ -507,8 +544,27 @@ fun CreateScreen(
                     }
                 }
 
-                // "Attach a document": only while the server offers it
-                if (uiState.modes.sourceDoc) {
+                // "Attach a spreadsheet": a dashboard is built from one (only in Dashboard mode)
+                if (uiState.dashMode) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextButton(
+                        onClick = { com.kreativekoala.vibecoder.util.TapFeedback.launchPicker(context, "create_spreadsheet") { dataPickerLauncher.launch(com.kreativekoala.vibecoder.data.repository.DashRules.PICKER_TYPES) } },
+                        contentPadding = PaddingValues(horizontal = 4.dp)
+                    ) {
+                        Icon(Icons.Default.TableChart, contentDescription = null, tint = VibePurple, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(stringResource(R.string.dash_file_attach), color = VibePurple)
+                    }
+                    Text(
+                        text = stringResource(R.string.dash_file_hint),
+                        color = TextTertiary,
+                        fontSize = 12.sp,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
+                    )
+                }
+
+                // "Attach a document": only while the server offers it (a dashboard is built from its spreadsheet instead)
+                if (uiState.modes.sourceDoc && !uiState.dashMode) {
                     Spacer(modifier = Modifier.height(8.dp))
                     TextButton(
                         onClick = { com.kreativekoala.vibecoder.util.TapFeedback.launchPicker(context, "create_document") { documentPickerLauncher.launch(com.kreativekoala.vibecoder.data.repository.SourceDocRules.PICKER_TYPES) } },
@@ -574,17 +630,21 @@ fun CreateScreen(
     }
 }
 
-/** App or Slides: what the next build makes. Shown only while the server offers slides. */
+/** App, Slides or Dashboard: what the next build makes. Each choice only while the server offers it. */
 @Composable
-private fun OutputPicker(slides: Boolean, onSlides: (Boolean) -> Unit) {
+private fun OutputPicker(
+    slidesOffered: Boolean, dashOffered: Boolean, slides: Boolean, dash: Boolean,
+    onApp: () -> Unit, onSlides: () -> Unit, onDash: () -> Unit
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = VibePurple.copy(alpha = 0.25f),
             selectedLabelColor = TextPrimary,
             labelColor = TextSecondary
         )
-        FilterChip(selected = !slides, onClick = { onSlides(false) }, label = { Text(stringResource(R.string.create_mode_app)) }, colors = colors)
-        FilterChip(selected = slides, onClick = { onSlides(true) }, label = { Text(stringResource(R.string.create_mode_slides)) }, colors = colors)
+        FilterChip(selected = !slides && !dash, onClick = onApp, label = { Text(stringResource(R.string.create_mode_app)) }, colors = colors)
+        if (slidesOffered) FilterChip(selected = slides, onClick = onSlides, label = { Text(stringResource(R.string.create_mode_slides)) }, colors = colors)
+        if (dashOffered) FilterChip(selected = dash, onClick = onDash, label = { Text(stringResource(R.string.create_mode_dashboard)) }, colors = colors)
     }
 }
 

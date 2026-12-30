@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Diasi ovat valmiit</string>
+    <string name="slides_start_new">Aloita uusi esitys</string>
+
+    <string name="create_mode_dashboard">Koontinäyttö</string>
+    <string name="create_dash_hint">Mitä koontinäytön pitäisi näyttää? Esimerkiksi: liikevaihto kuukausittain ja alueittain.</string>
+    <string name="dash_file_attach">Liitä laskentataulukko</string>
+    <string name="dash_file_hint">CSV tai Excel (.xlsx), enintään 5 MB ja 50 000 riviä. Rivit säilytetään koontinäyttösi kanssa; tekoälylle lähetetään vain sarakkeiden nimet, muutama esimerkkirivi ja summat.</string>
+    <string name="dash_file_err_missing">Liitä ensin laskentataulukko.</string>
+    <string name="dash_file_err_type">Liitä CSV- tai Excel-tiedosto (.xlsx).</string>
+    <string name="dash_file_err_too_large">Tiedosto on liian suuri. Liitä alle 5 MB:n tiedosto.</string>
+    <string name="dash_file_err_unreadable">Laskentataulukkoa ei voitu lukea. Kokeile toista tiedostoa.</string>
+    <string name="dash_file_err_empty">Rivejä ei löytynyt. Ensimmäisellä rivillä pitää olla sarakkeiden nimet.</string>
+    <string name="dash_file_err_too_many_rows">Tiedostossa on yli 50 000 riviä. Liitä pienempi tiedosto.</string>
+    <string name="dash_file_err_too_many_columns">Tiedostossa on yli 50 saraketta. Liitä tiedosto, jossa on vähemmän sarakkeita.</string>
+    <string name="dash_file_err_too_big">Tiedostossa on liikaa tietoa näytettäväksi. Liitä vähemmän rivejä tai sarakkeita.</string>
+    <string name="dash_file_err_columns_changed">Mikään kaavioista ei sovi uuden tiedoston sarakkeisiin. Liitä tiedosto, jossa on samat sarakkeiden nimet.</string>
+    <string name="dash_open">Avaa koontinäyttö</string>
+    <string name="dash_replace">Korvaa tiedot</string>
+    <string name="dash_replaced">Tiedot päivitetty tiedostosta %1$s. Kaaviot käyttävät nyt uusia rivejä.</string>
+    <string name="dash_err_build">Koontinäyttöä ei voitu tehdä. Yritä uudelleen.</string>
+    <string name="dash_err_change">Muutosta ei voitu tehdä koontinäyttöön. Yritä uudelleen.</string>
+    <string name="dash_err_not_dashboard">Tämä projekti ei ole koontinäyttö</string>
+    <string name="dash_err_save">Uusia tietoja ei voitu tallentaa. Yritä uudelleen.</string>
+
+    <string name="play_button">Lataa Google Playta varten</string>
+    <string name="play_intro">Hanki sovelluspaketti (.aab) ladattavaksi Google Play Consoleen. Pidä Play App Signing päällä, kun luot sovelluksen.</string>
+    <string name="play_package_label">Paketin nimi</string>
+    <string name="play_package_hint">Sovelluksesi pysyvä tunnus Google Playssa, esimerkiksi com.yourname.appname. Et voi muuttaa sitä ensimmäisen latauksen jälkeen.</string>
+    <string name="play_package_locked">Paketin nimi: %1$s</string>
+    <string name="play_first">Ensimmäinen julkaisu (teemme sinulle uuden latausavaimen)</string>
+    <string name="play_update">Päivitys (liitä latausavaimesi)</string>
+    <string name="play_first_hint">Lataus sisältää latausavaimesi ja sen salasanan. Säilytä ne turvassa: VibeBuild ei säilytä niistä kopiota, ja tarvitset niitä jokaiseen päivitykseen.</string>
+    <string name="play_key_label">Latausavain (.jks)</string>
+    <string name="play_password_label">Avaimen salasana</string>
+    <string name="play_alias_label">Avaimen alias</string>
+    <string name="play_key_hint">Avaintasi käytetään vain tähän lataukseen. Sitä ei tallenneta.</string>
+    <string name="play_download">Lataa</string>
+    <string name="play_building">Rakennetaan... tämä voi kestää muutaman minuutin.</string>
+    <string name="play_cancel">Peruuta</string>
+    <string name="play_done_first">Ladattu. Pura paketti, säilytä upload-key.jks ja README.txt-tiedoston salasana turvallisessa paikassa ja lataa sitten app-release.aab Play Consoleen.</string>
+    <string name="play_done_update">Ladattu. Lataa app-release.aab Play Consoleen uutena julkaisuna.</string>
+    <string name="play_err_package_format">Käytä paketin nimeä, kuten com.yourname.appname: pieniä kirjaimia, numeroita ja alaviivoja, vähintään kaksi pisteellä erotettua osaa.</string>
+    <string name="play_err_package_reserved">Paketin nimet, jotka alkavat com.vibebuild, on varattu. Käytä omaasi, kuten com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play ei hyväksy paketin nimiä, jotka alkavat com.example. Käytä omaasi.</string>
+    <string name="play_err_package_locked">Tällä sovelluksella on jo paketin nimi Google Playta varten. Sitä ei voi muuttaa.</string>
+    <string name="play_err_key_invalid">Latausavain tai sen salasana ei ole oikein. Tarkista .jks-tiedosto, salasana ja avaimen alias.</string>
+    <string name="play_err_key_type">Liitä latausavaintiedostosi (.jks, .keystore tai .p12).</string>
+    <string name="play_err_key_size">Tiedosto ei näytä latausavaimelta. Liitä .jks-tiedostosi.</string>
+    <string name="play_err_key_missing">Liitä latausavaimesi.</string>
+    <string name="play_err_password_missing">Anna avaimen salasana.</string>
+    <string name="play_err_no_host">Julkaise tai esikatsele sovellusta kerran ennen kuin lataat sen Google Playta varten.</string>
+    <string name="play_err_busy">Toinen Android-käännös on käynnissä. Yritä uudelleen minuutin päästä.</string>
+    <string name="play_err_failed">Google Play -latausta ei voitu tehdä. Yritä uudelleen.</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Twoje slajdy są gotowe</string>
+    <string name="slides_start_new">Zacznij nową prezentację</string>
+
+    <string name="create_mode_dashboard">Pulpit</string>
+    <string name="create_dash_hint">Co ma pokazywać pulpit? Na przykład: przychody według miesięcy i regionów.</string>
+    <string name="dash_file_attach">Dołącz arkusz kalkulacyjny</string>
+    <string name="dash_file_hint">CSV lub Excel (.xlsx), do 5 MB i 50 000 wierszy. Wiersze są przechowywane razem z pulpitem; do AI wysyłane są tylko nazwy kolumn, kilka przykładowych wierszy i sumy.</string>
+    <string name="dash_file_err_missing">Najpierw dołącz arkusz kalkulacyjny.</string>
+    <string name="dash_file_err_type">Dołącz plik CSV lub Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Ten plik jest za duży. Dołącz plik mniejszy niż 5 MB.</string>
+    <string name="dash_file_err_unreadable">Nie udało się odczytać arkusza. Spróbuj z innym plikiem.</string>
+    <string name="dash_file_err_empty">Nie znaleziono żadnych wierszy. Pierwszy wiersz powinien zawierać nazwy kolumn.</string>
+    <string name="dash_file_err_too_many_rows">Ten plik ma ponad 50 000 wierszy. Dołącz mniejszy plik.</string>
+    <string name="dash_file_err_too_many_columns">Ten plik ma ponad 50 kolumn. Dołącz plik z mniejszą liczbą kolumn.</string>
+    <string name="dash_file_err_too_big">Ten plik zawiera zbyt dużo danych do wyświetlenia. Dołącz mniej wierszy lub kolumn.</string>
+    <string name="dash_file_err_columns_changed">Żaden wykres nie pasuje do kolumn nowego pliku. Dołącz plik z tymi samymi nazwami kolumn.</string>
+    <string name="dash_open">Otwórz pulpit</string>
+    <string name="dash_replace">Zastąp dane</string>
+    <string name="dash_replaced">Zaktualizowano dane z pliku %1$s. Wykresy używają teraz nowych wierszy.</string>
+    <string name="dash_err_build">Nie udało się utworzyć pulpitu. Spróbuj ponownie.</string>
+    <string name="dash_err_change">Nie udało się wprowadzić zmiany w pulpicie. Spróbuj ponownie.</string>
+    <string name="dash_err_not_dashboard">Ten projekt nie jest pulpitem</string>
+    <string name="dash_err_save">Nie udało się zapisać nowych danych. Spróbuj ponownie.</string>
+
+    <string name="play_button">Pobierz dla Google Play</string>
+    <string name="play_intro">Pobierz pakiet aplikacji (.aab) do przesłania w Google Play Console. Podczas tworzenia aplikacji pozostaw włączone Play App Signing.</string>
+    <string name="play_package_label">Nazwa pakietu</string>
+    <string name="play_package_hint">Stały identyfikator Twojej aplikacji w Google Play, np. com.yourname.appname. Po pierwszym pobraniu nie można go zmienić.</string>
+    <string name="play_package_locked">Nazwa pakietu: %1$s</string>
+    <string name="play_first">Pierwsza wersja (utworzymy dla Ciebie nowy klucz przesyłania)</string>
+    <string name="play_update">Aktualizacja (dołącz swój klucz przesyłania)</string>
+    <string name="play_first_hint">Pobrany plik zawiera Twój klucz przesyłania i jego hasło. Przechowuj je w bezpiecznym miejscu: VibeBuild nie zachowuje kopii, a będą potrzebne przy każdej aktualizacji.</string>
+    <string name="play_key_label">Klucz przesyłania (.jks)</string>
+    <string name="play_password_label">Hasło klucza</string>
+    <string name="play_alias_label">Alias klucza</string>
+    <string name="play_key_hint">Twój klucz jest używany tylko do tego pobrania. Nie jest zapisywany.</string>
+    <string name="play_download">Pobierz</string>
+    <string name="play_building">Trwa kompilacja... może to potrwać kilka minut.</string>
+    <string name="play_cancel">Anuluj</string>
+    <string name="play_done_first">Pobrano. Rozpakuj plik, przechowaj upload-key.jks i hasło z README.txt w bezpiecznym miejscu, a potem prześlij app-release.aab do Play Console.</string>
+    <string name="play_done_update">Pobrano. Prześlij app-release.aab do Play Console jako nową wersję.</string>
+    <string name="play_err_package_format">Użyj nazwy pakietu w stylu com.yourname.appname: małe litery, cyfry i podkreślenia, co najmniej dwie części oddzielone kropkami.</string>
+    <string name="play_err_package_reserved">Nazwy pakietów zaczynające się od com.vibebuild są zarezerwowane. Użyj własnej, np. com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play nie akceptuje nazw pakietów zaczynających się od com.example. Użyj własnej.</string>
+    <string name="play_err_package_locked">Ta aplikacja ma już nazwę pakietu dla Google Play. Nie można jej zmienić.</string>
+    <string name="play_err_key_invalid">Klucz przesyłania lub jego hasło są nieprawidłowe. Sprawdź plik .jks, hasło i alias klucza.</string>
+    <string name="play_err_key_type">Dołącz plik klucza przesyłania (.jks, .keystore lub .p12).</string>
+    <string name="play_err_key_size">Ten plik nie wygląda na klucz przesyłania. Dołącz swój plik .jks.</string>
+    <string name="play_err_key_missing">Dołącz swój klucz przesyłania.</string>
+    <string name="play_err_password_missing">Wpisz hasło klucza.</string>
+    <string name="play_err_no_host">Opublikuj aplikację lub wyświetl jej podgląd przynajmniej raz, zanim pobierzesz ją dla Google Play.</string>
+    <string name="play_err_busy">Trwa inna kompilacja Androida. Spróbuj ponownie za minutę.</string>
+    <string name="play_err_failed">Nie udało się przygotować pliku dla Google Play. Spróbuj ponownie.</string>
+</resources>

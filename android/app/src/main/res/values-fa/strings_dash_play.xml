@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">اسلایدهای شما آماده است</string>
+    <string name="slides_start_new">شروع یک ارائهٔ جدید</string>
+
+    <string name="create_mode_dashboard">داشبورد</string>
+    <string name="create_dash_hint">داشبورد چه چیزی را نشان دهد؟ برای مثال: درآمد بر اساس ماه و منطقه.</string>
+    <string name="dash_file_attach">پیوست کردن صفحه‌گسترده</string>
+    <string name="dash_file_hint">CSV یا Excel (.xlsx)، حداکثر 5 MB و 50,000 ردیف. ردیف‌ها همراه داشبورد شما نگه داشته می‌شوند؛ فقط نام ستون‌ها، چند ردیف نمونه و جمع‌ها برای هوش مصنوعی فرستاده می‌شود.</string>
+    <string name="dash_file_err_missing">لطفاً ابتدا یک صفحه‌گسترده پیوست کنید.</string>
+    <string name="dash_file_err_type">لطفاً یک فایل CSV یا Excel (.xlsx) پیوست کنید.</string>
+    <string name="dash_file_err_too_large">این فایل خیلی بزرگ است. لطفاً فایلی کمتر از 5 MB پیوست کنید.</string>
+    <string name="dash_file_err_unreadable">صفحه‌گسترده خوانده نشد. لطفاً فایل دیگری را امتحان کنید.</string>
+    <string name="dash_file_err_empty">هیچ ردیفی پیدا نشد. ردیف اول باید نام ستون‌ها را داشته باشد.</string>
+    <string name="dash_file_err_too_many_rows">این فایل بیش از 50,000 ردیف دارد. لطفاً فایل کوچک‌تری پیوست کنید.</string>
+    <string name="dash_file_err_too_many_columns">این فایل بیش از 50 ستون دارد. لطفاً فایلی با ستون‌های کمتر پیوست کنید.</string>
+    <string name="dash_file_err_too_big">این فایل داده‌های زیادی برای نمایش دارد. لطفاً ردیف‌ها یا ستون‌های کمتری پیوست کنید.</string>
+    <string name="dash_file_err_columns_changed">هیچ‌یک از نمودارها با ستون‌های فایل جدید جور نیست. لطفاً فایلی با همان نام ستون‌ها پیوست کنید.</string>
+    <string name="dash_open">باز کردن داشبورد</string>
+    <string name="dash_replace">جایگزینی داده‌ها</string>
+    <string name="dash_replaced">داده‌ها از %1$s به‌روز شد. نمودارها اکنون از ردیف‌های جدید استفاده می‌کنند.</string>
+    <string name="dash_err_build">داشبورد ساخته نشد. لطفاً دوباره امتحان کنید.</string>
+    <string name="dash_err_change">تغییر روی داشبورد اعمال نشد. لطفاً دوباره امتحان کنید.</string>
+    <string name="dash_err_not_dashboard">این پروژه داشبورد نیست</string>
+    <string name="dash_err_save">داده‌های جدید ذخیره نشد. لطفاً دوباره امتحان کنید.</string>
+
+    <string name="play_button">دانلود برای Google Play</string>
+    <string name="play_intro">یک بستهٔ برنامه (.aab) برای بارگذاری در Google Play Console دریافت کنید. هنگام ساختن برنامه، Play App Signing را روشن نگه دارید.</string>
+    <string name="play_package_label">نام بسته</string>
+    <string name="play_package_hint">شناسهٔ دائمی برنامهٔ شما در Google Play، مانند com.yourname.appname. پس از اولین دانلود نمی‌توانید آن را تغییر دهید.</string>
+    <string name="play_package_locked">نام بسته: %1$s</string>
+    <string name="play_first">انتشار اول (یک کلید بارگذاری جدید برایتان می‌سازیم)</string>
+    <string name="play_update">به‌روزرسانی (کلید بارگذاری خود را پیوست کنید)</string>
+    <string name="play_first_hint">دانلود شامل کلید بارگذاری شما و رمز آن است. آن‌ها را در جای امن نگه دارید: VibeBuild نسخه‌ای از آن‌ها نگه نمی‌دارد و برای هر به‌روزرسانی به آن‌ها نیاز دارید.</string>
+    <string name="play_key_label">کلید بارگذاری (.jks)</string>
+    <string name="play_password_label">رمز کلید</string>
+    <string name="play_alias_label">نام مستعار کلید</string>
+    <string name="play_key_hint">کلید شما فقط برای همین دانلود استفاده می‌شود. ذخیره نمی‌شود.</string>
+    <string name="play_download">دانلود</string>
+    <string name="play_building">در حال ساخت... ممکن است چند دقیقه طول بکشد.</string>
+    <string name="play_cancel">لغو</string>
+    <string name="play_done_first">دانلود شد. آن را از حالت فشرده خارج کنید، upload-key.jks و رمز موجود در README.txt را در جای امنی نگه دارید، سپس app-release.aab را در Play Console بارگذاری کنید.</string>
+    <string name="play_done_update">دانلود شد. app-release.aab را به‌عنوان یک انتشار جدید در Play Console بارگذاری کنید.</string>
+    <string name="play_err_package_format">از نام بسته‌ای مانند com.yourname.appname استفاده کنید: حروف کوچک، رقم و زیرخط، با دست‌کم دو بخش که با نقطه جدا شده‌اند.</string>
+    <string name="play_err_package_reserved">نام‌های بسته‌ای که با com.vibebuild شروع می‌شوند رزرو شده‌اند. لطفاً از نام خودتان استفاده کنید، مانند com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play نام‌های بسته‌ای را که با com.example شروع می‌شوند نمی‌پذیرد. لطفاً از نام خودتان استفاده کنید.</string>
+    <string name="play_err_package_locked">این برنامه از قبل یک نام بسته برای Google Play دارد. قابل تغییر نیست.</string>
+    <string name="play_err_key_invalid">کلید بارگذاری یا رمز آن درست نیست. فایل .jks، رمز و نام مستعار کلید را بررسی کنید.</string>
+    <string name="play_err_key_type">لطفاً فایل کلید بارگذاری خود را پیوست کنید (.jks، .keystore یا .p12).</string>
+    <string name="play_err_key_size">این فایل شبیه کلید بارگذاری نیست. لطفاً فایل .jks خود را پیوست کنید.</string>
+    <string name="play_err_key_missing">لطفاً کلید بارگذاری خود را پیوست کنید.</string>
+    <string name="play_err_password_missing">لطفاً رمز کلید را وارد کنید.</string>
+    <string name="play_err_no_host">پیش از دانلود برای Google Play، برنامه را یک بار منتشر یا پیش‌نمایش کنید.</string>
+    <string name="play_err_busy">یک ساخت Android دیگر در حال اجراست. لطفاً یک دقیقهٔ دیگر دوباره امتحان کنید.</string>
+    <string name="play_err_failed">دانلود Google Play ساخته نشد. لطفاً دوباره امتحان کنید.</string>
+</resources>

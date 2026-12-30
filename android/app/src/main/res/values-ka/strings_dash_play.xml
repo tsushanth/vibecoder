@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">თქვენი სლაიდები მზადაა</string>
+    <string name="slides_start_new">ახალი პრეზენტაციის დაწყება</string>
+
+    <string name="create_mode_dashboard">დაფა</string>
+    <string name="create_dash_hint">რა უნდა აჩვენოს დაფამ? მაგალითად: შემოსავალი თვეების და რეგიონების მიხედვით.</string>
+    <string name="dash_file_attach">ცხრილის მიმაგრება</string>
+    <string name="dash_file_hint">CSV ან Excel (.xlsx), 5 MB-მდე და 50 000 სტრიქონამდე. სტრიქონები ინახება თქვენს დაფასთან; AI-ს ეგზავნება მხოლოდ სვეტების სახელები, რამდენიმე სანიმუშო სტრიქონი და ჯამები.</string>
+    <string name="dash_file_err_missing">გთხოვთ, ჯერ მიამაგროთ ცხრილი.</string>
+    <string name="dash_file_err_type">გთხოვთ, მიამაგროთ CSV ან Excel (.xlsx) ფაილი.</string>
+    <string name="dash_file_err_too_large">ეს ფაილი ძალიან დიდია. გთხოვთ, მიამაგროთ 5 MB-ზე ნაკლები.</string>
+    <string name="dash_file_err_unreadable">ცხრილის წაკითხვა ვერ მოხერხდა. გთხოვთ, სცადოთ სხვა ფაილი.</string>
+    <string name="dash_file_err_empty">სტრიქონები ვერ მოიძებნა. პირველ სტრიქონში სვეტების სახელები უნდა იყოს.</string>
+    <string name="dash_file_err_too_many_rows">ამ ფაილს 50 000-ზე მეტი სტრიქონი აქვს. გთხოვთ, მიამაგროთ უფრო პატარა.</string>
+    <string name="dash_file_err_too_many_columns">ამ ფაილს 50-ზე მეტი სვეტი აქვს. გთხოვთ, მიამაგროთ ნაკლები სვეტით.</string>
+    <string name="dash_file_err_too_big">ამ ფაილში საჩვენებლად ზედმეტად ბევრი მონაცემია. გთხოვთ, მიამაგროთ ნაკლები სტრიქონით ან სვეტით.</string>
+    <string name="dash_file_err_columns_changed">არცერთი დიაგრამა არ ერგება ახალი ფაილის სვეტებს. გთხოვთ, მიამაგროთ ფაილი იგივე სვეტების სახელებით.</string>
+    <string name="dash_open">დაფის გახსნა</string>
+    <string name="dash_replace">მონაცემების ჩანაცვლება</string>
+    <string name="dash_replaced">მონაცემები განახლდა ფაილიდან %1$s. დიაგრამები ახლა ახალ სტრიქონებს იყენებს.</string>
+    <string name="dash_err_build">დაფის შექმნა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.</string>
+    <string name="dash_err_change">დაფაზე ცვლილების შეტანა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.</string>
+    <string name="dash_err_not_dashboard">ეს პროექტი დაფა არ არის</string>
+    <string name="dash_err_save">ახალი მონაცემების შენახვა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.</string>
+
+    <string name="play_button">ჩამოტვირთვა Google Play-სთვის</string>
+    <string name="play_intro">მიიღეთ აპის პაკეტი (.aab) Google Play Console-ში ასატვირთად. აპის შექმნისას Play App Signing ჩართული დატოვეთ.</string>
+    <string name="play_package_label">პაკეტის სახელი</string>
+    <string name="play_package_hint">თქვენი აპის მუდმივი ID Google Play-ზე, მაგალითად com.yourname.appname. პირველი ჩამოტვირთვის შემდეგ მისი შეცვლა შეუძლებელია.</string>
+    <string name="play_package_locked">პაკეტის სახელი: %1$s</string>
+    <string name="play_first">პირველი გამოშვება (ჩვენ შეგიქმნით ახალ ატვირთვის გასაღებს)</string>
+    <string name="play_update">განახლება (მიამაგრეთ თქვენი ატვირთვის გასაღები)</string>
+    <string name="play_first_hint">ჩამოტვირთვა შეიცავს თქვენს ატვირთვის გასაღებს და მის პაროლს. შეინახეთ ისინი უსაფრთხოდ: VibeBuild ასლს არ ინახავს, და ისინი ყოველი განახლებისთვის დაგჭირდებათ.</string>
+    <string name="play_key_label">ატვირთვის გასაღები (.jks)</string>
+    <string name="play_password_label">გასაღების პაროლი</string>
+    <string name="play_alias_label">გასაღების ალიასი</string>
+    <string name="play_key_hint">თქვენი გასაღები მხოლოდ ამ ჩამოტვირთვისთვის გამოიყენება. ის არ ინახება.</string>
+    <string name="play_download">ჩამოტვირთვა</string>
+    <string name="play_building">მიმდინარეობს აწყობა... ამას შეიძლება რამდენიმე წუთი დასჭირდეს.</string>
+    <string name="play_cancel">გაუქმება</string>
+    <string name="play_done_first">ჩამოიტვირთა. გახსენით არქივი, შეინახეთ upload-key.jks და პაროლი README.txt-დან უსაფრთხო ადგილას, შემდეგ ატვირთეთ app-release.aab Play Console-ში.</string>
+    <string name="play_done_update">ჩამოიტვირთა. ატვირთეთ app-release.aab Play Console-ში ახალ გამოშვებად.</string>
+    <string name="play_err_package_format">გამოიყენეთ პაკეტის სახელი, როგორიცაა com.yourname.appname: პატარა ასოები, ციფრები და ქვედა ტირეები, მინიმუმ ორი ნაწილი, გამოყოფილი წერტილებით.</string>
+    <string name="play_err_package_reserved">com.vibebuild-ით დაწყებული პაკეტის სახელები დაცულია. გთხოვთ, გამოიყენოთ საკუთარი, მაგალითად com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play არ იღებს com.example-ით დაწყებულ პაკეტის სახელებს. გთხოვთ, გამოიყენოთ საკუთარი.</string>
+    <string name="play_err_package_locked">ამ აპს უკვე აქვს პაკეტის სახელი Google Play-სთვის. მისი შეცვლა შეუძლებელია.</string>
+    <string name="play_err_key_invalid">ატვირთვის გასაღები ან მისი პაროლი არასწორია. შეამოწმეთ .jks ფაილი, პაროლი და გასაღების ალიასი.</string>
+    <string name="play_err_key_type">გთხოვთ, მიამაგროთ თქვენი ატვირთვის გასაღების ფაილი (.jks, .keystore ან .p12).</string>
+    <string name="play_err_key_size">ეს ფაილი ატვირთვის გასაღებს არ ჰგავს. გთხოვთ, მიამაგროთ თქვენი .jks ფაილი.</string>
+    <string name="play_err_key_missing">გთხოვთ, მიამაგროთ თქვენი ატვირთვის გასაღები.</string>
+    <string name="play_err_password_missing">გთხოვთ, შეიყვანოთ გასაღების პაროლი.</string>
+    <string name="play_err_no_host">Google Play-სთვის ჩამოტვირთვამდე ერთხელ გამოაქვეყნეთ ან გადახედეთ აპს.</string>
+    <string name="play_err_busy">მიმდინარეობს სხვა Android აწყობა. გთხოვთ, სცადოთ ერთ წუთში.</string>
+    <string name="play_err_failed">Google Play-ს ჩამოტვირთვის შექმნა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Les diapositives estan a punt</string>
+    <string name="slides_start_new">Comença una presentació nova</string>
+
+    <string name="create_mode_dashboard">Tauler</string>
+    <string name="create_dash_hint">Què ha de mostrar el tauler? Per exemple: ingressos per mes i per regió.</string>
+    <string name="dash_file_attach">Adjunta un full de càlcul</string>
+    <string name="dash_file_hint">CSV o Excel (.xlsx), fins a 5 MB i 50.000 files. Les files es guarden amb el tauler; a la IA només s\'envien els noms de les columnes, unes quantes files de mostra i els totals.</string>
+    <string name="dash_file_err_missing">Primer adjunta un full de càlcul.</string>
+    <string name="dash_file_err_type">Adjunta un fitxer CSV o Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">El fitxer és massa gran. Adjunta\'n un de menys de 5 MB.</string>
+    <string name="dash_file_err_unreadable">No s\'ha pogut llegir el full de càlcul. Prova amb un altre fitxer.</string>
+    <string name="dash_file_err_empty">No s\'ha trobat cap fila. La primera fila ha de contenir els noms de les columnes.</string>
+    <string name="dash_file_err_too_many_rows">El fitxer té més de 50.000 files. Adjunta\'n un de més petit.</string>
+    <string name="dash_file_err_too_many_columns">El fitxer té més de 50 columnes. Adjunta\'n un amb menys columnes.</string>
+    <string name="dash_file_err_too_big">El fitxer conté massa dades per mostrar-les. Adjunta menys files o columnes.</string>
+    <string name="dash_file_err_columns_changed">Cap dels gràfics no encaixa amb les columnes del fitxer nou. Adjunta un fitxer amb els mateixos noms de columna.</string>
+    <string name="dash_open">Obre el tauler</string>
+    <string name="dash_replace">Substitueix les dades</string>
+    <string name="dash_replaced">Dades actualitzades des de %1$s. Ara els gràfics fan servir les files noves.</string>
+    <string name="dash_err_build">No s\'ha pogut fer el tauler. Torna-ho a provar.</string>
+    <string name="dash_err_change">No s\'ha pogut aplicar el canvi al tauler. Torna-ho a provar.</string>
+    <string name="dash_err_not_dashboard">Aquest projecte no és un tauler</string>
+    <string name="dash_err_save">No s\'han pogut desar les dades noves. Torna-ho a provar.</string>
+
+    <string name="play_button">Baixa per a Google Play</string>
+    <string name="play_intro">Obtén un paquet de l\'app (.aab) per pujar-lo a Google Play Console. Deixa activat Play App Signing quan creïs l\'app.</string>
+    <string name="play_package_label">Nom del paquet</string>
+    <string name="play_package_hint">L\'identificador permanent de la teva app a Google Play, com ara com.yourname.appname. No el pots canviar després de la primera baixada.</string>
+    <string name="play_package_locked">Nom del paquet: %1$s</string>
+    <string name="play_first">Primera versió (et creem una clau de pujada nova)</string>
+    <string name="play_update">Actualització (adjunta la teva clau de pujada)</string>
+    <string name="play_first_hint">La baixada inclou la teva clau de pujada i la seva contrasenya. Guarda-les en un lloc segur: VibeBuild no en guarda cap còpia i les necessitaràs per a cada actualització.</string>
+    <string name="play_key_label">Clau de pujada (.jks)</string>
+    <string name="play_password_label">Contrasenya de la clau</string>
+    <string name="play_alias_label">Àlies de la clau</string>
+    <string name="play_key_hint">La clau només es fa servir per a aquesta baixada. No es desa.</string>
+    <string name="play_download">Baixa</string>
+    <string name="play_building">S\'està compilant... pot trigar uns minuts.</string>
+    <string name="play_cancel">Cancel·la</string>
+    <string name="play_done_first">Baixat. Descomprimeix-lo, guarda upload-key.jks i la contrasenya de README.txt en un lloc segur i després puja app-release.aab a Play Console.</string>
+    <string name="play_done_update">Baixat. Puja app-release.aab a Play Console com a versió nova.</string>
+    <string name="play_err_package_format">Fes servir un nom de paquet com com.yourname.appname: lletres minúscules, xifres i guions baixos, amb almenys dues parts separades per punts.</string>
+    <string name="play_err_package_reserved">Els noms de paquet que comencen per com.vibebuild estan reservats. Fes servir el teu, com ara com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play no accepta noms de paquet que comencin per com.example. Fes servir el teu.</string>
+    <string name="play_err_package_locked">Aquesta app ja té un nom de paquet per a Google Play. No es pot canviar.</string>
+    <string name="play_err_key_invalid">La clau de pujada o la seva contrasenya no són correctes. Comprova el fitxer .jks, la contrasenya i l\'àlies de la clau.</string>
+    <string name="play_err_key_type">Adjunta el fitxer de la teva clau de pujada (.jks, .keystore o .p12).</string>
+    <string name="play_err_key_size">Aquest fitxer no sembla una clau de pujada. Adjunta el teu fitxer .jks.</string>
+    <string name="play_err_key_missing">Adjunta la teva clau de pujada.</string>
+    <string name="play_err_password_missing">Introdueix la contrasenya de la clau.</string>
+    <string name="play_err_no_host">Publica l\'app o fes-ne una previsualització un cop abans de baixar-la per a Google Play.</string>
+    <string name="play_err_busy">S\'està executant una altra compilació d\'Android. Torna-ho a provar d\'aquí a un minut.</string>
+    <string name="play_err_failed">No s\'ha pogut fer la baixada per a Google Play. Torna-ho a provar.</string>
+</resources>

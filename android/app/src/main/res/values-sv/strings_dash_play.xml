@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Dina bilder är klara</string>
+    <string name="slides_start_new">Starta en ny bildpresentation</string>
+
+    <string name="create_mode_dashboard">Instrumentpanel</string>
+    <string name="create_dash_hint">Vad ska instrumentpanelen visa? Till exempel: intäkter per månad och per region.</string>
+    <string name="dash_file_attach">Bifoga ett kalkylblad</string>
+    <string name="dash_file_hint">CSV eller Excel (.xlsx), upp till 5 MB och 50 000 rader. Raderna sparas med din instrumentpanel; bara kolumnnamnen, några exempelrader och summor skickas till AI:n.</string>
+    <string name="dash_file_err_missing">Bifoga ett kalkylblad först.</string>
+    <string name="dash_file_err_type">Bifoga en CSV- eller Excel-fil (.xlsx).</string>
+    <string name="dash_file_err_too_large">Filen är för stor. Bifoga en fil under 5 MB.</string>
+    <string name="dash_file_err_unreadable">Kalkylbladet kunde inte läsas. Prova en annan fil.</string>
+    <string name="dash_file_err_empty">Inga rader hittades. Första raden ska innehålla kolumnnamnen.</string>
+    <string name="dash_file_err_too_many_rows">Filen har fler än 50 000 rader. Bifoga en mindre fil.</string>
+    <string name="dash_file_err_too_many_columns">Filen har fler än 50 kolumner. Bifoga en fil med färre.</string>
+    <string name="dash_file_err_too_big">Filen innehåller för mycket data för att visas. Bifoga färre rader eller kolumner.</string>
+    <string name="dash_file_err_columns_changed">Inget av diagrammen passar den nya filens kolumner. Bifoga en fil med samma kolumnnamn.</string>
+    <string name="dash_open">Öppna instrumentpanel</string>
+    <string name="dash_replace">Ersätt data</string>
+    <string name="dash_replaced">Data uppdaterade från %1$s. Diagrammen använder nu de nya raderna.</string>
+    <string name="dash_err_build">Instrumentpanelen kunde inte skapas. Försök igen.</string>
+    <string name="dash_err_change">Ändringen kunde inte tillämpas på instrumentpanelen. Försök igen.</string>
+    <string name="dash_err_not_dashboard">Det här projektet är inte en instrumentpanel</string>
+    <string name="dash_err_save">Den nya datan kunde inte sparas. Försök igen.</string>
+
+    <string name="play_button">Ladda ned för Google Play</string>
+    <string name="play_intro">Få ett apppaket (.aab) att ladda upp till Google Play Console. Låt Play App Signing vara på när du skapar appen.</string>
+    <string name="play_package_label">Paketnamn</string>
+    <string name="play_package_hint">Appens permanenta ID på Google Play, till exempel com.yourname.appname. Du kan inte ändra det efter första nedladdningen.</string>
+    <string name="play_package_locked">Paketnamn: %1$s</string>
+    <string name="play_first">Första versionen (vi skapar en ny uppladdningsnyckel åt dig)</string>
+    <string name="play_update">Uppdatering (bifoga din uppladdningsnyckel)</string>
+    <string name="play_first_hint">Nedladdningen innehåller din uppladdningsnyckel och dess lösenord. Förvara dem säkert: VibeBuild sparar ingen kopia, och du behöver dem för varje uppdatering.</string>
+    <string name="play_key_label">Uppladdningsnyckel (.jks)</string>
+    <string name="play_password_label">Nyckellösenord</string>
+    <string name="play_alias_label">Nyckelalias</string>
+    <string name="play_key_hint">Din nyckel används bara för den här nedladdningen. Den sparas inte.</string>
+    <string name="play_download">Ladda ned</string>
+    <string name="play_building">Bygger... det kan ta några minuter.</string>
+    <string name="play_cancel">Avbryt</string>
+    <string name="play_done_first">Nedladdat. Packa upp filen, förvara upload-key.jks och lösenordet från README.txt på ett säkert ställe och ladda sedan upp app-release.aab till Play Console.</string>
+    <string name="play_done_update">Nedladdat. Ladda upp app-release.aab till Play Console som en ny version.</string>
+    <string name="play_err_package_format">Använd ett paketnamn som com.yourname.appname: gemener, siffror och understreck, minst två delar åtskilda av punkter.</string>
+    <string name="play_err_package_reserved">Paketnamn som börjar med com.vibebuild är reserverade. Använd ditt eget, till exempel com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play godtar inte paketnamn som börjar med com.example. Använd ditt eget.</string>
+    <string name="play_err_package_locked">Den här appen har redan ett paketnamn för Google Play. Det kan inte ändras.</string>
+    <string name="play_err_key_invalid">Uppladdningsnyckeln eller lösenordet är fel. Kontrollera .jks-filen, lösenordet och nyckelaliaset.</string>
+    <string name="play_err_key_type">Bifoga filen med din uppladdningsnyckel (.jks, .keystore eller .p12).</string>
+    <string name="play_err_key_size">Filen ser inte ut som en uppladdningsnyckel. Bifoga din .jks-fil.</string>
+    <string name="play_err_key_missing">Bifoga din uppladdningsnyckel.</string>
+    <string name="play_err_password_missing">Ange nyckellösenordet.</string>
+    <string name="play_err_no_host">Publicera eller förhandsgranska appen en gång innan du laddar ned den för Google Play.</string>
+    <string name="play_err_busy">Ett annat Android-bygge pågår. Försök igen om en minut.</string>
+    <string name="play_err_failed">Nedladdningen för Google Play kunde inte skapas. Försök igen.</string>
+</resources>

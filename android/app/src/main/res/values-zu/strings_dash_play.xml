@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Amaslayidi akho asemi ngomumo</string>
+    <string name="slides_start_new">Qala isethulo esisha</string>
+
+    <string name="create_mode_dashboard">Ideshibhodi</string>
+    <string name="create_dash_hint">Ideshibhodi kufanele ibonise ini? Isibonelo: imali engenayo ngenyanga nangesifunda.</string>
+    <string name="dash_file_attach">Namathisela i-spreadsheet</string>
+    <string name="dash_file_hint">I-CSV noma i-Excel (.xlsx), kufika ku-5 MB nemigqa engu-50,000. Imigqa igcinwa nedeshibhodi yakho; amagama amakholomu kuphela, imigqa embalwa yesampula namatotali athunyelwa ku-AI.</string>
+    <string name="dash_file_err_missing">Sicela uqale unamathisele i-spreadsheet.</string>
+    <string name="dash_file_err_type">Sicela unamathisele ifayela le-CSV noma le-Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Lelo fayela likhulu kakhulu. Sicela unamathisele elingaphansi kuka-5 MB.</string>
+    <string name="dash_file_err_unreadable">I-spreadsheet ayikwazanga ukufundwa. Sicela uzame elinye ifayela.</string>
+    <string name="dash_file_err_empty">Ayikho imigqa etholakele. Umugqa wokuqala kufanele ube namagama amakholomu.</string>
+    <string name="dash_file_err_too_many_rows">Lelo fayela linemigqa engaphezu kwengu-50,000. Sicela unamathisele elincane.</string>
+    <string name="dash_file_err_too_many_columns">Lelo fayela linamakholomu angaphezu kuka-50. Sicela unamathisele elinamakholomu ambalwa.</string>
+    <string name="dash_file_err_too_big">Lelo fayela linedatha eningi kakhulu ukuthi ingaboniswa. Sicela unamathisele elinemigqa noma amakholomu ambalwa.</string>
+    <string name="dash_file_err_columns_changed">Alikho ishadi elihambisana namakholomu efayela elisha. Sicela unamathisele ifayela elinamagama amakholomu afanayo.</string>
+    <string name="dash_open">Vula ideshibhodi</string>
+    <string name="dash_replace">Shintsha idatha</string>
+    <string name="dash_replaced">Idatha ibuyekeziwe isuka ku-%1$s. Amashadi manje asebenzisa imigqa emisha.</string>
+    <string name="dash_err_build">Ideshibhodi ayikwazanga ukwenziwa. Sicela uzame futhi.</string>
+    <string name="dash_err_change">Akukwazekanga ukusebenzisa ushintsho kudeshibhodi. Sicela uzame futhi.</string>
+    <string name="dash_err_not_dashboard">Le phrojekthi akuyona ideshibhodi</string>
+    <string name="dash_err_save">Idatha entsha ayikwazanga ukulondolozwa. Sicela uzame futhi.</string>
+
+    <string name="play_button">Landa ye-Google Play</string>
+    <string name="play_intro">Thola i-app bundle (.aab) ozoyilayisha ku-Google Play Console. Gcina i-Play App Signing ivuliwe lapho udala i-app.</string>
+    <string name="play_package_label">Igama lephakheji</string>
+    <string name="play_package_hint">I-ID yaphakade ye-app yakho ku-Google Play, njenge-com.yourname.appname. Awukwazi ukuyishintsha ngemuva kokulanda kokuqala.</string>
+    <string name="play_package_locked">Igama lephakheji: %1$s</string>
+    <string name="play_first">Ukukhishwa kokuqala (sikwenzela ukhiye omusha wokulayisha)</string>
+    <string name="play_update">Isibuyekezo (namathisela ukhiye wakho wokulayisha)</string>
+    <string name="play_first_hint">Okulandiwe kufaka ukhiye wakho wokulayisha nephasiwedi yawo. Kugcine kuphephile: i-VibeBuild ayigcini ikhophi, futhi uzokudinga kuso sonke isibuyekezo.</string>
+    <string name="play_key_label">Ukhiye wokulayisha (.jks)</string>
+    <string name="play_password_label">Iphasiwedi yokhiye</string>
+    <string name="play_alias_label">I-alias yokhiye</string>
+    <string name="play_key_hint">Ukhiye wakho usetshenziselwa lokhu kulanda kuphela. Awulondolozwa.</string>
+    <string name="play_download">Landa</string>
+    <string name="play_building">Iyakha... lokhu kungathatha imizuzu embalwa.</string>
+    <string name="play_cancel">Khansela</string>
+    <string name="play_done_first">Kulandiwe. Kukhiphe ku-zip, ugcine i-upload-key.jks nephasiwedi esuka ku-README.txt endaweni ephephile, bese ulayisha i-app-release.aab ku-Play Console.</string>
+    <string name="play_done_update">Kulandiwe. Layisha i-app-release.aab ku-Play Console njengokukhishwa okusha.</string>
+    <string name="play_err_package_format">Sebenzisa igama lephakheji elifana ne-com.yourname.appname: izinhlamvu ezincane, izinombolo nama-underscore, okungenani izingxenye ezimbili ezihlukaniswe ngamachashazi.</string>
+    <string name="play_err_package_reserved">Amagama ephakheji aqala nge-com.vibebuild agodliwe. Sicela usebenzise elakho, njenge-com.yourname.appname.</string>
+    <string name="play_err_package_example">I-Google Play ayiwamukeli amagama ephakheji aqala nge-com.example. Sicela usebenzise elakho.</string>
+    <string name="play_err_package_locked">Le app isinalo igama lephakheji le-Google Play. Alikwazi ukushintshwa.</string>
+    <string name="play_err_key_invalid">Ukhiye wokulayisha noma iphasiwedi yawo akulungile. Hlola ifayela le-.jks, iphasiwedi ne-alias yokhiye.</string>
+    <string name="play_err_key_type">Sicela unamathisele ifayela lokhiye wakho wokulayisha (.jks, .keystore noma .p12).</string>
+    <string name="play_err_key_size">Lelo fayela alibukeki njengokhiye wokulayisha. Sicela unamathisele ifayela lakho le-.jks.</string>
+    <string name="play_err_key_missing">Sicela unamathisele ukhiye wakho wokulayisha.</string>
+    <string name="play_err_password_missing">Sicela ufake iphasiwedi yokhiye.</string>
+    <string name="play_err_no_host">Shicilela noma ubuke kuqala i-app kanye ngaphambi kokuyilanda ye-Google Play.</string>
+    <string name="play_err_busy">Kukhona okunye ukwakhiwa kwe-Android okusebenzayo. Sicela uzame futhi emzuzwini owodwa.</string>
+    <string name="play_err_failed">Okulandwayo kwe-Google Play akukwazanga ukwenziwa. Sicela uzame futhi.</string>
+</resources>

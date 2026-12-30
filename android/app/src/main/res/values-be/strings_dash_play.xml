@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Вашы слайды гатовыя</string>
+    <string name="slides_start_new">Пачаць новую прэзентацыю</string>
+
+    <string name="create_mode_dashboard">Панэль</string>
+    <string name="create_dash_hint">Што павінна паказваць панэль? Напрыклад: выручку па месяцах і па рэгіёнах.</string>
+    <string name="dash_file_attach">Далучыць табліцу</string>
+    <string name="dash_file_hint">CSV або Excel (.xlsx), да 5 MB і 50 000 радкоў. Радкі захоўваюцца разам з вашай панэллю; ШІ атрымлівае толькі назвы слупкоў, некалькі прыкладных радкоў і выніковыя сумы.</string>
+    <string name="dash_file_err_missing">Спачатку далучыце табліцу.</string>
+    <string name="dash_file_err_type">Далучыце файл CSV або Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Гэты файл занадта вялікі. Далучыце файл меншы за 5 MB.</string>
+    <string name="dash_file_err_unreadable">Не ўдалося прачытаць табліцу. Паспрабуйце іншы файл.</string>
+    <string name="dash_file_err_empty">Радкоў не знойдзена. У першым радку павінны быць назвы слупкоў.</string>
+    <string name="dash_file_err_too_many_rows">У гэтым файле больш за 50 000 радкоў. Далучыце меншы файл.</string>
+    <string name="dash_file_err_too_many_columns">У гэтым файле больш за 50 слупкоў. Далучыце файл з меншай колькасцю слупкоў.</string>
+    <string name="dash_file_err_too_big">У гэтым файле занадта шмат даных для паказу. Далучыце менш радкоў або слупкоў.</string>
+    <string name="dash_file_err_columns_changed">Ніводная дыяграма не падыходзіць да слупкоў новага файла. Далучыце файл з тымі ж назвамі слупкоў.</string>
+    <string name="dash_open">Адкрыць панэль</string>
+    <string name="dash_replace">Замяніць даныя</string>
+    <string name="dash_replaced">Даныя абноўлены з %1$s. Цяпер дыяграмы выкарыстоўваюць новыя радкі.</string>
+    <string name="dash_err_build">Не ўдалося зрабіць панэль. Паспрабуйце яшчэ раз.</string>
+    <string name="dash_err_change">Не ўдалося ўнесці змяненне ў панэль. Паспрабуйце яшчэ раз.</string>
+    <string name="dash_err_not_dashboard">Гэты праект не панэль</string>
+    <string name="dash_err_save">Не ўдалося захаваць новыя даныя. Паспрабуйце яшчэ раз.</string>
+
+    <string name="play_button">Спампаваць для Google Play</string>
+    <string name="play_intro">Атрымайце пакет праграмы (.aab) для запампоўкі ў Google Play Console. Пры стварэнні праграмы пакіньце Play App Signing уключаным.</string>
+    <string name="play_package_label">Назва пакета</string>
+    <string name="play_package_hint">Пастаянны ID вашай праграмы ў Google Play, напрыклад com.yourname.appname. Пасля першага спампоўвання змяніць яго нельга.</string>
+    <string name="play_package_locked">Назва пакета: %1$s</string>
+    <string name="play_first">Першы выпуск (мы створым для вас новы ключ запампоўкі)</string>
+    <string name="play_update">Абнаўленне (далучыце свой ключ запампоўкі)</string>
+    <string name="play_first_hint">У спампоўку ўваходзяць ваш ключ запампоўкі і яго пароль. Захоўвайце іх у бяспецы: VibeBuild не захоўвае копію, а яны спатрэбяцца вам для кожнага абнаўлення.</string>
+    <string name="play_key_label">Ключ запампоўкі (.jks)</string>
+    <string name="play_password_label">Пароль ключа</string>
+    <string name="play_alias_label">Псеўданім ключа</string>
+    <string name="play_key_hint">Ваш ключ выкарыстоўваецца толькі для гэтага спампоўвання. Ён не захоўваецца.</string>
+    <string name="play_download">Спампаваць</string>
+    <string name="play_building">Ідзе зборка... гэта можа заняць некалькі хвілін.</string>
+    <string name="play_cancel">Скасаваць</string>
+    <string name="play_done_first">Спампавана. Распакуйце архіў, захавайце upload-key.jks і пароль з README.txt у надзейным месцы, затым запампуйце app-release.aab у Play Console.</string>
+    <string name="play_done_update">Спампавана. Запампуйце app-release.aab у Play Console як новы выпуск.</string>
+    <string name="play_err_package_format">Выкарыстоўвайце назву пакета накшталт com.yourname.appname: малыя літары, лічбы і падкрэсліванні, не менш за дзве часткі, раздзеленыя кропкамі.</string>
+    <string name="play_err_package_reserved">Назвы пакетаў, што пачынаюцца з com.vibebuild, зарэзерваваны. Выкарыстоўвайце сваю, напрыклад com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play не прымае назвы пакетаў, што пачынаюцца з com.example. Выкарыстоўвайце сваю.</string>
+    <string name="play_err_package_locked">У гэтай праграмы ўжо ёсць назва пакета для Google Play. Яе нельга змяніць.</string>
+    <string name="play_err_key_invalid">Ключ запампоўкі або яго пароль няправільныя. Праверце файл .jks, пароль і псеўданім ключа.</string>
+    <string name="play_err_key_type">Далучыце файл ключа запампоўкі (.jks, .keystore або .p12).</string>
+    <string name="play_err_key_size">Гэты файл не падобны на ключ запампоўкі. Далучыце свой файл .jks.</string>
+    <string name="play_err_key_missing">Далучыце свой ключ запампоўкі.</string>
+    <string name="play_err_password_missing">Увядзіце пароль ключа.</string>
+    <string name="play_err_no_host">Перад спампоўваннем для Google Play адзін раз апублікуйце праграму або адкрыйце яе папярэдні прагляд.</string>
+    <string name="play_err_busy">Ідзе іншая зборка Android. Паспрабуйце яшчэ раз праз хвіліну.</string>
+    <string name="play_err_failed">Не ўдалося зрабіць спампоўку для Google Play. Паспрабуйце яшчэ раз.</string>
+</resources>

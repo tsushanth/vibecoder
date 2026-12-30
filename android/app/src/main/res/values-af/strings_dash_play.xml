@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Jou skyfies is gereed</string>
+    <string name="slides_start_new">Begin \'n nuwe skyfiestel</string>
+
+    <string name="create_mode_dashboard">Kontroleskerm</string>
+    <string name="create_dash_hint">Wat moet die kontroleskerm wys? Byvoorbeeld: inkomste per maand en per streek.</string>
+    <string name="dash_file_attach">Heg \'n sigblad aan</string>
+    <string name="dash_file_hint">CSV of Excel (.xlsx), tot 5 MB en 50 000 rye. Die rye word saam met jou kontroleskerm gehou; net die kolomname, \'n paar voorbeeldrye en totale word na die KI gestuur.</string>
+    <string name="dash_file_err_missing">Heg asseblief eers \'n sigblad aan.</string>
+    <string name="dash_file_err_type">Heg asseblief \'n CSV- of Excel-lêer (.xlsx) aan.</string>
+    <string name="dash_file_err_too_large">Daardie lêer is te groot. Heg asseblief een kleiner as 5 MB aan.</string>
+    <string name="dash_file_err_unreadable">Die sigblad kon nie gelees word nie. Probeer asseblief \'n ander lêer.</string>
+    <string name="dash_file_err_empty">Geen rye is gevind nie. Die eerste ry moet die kolomname bevat.</string>
+    <string name="dash_file_err_too_many_rows">Daardie lêer het meer as 50 000 rye. Heg asseblief \'n kleiner een aan.</string>
+    <string name="dash_file_err_too_many_columns">Daardie lêer het meer as 50 kolomme. Heg asseblief een met minder aan.</string>
+    <string name="dash_file_err_too_big">Daardie lêer bevat te veel data om te wys. Heg asseblief minder rye of kolomme aan.</string>
+    <string name="dash_file_err_columns_changed">Geen van die grafieke pas by die nuwe lêer se kolomme nie. Heg asseblief \'n lêer met dieselfde kolomname aan.</string>
+    <string name="dash_open">Maak kontroleskerm oop</string>
+    <string name="dash_replace">Vervang data</string>
+    <string name="dash_replaced">Data is bygewerk uit %1$s. Die grafieke gebruik nou die nuwe rye.</string>
+    <string name="dash_err_build">Die kontroleskerm kon nie gemaak word nie. Probeer asseblief weer.</string>
+    <string name="dash_err_change">Kon nie die verandering op die kontroleskerm toepas nie. Probeer asseblief weer.</string>
+    <string name="dash_err_not_dashboard">Hierdie projek is nie \'n kontroleskerm nie</string>
+    <string name="dash_err_save">Kon nie die nuwe data stoor nie. Probeer asseblief weer.</string>
+
+    <string name="play_button">Laai af vir Google Play</string>
+    <string name="play_intro">Kry \'n app-bundel (.aab) om na Google Play Console op te laai. Hou Play App Signing aan wanneer jy die app skep.</string>
+    <string name="play_package_label">Pakketnaam</string>
+    <string name="play_package_hint">Jou app se permanente ID op Google Play, soos com.yourname.appname. Jy kan dit nie ná die eerste aflaai verander nie.</string>
+    <string name="play_package_locked">Pakketnaam: %1$s</string>
+    <string name="play_first">Eerste vrystelling (ons maak \'n nuwe oplaaisleutel vir jou)</string>
+    <string name="play_update">Opdatering (heg jou oplaaisleutel aan)</string>
+    <string name="play_first_hint">Die aflaai bevat jou oplaaisleutel en sy wagwoord. Hou hulle veilig: VibeBuild hou nie \'n kopie nie, en jy het hulle vir elke opdatering nodig.</string>
+    <string name="play_key_label">Oplaaisleutel (.jks)</string>
+    <string name="play_password_label">Sleutelwagwoord</string>
+    <string name="play_alias_label">Sleutelalias</string>
+    <string name="play_key_hint">Jou sleutel word net vir hierdie aflaai gebruik. Dit word nie gestoor nie.</string>
+    <string name="play_download">Laai af</string>
+    <string name="play_building">Besig om te bou... dit kan \'n paar minute duur.</string>
+    <string name="play_cancel">Kanselleer</string>
+    <string name="play_done_first">Afgelaai. Pak dit uit, bêre upload-key.jks en die wagwoord uit README.txt op \'n veilige plek, en laai dan app-release.aab na Play Console op.</string>
+    <string name="play_done_update">Afgelaai. Laai app-release.aab as \'n nuwe vrystelling na Play Console op.</string>
+    <string name="play_err_package_format">Gebruik \'n pakketnaam soos com.yourname.appname: kleinletters, syfers en onderstrepe, ten minste twee dele geskei deur punte.</string>
+    <string name="play_err_package_reserved">Pakketname wat met com.vibebuild begin, is gereserveer. Gebruik asseblief jou eie, soos com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play aanvaar nie pakketname wat met com.example begin nie. Gebruik asseblief jou eie.</string>
+    <string name="play_err_package_locked">Hierdie app het reeds \'n pakketnaam vir Google Play. Dit kan nie verander word nie.</string>
+    <string name="play_err_key_invalid">Die oplaaisleutel of sy wagwoord is nie reg nie. Kontroleer die .jks-lêer, die wagwoord en die sleutelalias.</string>
+    <string name="play_err_key_type">Heg asseblief jou oplaaisleutellêer aan (.jks, .keystore of .p12).</string>
+    <string name="play_err_key_size">Daardie lêer lyk nie soos \'n oplaaisleutel nie. Heg asseblief jou .jks-lêer aan.</string>
+    <string name="play_err_key_missing">Heg asseblief jou oplaaisleutel aan.</string>
+    <string name="play_err_password_missing">Voer asseblief die sleutelwagwoord in.</string>
+    <string name="play_err_no_host">Publiseer of voorskou die app een keer voordat jy dit vir Google Play aflaai.</string>
+    <string name="play_err_busy">Nog \'n Android-bou is aan die gang. Probeer asseblief oor \'n minuut weer.</string>
+    <string name="play_err_failed">Die Google Play-aflaai kon nie gemaak word nie. Probeer asseblief weer.</string>
+</resources>

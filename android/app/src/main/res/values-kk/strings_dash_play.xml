@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Слайдтарыңыз дайын</string>
+    <string name="slides_start_new">Жаңа презентация бастау</string>
+
+    <string name="create_mode_dashboard">Дашборд</string>
+    <string name="create_dash_hint">Дашборд нені көрсетуі керек? Мысалы: айлар және өңірлер бойынша табыс.</string>
+    <string name="dash_file_attach">Кесте тіркеу</string>
+    <string name="dash_file_hint">CSV немесе Excel (.xlsx), 5 MB және 50 000 жолға дейін. Жолдар дашбордыңызбен бірге сақталады; AI-ға тек баған атаулары, бірнеше үлгі жол және қорытындылар жіберіледі.</string>
+    <string name="dash_file_err_missing">Алдымен кесте тіркеңіз.</string>
+    <string name="dash_file_err_type">CSV немесе Excel (.xlsx) файлын тіркеңіз.</string>
+    <string name="dash_file_err_too_large">Бұл файл тым үлкен. 5 MB-тан кіші файл тіркеңіз.</string>
+    <string name="dash_file_err_unreadable">Кестені оқу мүмкін болмады. Басқа файлды қолданып көріңіз.</string>
+    <string name="dash_file_err_empty">Жолдар табылмады. Бірінші жолда баған атаулары болуы керек.</string>
+    <string name="dash_file_err_too_many_rows">Бұл файлда 50 000-нан көп жол бар. Кішірек файл тіркеңіз.</string>
+    <string name="dash_file_err_too_many_columns">Бұл файлда 50-ден көп баған бар. Бағаны азырақ файл тіркеңіз.</string>
+    <string name="dash_file_err_too_big">Бұл файлда көрсету үшін деректер тым көп. Жолдары немесе бағандары азырақ файл тіркеңіз.</string>
+    <string name="dash_file_err_columns_changed">Диаграммалардың ешқайсысы жаңа файлдың бағандарына сәйкес келмейді. Баған атаулары бірдей файл тіркеңіз.</string>
+    <string name="dash_open">Дашбордты ашу</string>
+    <string name="dash_replace">Деректерді ауыстыру</string>
+    <string name="dash_replaced">Деректер %1$s файлынан жаңартылды. Диаграммалар енді жаңа жолдарды пайдаланады.</string>
+    <string name="dash_err_build">Дашбордты жасау мүмкін болмады. Қайталап көріңіз.</string>
+    <string name="dash_err_change">Дашбордқа өзгерісті енгізу мүмкін болмады. Қайталап көріңіз.</string>
+    <string name="dash_err_not_dashboard">Бұл жоба дашборд емес</string>
+    <string name="dash_err_save">Жаңа деректерді сақтау мүмкін болмады. Қайталап көріңіз.</string>
+
+    <string name="play_button">Google Play үшін жүктеп алу</string>
+    <string name="play_intro">Google Play Console-ға жүктеу үшін қолданба бумасын (.aab) алыңыз. Қолданбаны жасағанда Play App Signing қосулы күйде қалсын.</string>
+    <string name="play_package_label">Бума атауы</string>
+    <string name="play_package_hint">Қолданбаңыздың Google Play-дегі тұрақты ID-і, мысалы com.yourname.appname. Алғашқы жүктеп алудан кейін оны өзгерту мүмкін емес.</string>
+    <string name="play_package_locked">Бума атауы: %1$s</string>
+    <string name="play_first">Алғашқы шығарылым (біз сізге жаңа жүктеу кілтін жасаймыз)</string>
+    <string name="play_update">Жаңарту (жүктеу кілтіңізді тіркеңіз)</string>
+    <string name="play_first_hint">Жүктеп алынған файлда жүктеу кілтіңіз бен оның құпиясөзі бар. Оларды қауіпсіз сақтаңыз: VibeBuild көшірмесін сақтамайды, ал олар әр жаңарту үшін қажет.</string>
+    <string name="play_key_label">Жүктеу кілті (.jks)</string>
+    <string name="play_password_label">Кілт құпиясөзі</string>
+    <string name="play_alias_label">Кілт бүркеншік аты</string>
+    <string name="play_key_hint">Кілтіңіз тек осы жүктеп алу үшін пайдаланылады. Ол сақталмайды.</string>
+    <string name="play_download">Жүктеп алу</string>
+    <string name="play_building">Құрастырылуда... бұл бірнеше минутқа созылуы мүмкін.</string>
+    <string name="play_cancel">Бас тарту</string>
+    <string name="play_done_first">Жүктеп алынды. Мұрағатты ашып, upload-key.jks файлын және README.txt ішіндегі құпиясөзді қауіпсіз жерде сақтаңыз, содан кейін app-release.aab файлын Play Console-ға жүктеңіз.</string>
+    <string name="play_done_update">Жүктеп алынды. app-release.aab файлын Play Console-ға жаңа шығарылым ретінде жүктеңіз.</string>
+    <string name="play_err_package_format">com.yourname.appname сияқты бума атауын пайдаланыңыз: кіші әріптер, цифрлар және астыңғы сызықтар, нүктелермен бөлінген кемінде екі бөлік.</string>
+    <string name="play_err_package_reserved">com.vibebuild деп басталатын бума атаулары резервтелген. Өз атауыңызды пайдаланыңыз, мысалы com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play com.example деп басталатын бума атауларын қабылдамайды. Өз атауыңызды пайдаланыңыз.</string>
+    <string name="play_err_package_locked">Бұл қолданбаның Google Play үшін бума атауы бар. Оны өзгерту мүмкін емес.</string>
+    <string name="play_err_key_invalid">Жүктеу кілті немесе оның құпиясөзі дұрыс емес. .jks файлын, құпиясөзді және кілт бүркеншік атын тексеріңіз.</string>
+    <string name="play_err_key_type">Жүктеу кілтінің файлын тіркеңіз (.jks, .keystore немесе .p12).</string>
+    <string name="play_err_key_size">Бұл файл жүктеу кілтіне ұқсамайды. .jks файлыңызды тіркеңіз.</string>
+    <string name="play_err_key_missing">Жүктеу кілтіңізді тіркеңіз.</string>
+    <string name="play_err_password_missing">Кілт құпиясөзін енгізіңіз.</string>
+    <string name="play_err_no_host">Google Play үшін жүктеп алмас бұрын қолданбаны бір рет жариялаңыз немесе алдын ала қараңыз.</string>
+    <string name="play_err_busy">Басқа Android құрастыруы жүріп жатыр. Бір минуттан кейін қайталап көріңіз.</string>
+    <string name="play_err_failed">Google Play үшін жүктеп алу файлын жасау мүмкін болмады. Қайталап көріңіз.</string>
+</resources>

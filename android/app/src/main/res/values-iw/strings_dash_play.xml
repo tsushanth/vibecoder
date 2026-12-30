@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">השקפים שלך מוכנים</string>
+    <string name="slides_start_new">התחלת מצגת חדשה</string>
+
+    <string name="create_mode_dashboard">לוח בקרה</string>
+    <string name="create_dash_hint">מה לוח הבקרה צריך להציג? לדוגמה: הכנסות לפי חודש ולפי אזור.</string>
+    <string name="dash_file_attach">צירוף גיליון אלקטרוני</string>
+    <string name="dash_file_hint">CSV או Excel (.xlsx), עד 5 MB ו-50,000 שורות. השורות נשמרות עם לוח הבקרה שלך; רק שמות העמודות, כמה שורות לדוגמה והסכומים נשלחים ל-AI.</string>
+    <string name="dash_file_err_missing">יש לצרף קודם גיליון אלקטרוני.</string>
+    <string name="dash_file_err_type">יש לצרף קובץ CSV או Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">הקובץ גדול מדי. יש לצרף קובץ קטן מ-5 MB.</string>
+    <string name="dash_file_err_unreadable">לא ניתן היה לקרוא את הגיליון האלקטרוני. אפשר לנסות קובץ אחר.</string>
+    <string name="dash_file_err_empty">לא נמצאו שורות. השורה הראשונה צריכה להכיל את שמות העמודות.</string>
+    <string name="dash_file_err_too_many_rows">בקובץ יש יותר מ-50,000 שורות. יש לצרף קובץ קטן יותר.</string>
+    <string name="dash_file_err_too_many_columns">בקובץ יש יותר מ-50 עמודות. יש לצרף קובץ עם פחות עמודות.</string>
+    <string name="dash_file_err_too_big">בקובץ יש יותר מדי נתונים להצגה. יש לצרף פחות שורות או עמודות.</string>
+    <string name="dash_file_err_columns_changed">אף אחד מהתרשימים לא מתאים לעמודות של הקובץ החדש. יש לצרף קובץ עם אותם שמות עמודות.</string>
+    <string name="dash_open">פתיחת לוח הבקרה</string>
+    <string name="dash_replace">החלפת הנתונים</string>
+    <string name="dash_replaced">הנתונים עודכנו מ-%1$s. התרשימים משתמשים עכשיו בשורות החדשות.</string>
+    <string name="dash_err_build">לא ניתן היה ליצור את לוח הבקרה. אפשר לנסות שוב.</string>
+    <string name="dash_err_change">לא ניתן היה להחיל את השינוי על לוח הבקרה. אפשר לנסות שוב.</string>
+    <string name="dash_err_not_dashboard">הפרויקט הזה אינו לוח בקרה</string>
+    <string name="dash_err_save">לא ניתן היה לשמור את הנתונים החדשים. אפשר לנסות שוב.</string>
+
+    <string name="play_button">הורדה עבור Google Play</string>
+    <string name="play_intro">קבלת חבילת אפליקציה (.aab) להעלאה ל-Google Play Console. יש להשאיר את Play App Signing מופעל כשיוצרים את האפליקציה.</string>
+    <string name="play_package_label">שם החבילה</string>
+    <string name="play_package_hint">המזהה הקבוע של האפליקציה שלך ב-Google Play, למשל com.yourname.appname. אי אפשר לשנות אותו אחרי ההורדה הראשונה.</string>
+    <string name="play_package_locked">שם החבילה: %1$s</string>
+    <string name="play_first">גרסה ראשונה (ניצור בשבילך מפתח העלאה חדש)</string>
+    <string name="play_update">עדכון (יש לצרף את מפתח ההעלאה שלך)</string>
+    <string name="play_first_hint">ההורדה כוללת את מפתח ההעלאה שלך ואת הסיסמה שלו. חשוב לשמור אותם במקום בטוח: VibeBuild לא שומרת עותק, והם נחוצים לכל עדכון.</string>
+    <string name="play_key_label">מפתח העלאה (.jks)</string>
+    <string name="play_password_label">סיסמת המפתח</string>
+    <string name="play_alias_label">כינוי המפתח</string>
+    <string name="play_key_hint">המפתח שלך משמש להורדה הזו בלבד. הוא לא נשמר.</string>
+    <string name="play_download">הורדה</string>
+    <string name="play_building">מתבצעת בנייה... זה עשוי להימשך כמה דקות.</string>
+    <string name="play_cancel">ביטול</string>
+    <string name="play_done_first">ההורדה הסתיימה. יש לחלץ את הקובץ, לשמור את upload-key.jks ואת הסיסמה מ-README.txt במקום בטוח, ואז להעלות את app-release.aab ל-Play Console.</string>
+    <string name="play_done_update">ההורדה הסתיימה. יש להעלות את app-release.aab ל-Play Console כגרסה חדשה.</string>
+    <string name="play_err_package_format">יש להשתמש בשם חבילה כמו com.yourname.appname: אותיות קטנות, ספרות וקווים תחתונים, לפחות שני חלקים שמופרדים בנקודות.</string>
+    <string name="play_err_package_reserved">שמות חבילה שמתחילים ב-com.vibebuild שמורים. יש להשתמש בשם משלך, למשל com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play לא מקבלת שמות חבילה שמתחילים ב-com.example. יש להשתמש בשם משלך.</string>
+    <string name="play_err_package_locked">לאפליקציה הזו כבר יש שם חבילה עבור Google Play. אי אפשר לשנות אותו.</string>
+    <string name="play_err_key_invalid">מפתח ההעלאה או הסיסמה שלו שגויים. יש לבדוק את קובץ ה-.jks, את הסיסמה ואת כינוי המפתח.</string>
+    <string name="play_err_key_type">יש לצרף את קובץ מפתח ההעלאה שלך (.jks, .keystore או .p12).</string>
+    <string name="play_err_key_size">הקובץ הזה לא נראה כמו מפתח העלאה. יש לצרף את קובץ ה-.jks שלך.</string>
+    <string name="play_err_key_missing">יש לצרף את מפתח ההעלאה שלך.</string>
+    <string name="play_err_password_missing">יש להזין את סיסמת המפתח.</string>
+    <string name="play_err_no_host">יש לפרסם את האפליקציה או להציג אותה בתצוגה מקדימה פעם אחת לפני ההורדה עבור Google Play.</string>
+    <string name="play_err_busy">בנייה אחרת של Android פועלת כרגע. אפשר לנסות שוב בעוד דקה.</string>
+    <string name="play_err_failed">לא ניתן היה ליצור את ההורדה עבור Google Play. אפשר לנסות שוב.</string>
+</resources>

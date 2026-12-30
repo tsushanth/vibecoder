@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Glærurnar þínar eru tilbúnar</string>
+    <string name="slides_start_new">Byrja nýja kynningu</string>
+
+    <string name="create_mode_dashboard">Mælaborð</string>
+    <string name="create_dash_hint">Hvað á mælaborðið að sýna? Til dæmis: tekjur eftir mánuðum og svæðum.</string>
+    <string name="dash_file_attach">Hengja við töflureikni</string>
+    <string name="dash_file_hint">CSV eða Excel (.xlsx), allt að 5 MB og 50.000 línur. Línurnar eru geymdar með mælaborðinu þínu; aðeins dálkaheiti, nokkrar sýnislínur og samtölur eru sendar til gervigreindarinnar.</string>
+    <string name="dash_file_err_missing">Hengdu fyrst við töflureikni.</string>
+    <string name="dash_file_err_type">Hengdu við CSV- eða Excel-skrá (.xlsx).</string>
+    <string name="dash_file_err_too_large">Skráin er of stór. Hengdu við skrá undir 5 MB.</string>
+    <string name="dash_file_err_unreadable">Ekki tókst að lesa töflureikninn. Prófaðu aðra skrá.</string>
+    <string name="dash_file_err_empty">Engar línur fundust. Fyrsta línan á að innihalda dálkaheitin.</string>
+    <string name="dash_file_err_too_many_rows">Skráin er með fleiri en 50.000 línur. Hengdu við minni skrá.</string>
+    <string name="dash_file_err_too_many_columns">Skráin er með fleiri en 50 dálka. Hengdu við skrá með færri dálkum.</string>
+    <string name="dash_file_err_too_big">Skráin inniheldur of mikið af gögnum til að sýna. Hengdu við færri línur eða dálka.</string>
+    <string name="dash_file_err_columns_changed">Ekkert af gröfunum passar við dálka nýju skrárinnar. Hengdu við skrá með sömu dálkaheitum.</string>
+    <string name="dash_open">Opna mælaborð</string>
+    <string name="dash_replace">Skipta út gögnum</string>
+    <string name="dash_replaced">Gögn uppfærð úr %1$s. Gröfin nota nú nýju línurnar.</string>
+    <string name="dash_err_build">Ekki tókst að búa til mælaborðið. Reyndu aftur.</string>
+    <string name="dash_err_change">Ekki tókst að gera breytinguna á mælaborðinu. Reyndu aftur.</string>
+    <string name="dash_err_not_dashboard">Þetta verkefni er ekki mælaborð</string>
+    <string name="dash_err_save">Ekki tókst að vista nýju gögnin. Reyndu aftur.</string>
+
+    <string name="play_button">Sækja fyrir Google Play</string>
+    <string name="play_intro">Fáðu forritapakka (.aab) til að hlaða upp í Google Play Console. Hafðu kveikt á Play App Signing þegar þú býrð til forritið.</string>
+    <string name="play_package_label">Pakkaheiti</string>
+    <string name="play_package_hint">Varanlegt auðkenni forritsins þíns á Google Play, t.d. com.yourname.appname. Þú getur ekki breytt því eftir fyrsta niðurhal.</string>
+    <string name="play_package_locked">Pakkaheiti: %1$s</string>
+    <string name="play_first">Fyrsta útgáfa (við búum til nýjan upphleðslulykil fyrir þig)</string>
+    <string name="play_update">Uppfærsla (hengdu við upphleðslulykilinn þinn)</string>
+    <string name="play_first_hint">Niðurhalið inniheldur upphleðslulykilinn þinn og lykilorð hans. Geymdu þau á öruggum stað: VibeBuild geymir ekki afrit og þú þarft þau fyrir hverja uppfærslu.</string>
+    <string name="play_key_label">Upphleðslulykill (.jks)</string>
+    <string name="play_password_label">Lykilorð lykils</string>
+    <string name="play_alias_label">Samheiti lykils</string>
+    <string name="play_key_hint">Lykillinn þinn er aðeins notaður fyrir þetta niðurhal. Hann er ekki vistaður.</string>
+    <string name="play_download">Sækja</string>
+    <string name="play_building">Smíða... þetta getur tekið nokkrar mínútur.</string>
+    <string name="play_cancel">Hætta við</string>
+    <string name="play_done_first">Sótt. Afþjappaðu skrána, geymdu upload-key.jks og lykilorðið úr README.txt á öruggum stað og hlaðaðu svo app-release.aab upp í Play Console.</string>
+    <string name="play_done_update">Sótt. Hlaðaðu app-release.aab upp í Play Console sem nýrri útgáfu.</string>
+    <string name="play_err_package_format">Notaðu pakkaheiti eins og com.yourname.appname: lágstafi, tölustafi og undirstrik, að minnsta kosti tvo hluta aðskilda með punktum.</string>
+    <string name="play_err_package_reserved">Pakkaheiti sem byrja á com.vibebuild eru frátekin. Notaðu þitt eigið, t.d. com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play tekur ekki við pakkaheitum sem byrja á com.example. Notaðu þitt eigið.</string>
+    <string name="play_err_package_locked">Þetta forrit er þegar með pakkaheiti fyrir Google Play. Því er ekki hægt að breyta.</string>
+    <string name="play_err_key_invalid">Upphleðslulykillinn eða lykilorð hans er ekki rétt. Athugaðu .jks-skrána, lykilorðið og samheiti lykilsins.</string>
+    <string name="play_err_key_type">Hengdu við skrá upphleðslulykilsins (.jks, .keystore eða .p12).</string>
+    <string name="play_err_key_size">Skráin lítur ekki út eins og upphleðslulykill. Hengdu við .jks-skrána þína.</string>
+    <string name="play_err_key_missing">Hengdu við upphleðslulykilinn þinn.</string>
+    <string name="play_err_password_missing">Sláðu inn lykilorð lykilsins.</string>
+    <string name="play_err_no_host">Birtu eða forskoðaðu forritið einu sinni áður en þú sækir það fyrir Google Play.</string>
+    <string name="play_err_busy">Önnur Android-smíði er í gangi. Reyndu aftur eftir mínútu.</string>
+    <string name="play_err_failed">Ekki tókst að búa til niðurhalið fyrir Google Play. Reyndu aftur.</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">الشرائح جاهزة</string>
+    <string name="slides_start_new">ابدأ عرض شرائح جديدًا</string>
+
+    <string name="create_mode_dashboard">لوحة معلومات</string>
+    <string name="create_dash_hint">ماذا يجب أن تعرض لوحة المعلومات؟ مثلًا: الإيرادات حسب الشهر وحسب المنطقة.</string>
+    <string name="dash_file_attach">إرفاق جدول بيانات</string>
+    <string name="dash_file_hint">CSV أو Excel (.xlsx)، حتى 5 MB و50,000 صف. تُحفظ الصفوف مع لوحة المعلومات، ولا يُرسل إلى الذكاء الاصطناعي إلا أسماء الأعمدة وبعض الصفوف كعينة والمجاميع.</string>
+    <string name="dash_file_err_missing">يُرجى إرفاق جدول بيانات أولًا.</string>
+    <string name="dash_file_err_type">يُرجى إرفاق ملف CSV أو Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">هذا الملف كبير جدًا. يُرجى إرفاق ملف أصغر من 5 MB.</string>
+    <string name="dash_file_err_unreadable">تعذّرت قراءة جدول البيانات. يُرجى تجربة ملف آخر.</string>
+    <string name="dash_file_err_empty">لم يُعثر على أي صفوف. يجب أن يحتوي الصف الأول على أسماء الأعمدة.</string>
+    <string name="dash_file_err_too_many_rows">يحتوي هذا الملف على أكثر من 50,000 صف. يُرجى إرفاق ملف أصغر.</string>
+    <string name="dash_file_err_too_many_columns">يحتوي هذا الملف على أكثر من 50 عمودًا. يُرجى إرفاق ملف بأعمدة أقل.</string>
+    <string name="dash_file_err_too_big">يحتوي هذا الملف على بيانات أكثر من أن تُعرض. يُرجى إرفاق صفوف أو أعمدة أقل.</string>
+    <string name="dash_file_err_columns_changed">لا يتوافق أي من المخططات مع أعمدة الملف الجديد. يُرجى إرفاق ملف بأسماء الأعمدة نفسها.</string>
+    <string name="dash_open">فتح لوحة المعلومات</string>
+    <string name="dash_replace">استبدال البيانات</string>
+    <string name="dash_replaced">تم تحديث البيانات من %1$s. تستخدم المخططات الآن الصفوف الجديدة.</string>
+    <string name="dash_err_build">تعذّر إنشاء لوحة المعلومات. يُرجى المحاولة مرة أخرى.</string>
+    <string name="dash_err_change">تعذّر تطبيق التغيير على لوحة المعلومات. يُرجى المحاولة مرة أخرى.</string>
+    <string name="dash_err_not_dashboard">هذا المشروع ليس لوحة معلومات</string>
+    <string name="dash_err_save">تعذّر حفظ البيانات الجديدة. يُرجى المحاولة مرة أخرى.</string>
+
+    <string name="play_button">تنزيل لـ Google Play</string>
+    <string name="play_intro">احصل على حزمة تطبيق (.aab) لتحميلها إلى Google Play Console. أبقِ Play App Signing مفعّلًا عند إنشاء التطبيق.</string>
+    <string name="play_package_label">اسم الحزمة</string>
+    <string name="play_package_hint">المعرّف الدائم لتطبيقك على Google Play، مثل com.yourname.appname. لا يمكنك تغييره بعد أول تنزيل.</string>
+    <string name="play_package_locked">اسم الحزمة: %1$s</string>
+    <string name="play_first">الإصدار الأول (سننشئ لك مفتاح تحميل جديدًا)</string>
+    <string name="play_update">تحديث (أرفق مفتاح التحميل)</string>
+    <string name="play_first_hint">يتضمن التنزيل مفتاح التحميل وكلمة مروره. احتفظ بهما في مكان آمن: لا يحتفظ VibeBuild بنسخة منهما، وستحتاج إليهما في كل تحديث.</string>
+    <string name="play_key_label">مفتاح التحميل (.jks)</string>
+    <string name="play_password_label">كلمة مرور المفتاح</string>
+    <string name="play_alias_label">الاسم المستعار للمفتاح</string>
+    <string name="play_key_hint">يُستخدم مفتاحك لهذا التنزيل فقط. ولا يتم حفظه.</string>
+    <string name="play_download">تنزيل</string>
+    <string name="play_building">جارٍ الإنشاء... قد يستغرق ذلك بضع دقائق.</string>
+    <string name="play_cancel">إلغاء</string>
+    <string name="play_done_first">تم التنزيل. فك ضغط الملف، واحفظ upload-key.jks وكلمة المرور الموجودة في README.txt في مكان آمن، ثم حمّل app-release.aab إلى Play Console.</string>
+    <string name="play_done_update">تم التنزيل. حمّل app-release.aab إلى Play Console كإصدار جديد.</string>
+    <string name="play_err_package_format">استخدم اسم حزمة مثل com.yourname.appname: أحرف صغيرة وأرقام وشرطات سفلية، وجزآن على الأقل تفصل بينهما نقاط.</string>
+    <string name="play_err_package_reserved">أسماء الحزم التي تبدأ بـ com.vibebuild محجوزة. يُرجى استخدام اسمك الخاص، مثل com.yourname.appname.</string>
+    <string name="play_err_package_example">لا يقبل Google Play أسماء الحزم التي تبدأ بـ com.example. يُرجى استخدام اسمك الخاص.</string>
+    <string name="play_err_package_locked">لهذا التطبيق اسم حزمة لـ Google Play بالفعل. ولا يمكن تغييره.</string>
+    <string name="play_err_key_invalid">مفتاح التحميل أو كلمة مروره غير صحيح. تحقق من ملف .jks وكلمة المرور والاسم المستعار للمفتاح.</string>
+    <string name="play_err_key_type">يُرجى إرفاق ملف مفتاح التحميل (.jks أو .keystore أو .p12).</string>
+    <string name="play_err_key_size">لا يبدو هذا الملف مفتاح تحميل. يُرجى إرفاق ملف .jks الخاص بك.</string>
+    <string name="play_err_key_missing">يُرجى إرفاق مفتاح التحميل.</string>
+    <string name="play_err_password_missing">يُرجى إدخال كلمة مرور المفتاح.</string>
+    <string name="play_err_no_host">انشر التطبيق أو اعرض معاينته مرة واحدة قبل تنزيله لـ Google Play.</string>
+    <string name="play_err_busy">هناك إنشاء Android آخر قيد التشغيل. يُرجى المحاولة مرة أخرى بعد دقيقة.</string>
+    <string name="play_err_failed">تعذّر إنشاء تنزيل Google Play. يُرجى المحاولة مرة أخرى.</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Slaidi zako ziko tayari</string>
+    <string name="slides_start_new">Anza wasilisho jipya la slaidi</string>
+
+    <string name="create_mode_dashboard">Dashibodi</string>
+    <string name="create_dash_hint">Dashibodi ionyeshe nini? Kwa mfano: mapato kwa mwezi na kwa eneo.</string>
+    <string name="dash_file_attach">Ambatisha lahajedwali</string>
+    <string name="dash_file_hint">CSV au Excel (.xlsx), hadi 5 MB na safu 50,000. Safu huhifadhiwa pamoja na dashibodi yako; AI hutumiwa majina ya safuwima, safu chache za mfano na jumla pekee.</string>
+    <string name="dash_file_err_missing">Tafadhali ambatisha lahajedwali kwanza.</string>
+    <string name="dash_file_err_type">Tafadhali ambatisha faili ya CSV au Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Faili hiyo ni kubwa mno. Tafadhali ambatisha faili iliyo chini ya 5 MB.</string>
+    <string name="dash_file_err_unreadable">Imeshindwa kusoma lahajedwali. Tafadhali jaribu faili nyingine.</string>
+    <string name="dash_file_err_empty">Hakuna safu zilizopatikana. Safu ya kwanza inapaswa kuwa na majina ya safuwima.</string>
+    <string name="dash_file_err_too_many_rows">Faili hiyo ina zaidi ya safu 50,000. Tafadhali ambatisha faili ndogo zaidi.</string>
+    <string name="dash_file_err_too_many_columns">Faili hiyo ina zaidi ya safuwima 50. Tafadhali ambatisha faili yenye safuwima chache.</string>
+    <string name="dash_file_err_too_big">Faili hiyo ina data nyingi mno kuonyeshwa. Tafadhali ambatisha safu au safuwima chache.</string>
+    <string name="dash_file_err_columns_changed">Hakuna chati inayolingana na safuwima za faili mpya. Tafadhali ambatisha faili yenye majina yale yale ya safuwima.</string>
+    <string name="dash_open">Fungua dashibodi</string>
+    <string name="dash_replace">Badilisha data</string>
+    <string name="dash_replaced">Data imesasishwa kutoka %1$s. Sasa chati zinatumia safu mpya.</string>
+    <string name="dash_err_build">Imeshindwa kuunda dashibodi. Tafadhali jaribu tena.</string>
+    <string name="dash_err_change">Imeshindwa kutekeleza mabadiliko kwenye dashibodi. Tafadhali jaribu tena.</string>
+    <string name="dash_err_not_dashboard">Mradi huu si dashibodi</string>
+    <string name="dash_err_save">Imeshindwa kuhifadhi data mpya. Tafadhali jaribu tena.</string>
+
+    <string name="play_button">Pakua kwa ajili ya Google Play</string>
+    <string name="play_intro">Pata kifurushi cha programu (.aab) cha kupakia kwenye Google Play Console. Acha Play App Signing ikiwa imewashwa unapounda programu.</string>
+    <string name="play_package_label">Jina la kifurushi</string>
+    <string name="play_package_hint">Kitambulisho cha kudumu cha programu yako kwenye Google Play, kama com.yourname.appname. Huwezi kukibadilisha baada ya upakuaji wa kwanza.</string>
+    <string name="play_package_locked">Jina la kifurushi: %1$s</string>
+    <string name="play_first">Toleo la kwanza (tunakutengenezea ufunguo mpya wa kupakia)</string>
+    <string name="play_update">Sasisho (ambatisha ufunguo wako wa kupakia)</string>
+    <string name="play_first_hint">Upakuaji una ufunguo wako wa kupakia na nenosiri lake. Vihifadhi mahali salama: VibeBuild haihifadhi nakala, na utavihitaji kwa kila sasisho.</string>
+    <string name="play_key_label">Ufunguo wa kupakia (.jks)</string>
+    <string name="play_password_label">Nenosiri la ufunguo</string>
+    <string name="play_alias_label">Lakabu ya ufunguo</string>
+    <string name="play_key_hint">Ufunguo wako unatumika kwa upakuaji huu pekee. Hauhifadhiwi.</string>
+    <string name="play_download">Pakua</string>
+    <string name="play_building">Inaunda... hii inaweza kuchukua dakika chache.</string>
+    <string name="play_cancel">Ghairi</string>
+    <string name="play_done_first">Imepakuliwa. Ifungue, hifadhi upload-key.jks na nenosiri lililo kwenye README.txt mahali salama, kisha pakia app-release.aab kwenye Play Console.</string>
+    <string name="play_done_update">Imepakuliwa. Pakia app-release.aab kwenye Play Console kama toleo jipya.</string>
+    <string name="play_err_package_format">Tumia jina la kifurushi kama com.yourname.appname: herufi ndogo, tarakimu na mistari ya chini, angalau sehemu mbili zilizotenganishwa kwa nukta.</string>
+    <string name="play_err_package_reserved">Majina ya vifurushi yanayoanza na com.vibebuild yamehifadhiwa. Tafadhali tumia lako mwenyewe, kama com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play haikubali majina ya vifurushi yanayoanza na com.example. Tafadhali tumia lako mwenyewe.</string>
+    <string name="play_err_package_locked">Programu hii tayari ina jina la kifurushi kwa ajili ya Google Play. Haliwezi kubadilishwa.</string>
+    <string name="play_err_key_invalid">Ufunguo wa kupakia au nenosiri lake si sahihi. Kagua faili ya .jks, nenosiri na lakabu ya ufunguo.</string>
+    <string name="play_err_key_type">Tafadhali ambatisha faili ya ufunguo wako wa kupakia (.jks, .keystore au .p12).</string>
+    <string name="play_err_key_size">Faili hiyo haionekani kuwa ufunguo wa kupakia. Tafadhali ambatisha faili yako ya .jks.</string>
+    <string name="play_err_key_missing">Tafadhali ambatisha ufunguo wako wa kupakia.</string>
+    <string name="play_err_password_missing">Tafadhali weka nenosiri la ufunguo.</string>
+    <string name="play_err_no_host">Chapisha au hakiki programu mara moja kabla ya kuipakua kwa ajili ya Google Play.</string>
+    <string name="play_err_busy">Muundo mwingine wa Android unaendelea. Tafadhali jaribu tena baada ya dakika moja.</string>
+    <string name="play_err_failed">Imeshindwa kuandaa upakuaji wa Google Play. Tafadhali jaribu tena.</string>
+</resources>

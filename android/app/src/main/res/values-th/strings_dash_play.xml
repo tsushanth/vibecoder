@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">สไลด์ของคุณพร้อมแล้ว</string>
+    <string name="slides_start_new">เริ่มงานนำเสนอใหม่</string>
+
+    <string name="create_mode_dashboard">แดชบอร์ด</string>
+    <string name="create_dash_hint">แดชบอร์ดควรแสดงอะไร ตัวอย่างเช่น รายได้แยกตามเดือนและตามภูมิภาค</string>
+    <string name="dash_file_attach">แนบสเปรดชีต</string>
+    <string name="dash_file_hint">CSV หรือ Excel (.xlsx) ขนาดไม่เกิน 5 MB และไม่เกิน 50,000 แถว แถวข้อมูลจะเก็บไว้กับแดชบอร์ดของคุณ ระบบส่งเพียงชื่อคอลัมน์ แถวตัวอย่างไม่กี่แถว และยอดรวมไปยัง AI</string>
+    <string name="dash_file_err_missing">โปรดแนบสเปรดชีตก่อน</string>
+    <string name="dash_file_err_type">โปรดแนบไฟล์ CSV หรือ Excel (.xlsx)</string>
+    <string name="dash_file_err_too_large">ไฟล์นั้นมีขนาดใหญ่เกินไป โปรดแนบไฟล์ที่เล็กกว่า 5 MB</string>
+    <string name="dash_file_err_unreadable">อ่านสเปรดชีตไม่ได้ โปรดลองไฟล์อื่น</string>
+    <string name="dash_file_err_empty">ไม่พบแถวข้อมูล แถวแรกควรเป็นชื่อคอลัมน์</string>
+    <string name="dash_file_err_too_many_rows">ไฟล์นั้นมีมากกว่า 50,000 แถว โปรดแนบไฟล์ที่เล็กกว่านี้</string>
+    <string name="dash_file_err_too_many_columns">ไฟล์นั้นมีมากกว่า 50 คอลัมน์ โปรดแนบไฟล์ที่มีคอลัมน์น้อยกว่านี้</string>
+    <string name="dash_file_err_too_big">ไฟล์นั้นมีข้อมูลมากเกินกว่าจะแสดงได้ โปรดแนบไฟล์ที่มีแถวหรือคอลัมน์น้อยลง</string>
+    <string name="dash_file_err_columns_changed">ไม่มีแผนภูมิใดเข้ากับคอลัมน์ของไฟล์ใหม่ โปรดแนบไฟล์ที่มีชื่อคอลัมน์เหมือนเดิม</string>
+    <string name="dash_open">เปิดแดชบอร์ด</string>
+    <string name="dash_replace">แทนที่ข้อมูล</string>
+    <string name="dash_replaced">อัปเดตข้อมูลจาก %1$s แล้ว ตอนนี้แผนภูมิใช้แถวข้อมูลใหม่</string>
+    <string name="dash_err_build">สร้างแดชบอร์ดไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="dash_err_change">ใช้การเปลี่ยนแปลงกับแดชบอร์ดไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="dash_err_not_dashboard">โปรเจกต์นี้ไม่ใช่แดชบอร์ด</string>
+    <string name="dash_err_save">บันทึกข้อมูลใหม่ไม่ได้ โปรดลองอีกครั้ง</string>
+
+    <string name="play_button">ดาวน์โหลดสำหรับ Google Play</string>
+    <string name="play_intro">รับ App Bundle (.aab) เพื่ออัปโหลดไปยัง Google Play Console โปรดเปิด Play App Signing ไว้เมื่อสร้างแอป</string>
+    <string name="play_package_label">ชื่อแพ็กเกจ</string>
+    <string name="play_package_hint">ID ถาวรของแอปคุณบน Google Play เช่น com.yourname.appname คุณเปลี่ยนไม่ได้หลังจากดาวน์โหลดครั้งแรก</string>
+    <string name="play_package_locked">ชื่อแพ็กเกจ: %1$s</string>
+    <string name="play_first">เผยแพร่ครั้งแรก (เราสร้างคีย์อัปโหลดใหม่ให้คุณ)</string>
+    <string name="play_update">อัปเดต (แนบคีย์อัปโหลดของคุณ)</string>
+    <string name="play_first_hint">ไฟล์ที่ดาวน์โหลดมีคีย์อัปโหลดและรหัสผ่านของคีย์ เก็บไว้ให้ปลอดภัย: VibeBuild ไม่เก็บสำเนาไว้ และคุณต้องใช้ทุกครั้งที่อัปเดต</string>
+    <string name="play_key_label">คีย์อัปโหลด (.jks)</string>
+    <string name="play_password_label">รหัสผ่านคีย์</string>
+    <string name="play_alias_label">ชื่อแทนของคีย์</string>
+    <string name="play_key_hint">คีย์ของคุณใช้สำหรับการดาวน์โหลดครั้งนี้เท่านั้น และจะไม่ถูกบันทึก</string>
+    <string name="play_download">ดาวน์โหลด</string>
+    <string name="play_building">กำลังสร้าง... อาจใช้เวลาสักครู่</string>
+    <string name="play_cancel">ยกเลิก</string>
+    <string name="play_done_first">ดาวน์โหลดแล้ว แตกไฟล์ zip แล้วเก็บ upload-key.jks และรหัสผ่านจาก README.txt ไว้ในที่ปลอดภัย จากนั้นอัปโหลด app-release.aab ไปยัง Play Console</string>
+    <string name="play_done_update">ดาวน์โหลดแล้ว อัปโหลด app-release.aab ไปยัง Play Console เป็นรุ่นใหม่</string>
+    <string name="play_err_package_format">ใช้ชื่อแพ็กเกจแบบ com.yourname.appname: ตัวพิมพ์เล็ก ตัวเลข และขีดล่าง อย่างน้อยสองส่วนคั่นด้วยจุด</string>
+    <string name="play_err_package_reserved">ชื่อแพ็กเกจที่ขึ้นต้นด้วย com.vibebuild สงวนไว้ โปรดใช้ชื่อของคุณเอง เช่น com.yourname.appname</string>
+    <string name="play_err_package_example">Google Play ไม่รับชื่อแพ็กเกจที่ขึ้นต้นด้วย com.example โปรดใช้ชื่อของคุณเอง</string>
+    <string name="play_err_package_locked">แอปนี้มีชื่อแพ็กเกจสำหรับ Google Play อยู่แล้ว และเปลี่ยนไม่ได้</string>
+    <string name="play_err_key_invalid">คีย์อัปโหลดหรือรหัสผ่านไม่ถูกต้อง ตรวจสอบไฟล์ .jks รหัสผ่าน และชื่อแทนของคีย์</string>
+    <string name="play_err_key_type">โปรดแนบไฟล์คีย์อัปโหลดของคุณ (.jks, .keystore หรือ .p12)</string>
+    <string name="play_err_key_size">ไฟล์นั้นดูไม่เหมือนคีย์อัปโหลด โปรดแนบไฟล์ .jks ของคุณ</string>
+    <string name="play_err_key_missing">โปรดแนบคีย์อัปโหลดของคุณ</string>
+    <string name="play_err_password_missing">โปรดป้อนรหัสผ่านคีย์</string>
+    <string name="play_err_no_host">เผยแพร่หรือดูตัวอย่างแอปหนึ่งครั้งก่อนดาวน์โหลดสำหรับ Google Play</string>
+    <string name="play_err_busy">มีการบิลด์ Android อื่นกำลังทำงานอยู่ โปรดลองอีกครั้งในอีกหนึ่งนาที</string>
+    <string name="play_err_failed">สร้างไฟล์ดาวน์โหลดสำหรับ Google Play ไม่ได้ โปรดลองอีกครั้ง</string>
+</resources>

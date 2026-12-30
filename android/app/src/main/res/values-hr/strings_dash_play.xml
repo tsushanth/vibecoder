@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Vaši su slajdovi spremni</string>
+    <string name="slides_start_new">Započni novu prezentaciju</string>
+
+    <string name="create_mode_dashboard">Nadzorna ploča</string>
+    <string name="create_dash_hint">Što bi nadzorna ploča trebala prikazivati? Na primjer: prihod po mjesecima i regijama.</string>
+    <string name="dash_file_attach">Priloži proračunsku tablicu</string>
+    <string name="dash_file_hint">CSV ili Excel (.xlsx), do 5 MB i 50.000 redaka. Retci se čuvaju uz vašu nadzornu ploču; umjetnoj inteligenciji šalju se samo nazivi stupaca, nekoliko primjera redaka i zbrojevi.</string>
+    <string name="dash_file_err_missing">Najprije priložite proračunsku tablicu.</string>
+    <string name="dash_file_err_type">Priložite CSV ili Excel (.xlsx) datoteku.</string>
+    <string name="dash_file_err_too_large">Ta je datoteka prevelika. Priložite datoteku manju od 5 MB.</string>
+    <string name="dash_file_err_unreadable">Proračunska tablica nije se mogla pročitati. Pokušajte s drugom datotekom.</string>
+    <string name="dash_file_err_empty">Nije pronađen nijedan redak. Prvi redak treba sadržavati nazive stupaca.</string>
+    <string name="dash_file_err_too_many_rows">Ta datoteka ima više od 50.000 redaka. Priložite manju.</string>
+    <string name="dash_file_err_too_many_columns">Ta datoteka ima više od 50 stupaca. Priložite datoteku s manje stupaca.</string>
+    <string name="dash_file_err_too_big">Ta datoteka sadrži previše podataka za prikaz. Priložite manje redaka ili stupaca.</string>
+    <string name="dash_file_err_columns_changed">Nijedan grafikon ne odgovara stupcima nove datoteke. Priložite datoteku s istim nazivima stupaca.</string>
+    <string name="dash_open">Otvori nadzornu ploču</string>
+    <string name="dash_replace">Zamijeni podatke</string>
+    <string name="dash_replaced">Podaci su ažurirani iz datoteke %1$s. Grafikoni sada koriste nove retke.</string>
+    <string name="dash_err_build">Nadzorna ploča nije se mogla izraditi. Pokušajte ponovno.</string>
+    <string name="dash_err_change">Promjena se nije mogla primijeniti na nadzornu ploču. Pokušajte ponovno.</string>
+    <string name="dash_err_not_dashboard">Ovaj projekt nije nadzorna ploča</string>
+    <string name="dash_err_save">Novi podaci nisu se mogli spremiti. Pokušajte ponovno.</string>
+
+    <string name="play_button">Preuzmi za Google Play</string>
+    <string name="play_intro">Nabavite paket aplikacije (.aab) za prijenos u Google Play Console. Ostavite Play App Signing uključen kada izrađujete aplikaciju.</string>
+    <string name="play_package_label">Naziv paketa</string>
+    <string name="play_package_hint">Trajni ID vaše aplikacije na Google Playu, na primjer com.yourname.appname. Ne možete ga promijeniti nakon prvog preuzimanja.</string>
+    <string name="play_package_locked">Naziv paketa: %1$s</string>
+    <string name="play_first">Prvo izdanje (izradit ćemo vam novi ključ za prijenos)</string>
+    <string name="play_update">Ažuriranje (priložite svoj ključ za prijenos)</string>
+    <string name="play_first_hint">Preuzimanje sadrži vaš ključ za prijenos i njegovu lozinku. Čuvajte ih na sigurnom: VibeBuild ne čuva kopiju, a trebat će vam za svako ažuriranje.</string>
+    <string name="play_key_label">Ključ za prijenos (.jks)</string>
+    <string name="play_password_label">Lozinka ključa</string>
+    <string name="play_alias_label">Alias ključa</string>
+    <string name="play_key_hint">Vaš se ključ koristi samo za ovo preuzimanje. Ne sprema se.</string>
+    <string name="play_download">Preuzmi</string>
+    <string name="play_building">Izrada... to može potrajati nekoliko minuta.</string>
+    <string name="play_cancel">Odustani</string>
+    <string name="play_done_first">Preuzeto. Raspakirajte ga, spremite upload-key.jks i lozinku iz datoteke README.txt na sigurno mjesto, a zatim prenesite app-release.aab u Play Console.</string>
+    <string name="play_done_update">Preuzeto. Prenesite app-release.aab u Play Console kao novo izdanje.</string>
+    <string name="play_err_package_format">Upotrijebite naziv paketa poput com.yourname.appname: mala slova, znamenke i podvlake, najmanje dva dijela odvojena točkama.</string>
+    <string name="play_err_package_reserved">Nazivi paketa koji počinju s com.vibebuild rezervirani su. Upotrijebite vlastiti, na primjer com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play ne prihvaća nazive paketa koji počinju s com.example. Upotrijebite vlastiti.</string>
+    <string name="play_err_package_locked">Ova aplikacija već ima naziv paketa za Google Play. Ne može se promijeniti.</string>
+    <string name="play_err_key_invalid">Ključ za prijenos ili njegova lozinka nisu točni. Provjerite .jks datoteku, lozinku i alias ključa.</string>
+    <string name="play_err_key_type">Priložite datoteku ključa za prijenos (.jks, .keystore ili .p12).</string>
+    <string name="play_err_key_size">Ta datoteka ne izgleda kao ključ za prijenos. Priložite svoju .jks datoteku.</string>
+    <string name="play_err_key_missing">Priložite svoj ključ za prijenos.</string>
+    <string name="play_err_password_missing">Unesite lozinku ključa.</string>
+    <string name="play_err_no_host">Objavite aplikaciju ili je jednom pregledajte prije preuzimanja za Google Play.</string>
+    <string name="play_err_busy">U tijeku je druga Android izrada. Pokušajte ponovno za minutu.</string>
+    <string name="play_err_failed">Preuzimanje za Google Play nije se moglo izraditi. Pokušajte ponovno.</string>
+</resources>

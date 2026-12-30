@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Slide Anda sudah siap</string>
+    <string name="slides_start_new">Mulai presentasi baru</string>
+
+    <string name="create_mode_dashboard">Dasbor</string>
+    <string name="create_dash_hint">Apa yang harus ditampilkan dasbor? Misalnya: pendapatan per bulan dan per wilayah.</string>
+    <string name="dash_file_attach">Lampirkan spreadsheet</string>
+    <string name="dash_file_hint">CSV atau Excel (.xlsx), hingga 5 MB dan 50.000 baris. Baris disimpan bersama dasbor Anda; hanya nama kolom, beberapa baris contoh, dan total yang dikirim ke AI.</string>
+    <string name="dash_file_err_missing">Lampirkan spreadsheet terlebih dahulu.</string>
+    <string name="dash_file_err_type">Lampirkan file CSV atau Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">File itu terlalu besar. Lampirkan file di bawah 5 MB.</string>
+    <string name="dash_file_err_unreadable">Spreadsheet tidak dapat dibaca. Coba file lain.</string>
+    <string name="dash_file_err_empty">Tidak ada baris yang ditemukan. Baris pertama harus berisi nama kolom.</string>
+    <string name="dash_file_err_too_many_rows">File itu memiliki lebih dari 50.000 baris. Lampirkan file yang lebih kecil.</string>
+    <string name="dash_file_err_too_many_columns">File itu memiliki lebih dari 50 kolom. Lampirkan file dengan kolom yang lebih sedikit.</string>
+    <string name="dash_file_err_too_big">File itu berisi terlalu banyak data untuk ditampilkan. Lampirkan lebih sedikit baris atau kolom.</string>
+    <string name="dash_file_err_columns_changed">Tidak ada diagram yang cocok dengan kolom file baru. Lampirkan file dengan nama kolom yang sama.</string>
+    <string name="dash_open">Buka dasbor</string>
+    <string name="dash_replace">Ganti data</string>
+    <string name="dash_replaced">Data diperbarui dari %1$s. Diagram kini menggunakan baris baru.</string>
+    <string name="dash_err_build">Dasbor tidak dapat dibuat. Coba lagi.</string>
+    <string name="dash_err_change">Tidak dapat menerapkan perubahan pada dasbor. Coba lagi.</string>
+    <string name="dash_err_not_dashboard">Proyek ini bukan dasbor</string>
+    <string name="dash_err_save">Tidak dapat menyimpan data baru. Coba lagi.</string>
+
+    <string name="play_button">Download untuk Google Play</string>
+    <string name="play_intro">Dapatkan app bundle (.aab) untuk diupload ke Google Play Console. Biarkan Play App Signing aktif saat Anda membuat aplikasi.</string>
+    <string name="play_package_label">Nama paket</string>
+    <string name="play_package_hint">ID permanen aplikasi Anda di Google Play, seperti com.yourname.appname. Anda tidak dapat mengubahnya setelah download pertama.</string>
+    <string name="play_package_locked">Nama paket: %1$s</string>
+    <string name="play_first">Rilis pertama (kami buatkan kunci upload baru untuk Anda)</string>
+    <string name="play_update">Update (lampirkan kunci upload Anda)</string>
+    <string name="play_first_hint">Download ini berisi kunci upload Anda dan sandinya. Simpan dengan aman: VibeBuild tidak menyimpan salinannya, dan Anda memerlukannya untuk setiap update.</string>
+    <string name="play_key_label">Kunci upload (.jks)</string>
+    <string name="play_password_label">Sandi kunci</string>
+    <string name="play_alias_label">Alias kunci</string>
+    <string name="play_key_hint">Kunci Anda hanya digunakan untuk download ini. Kunci tidak disimpan.</string>
+    <string name="play_download">Download</string>
+    <string name="play_building">Membuat... ini bisa memakan waktu beberapa menit.</string>
+    <string name="play_cancel">Batal</string>
+    <string name="play_done_first">Selesai didownload. Ekstrak file, simpan upload-key.jks dan sandi dari README.txt di tempat yang aman, lalu upload app-release.aab ke Play Console.</string>
+    <string name="play_done_update">Selesai didownload. Upload app-release.aab ke Play Console sebagai rilis baru.</string>
+    <string name="play_err_package_format">Gunakan nama paket seperti com.yourname.appname: huruf kecil, angka, dan garis bawah, minimal dua bagian yang dipisahkan titik.</string>
+    <string name="play_err_package_reserved">Nama paket yang diawali com.vibebuild sudah dicadangkan. Gunakan nama Anda sendiri, seperti com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play tidak menerima nama paket yang diawali com.example. Gunakan nama Anda sendiri.</string>
+    <string name="play_err_package_locked">Aplikasi ini sudah memiliki nama paket untuk Google Play. Nama ini tidak dapat diubah.</string>
+    <string name="play_err_key_invalid">Kunci upload atau sandinya salah. Periksa file .jks, sandi, dan alias kunci.</string>
+    <string name="play_err_key_type">Lampirkan file kunci upload Anda (.jks, .keystore, atau .p12).</string>
+    <string name="play_err_key_size">File itu tidak terlihat seperti kunci upload. Lampirkan file .jks Anda.</string>
+    <string name="play_err_key_missing">Lampirkan kunci upload Anda.</string>
+    <string name="play_err_password_missing">Masukkan sandi kunci.</string>
+    <string name="play_err_no_host">Publikasikan atau pratinjau aplikasi sekali sebelum mendownloadnya untuk Google Play.</string>
+    <string name="play_err_busy">Build Android lain sedang berjalan. Coba lagi dalam satu menit.</string>
+    <string name="play_err_failed">Download untuk Google Play tidak dapat dibuat. Coba lagi.</string>
+</resources>
