@@ -324,6 +324,17 @@ test('sibling lookups keep their existing 404s for a missing project (progress, 
     }
 });
 
+test('tweak: a failed project read is a 503 to try again, never the 404 that tells the app the project was deleted', async () => {
+    projectRow = null;
+    dbError = { code: '57P01', message: 'connection lost' };
+    try {
+        const r = await quiet(() => post('/b0b926f6-4188-485a-bf18-4200c0cb7ffe/tweak', { userId: 'u1', tweakDescription: 'make it blue' }));
+        assert.equal(r.status, 503);
+        const j = await r.json();
+        assert.equal(j.code, 'project_read_failed'); assert.match(j.error, /try again/);
+    } finally { dbError = null; }
+});
+
 // ---------------- export-apk ----------------
 test('export-apk: 400 without userId, 404 unknown, 403 for non-owner (worker never called)', async () => {
     let workerCalls = 0; external = () => { workerCalls++; return new Response('{}'); };

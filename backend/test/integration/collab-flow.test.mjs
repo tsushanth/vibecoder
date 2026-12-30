@@ -52,7 +52,7 @@ before(async () => {
     globalThis.fetch = async (url, o = {}) => {
         const u = new URL(String(url));
         if (u.hostname === '127.0.0.1' && u.port !== '1') return realFetch(url, o);
-        if (u.hostname === 'api.anthropic.com') { planAsked = JSON.parse(o.body); return new Response(JSON.stringify(planReply), { status: 200 }); }
+        if (u.hostname === 'api.anthropic.com') { planAsked = JSON.parse(o.body); return new Response(JSON.stringify(Array.isArray(planReply) ? planReply.shift() : planReply), { status: 200 }); }
         if (u.hostname === 'worker.test' && u.pathname === '/tweak') return tweakWorker(JSON.parse(o.body));
         if (u.hostname === 'worker.test' && u.pathname === '/generate') { const body = JSON.parse(o.body); sent.push(body); return worker(body); }
         return new Response('{}', { status: 200 });
@@ -373,8 +373,20 @@ test('change plan: off by default; creator only, proved by their own token; the 
     assert.deepEqual((await r.json()).plan, { summary: 'Add a dark mode.', steps: ['Add a switch', 'Remember the choice'] });
     assert.match(planAsked.system, /exactly this change/);
     assert.match(planAsked.messages[0].content, /Change requested: Add a dark mode/);
+    assert.equal(planAsked.messages[1].role, 'assistant', 'reply prefilled with "{"');
+    assert.equal(planAsked.messages[1].content, '{');
+    // the reply continues the prefilled brace: read as one object
+    planReply = { content: [{ type: 'text', text: JSON.stringify({ summary: 'Add a dark mode.', steps: ['Add a switch'] }).slice(1) }], usage: {} };
+    assert.deepEqual((await (await ask(owner, `tok-${owner}`)).json()).plan, { summary: 'Add a dark mode.', steps: ['Add a switch'] });
+    // an unreadable first reply is asked once more
+    planReply = [{ content: [{ type: 'text', text: 'Sure! Here are the' }], usage: {} }, { content: [{ type: 'text', text: '"summary": "Add a dark mode.", "steps": ["Add a switch"]}' }], usage: {} }];
+    const again = await ask(owner, `tok-${owner}`);
+    assert.equal(again.status, 200);
+    assert.equal(planReply.length, 0, 'asked twice');
     planReply = { content: [{ type: 'text', text: 'no json' }], usage: {} };
-    assert.equal((await ask(owner, `tok-${owner}`)).status, 503);
+    const failed = await ask(owner, `tok-${owner}`);
+    assert.equal(failed.status, 503);
+    assert.match((await failed.json()).error, /make the change directly/);
 });
 
 // ---- next-step suggestions (worker/lib/nextsteps.js picks them; the API only relays them to clients that said they can show them) ----
