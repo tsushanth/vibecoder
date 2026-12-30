@@ -56,6 +56,9 @@ import { registerGameRoutes } from './lib/gameRoutes.js';
 import { registerSlidesRoutes, slidesEnabled } from './lib/slides/routes.js';
 import { buildDeck, newDeckMessage, editDeckMessage } from './lib/slides/build.js';
 import { DECK_FILE, deckFromFiles } from './lib/slides/deck.js';
+import { registerDashRoutes, dataDashEnabled } from './lib/dash/routes.js';
+import { buildDash, newDashMessage, editDashMessage } from './lib/dash/build.js';
+import { normalizeData, normalizeSpec, SPEC_FILE, DATA_FILE } from './lib/dash/dash.js';
 import { applyQuickEdit, QUICK_LIMITS } from './lib/quickEdit.js';
 import { createSlotTracker } from './lib/slots.js';
 import { prepareImage, visionModelSet } from './lib/refimage.js';
@@ -220,6 +223,30 @@ async function runSlides({ kind, prompt, outline = null, source = null, projectD
     writeFiles(projectDir, r.files);
     console.log(`[${requestId}] slides ${kind}: ${r.deck.slides.length} slides, model ${r.model}, $${(r.costUsd || 0).toFixed(4)}`);
     return { success: true, slides: true, model: r.model, attempts: r.attempts, costUsd: r.costUsd };
+}
+
+// Dashboards (DATA_DASH_ENABLED, lib/dash/): the rows come from the API already parsed and are stored as data.json; the model sees only
+// their profile and writes dashboard.json; the page is rendered from both. kind 'generate' (prompt, data) or 'tweak' (change).
+const DASH_ON = dataDashEnabled();
+async function runDash({ kind, prompt, data = null, projectDir, requestId = null }) {
+    const safe = (t) => (t ? scrubSecrets(String(t)).text : t);
+    let message, rows;
+    if (kind === 'tweak') {
+        let raw = null;
+        try { rows = normalizeData(JSON.parse(fs.readFileSync(path.join(projectDir, DATA_FILE), 'utf8'))); raw = JSON.parse(fs.readFileSync(path.join(projectDir, SPEC_FILE), 'utf8')); } catch { rows = null; }
+        const spec = rows?.ok ? normalizeSpec(raw, rows.data.columns)?.spec : null;
+        if (!spec) return { success: false, cause: 'no_files', error: 'dashboard.json or data.json missing or unreadable' };
+        message = editDashMessage({ spec, data: rows.data, change: safe(prompt) });
+    } else {
+        rows = normalizeData(data);
+        if (!rows.ok) return { success: false, cause: 'bad_data', error: rows.code };
+        message = newDashMessage({ prompt: safe(prompt), data: rows.data });
+    }
+    const r = await buildDash({ llm: directLlm.view({ fields: { requestId, kind: `dash_${kind}` } }), models: DIRECT_MODELS, message, data: rows.data, timeouts: DIRECT_MODEL_TIMEOUTS, deadlineMs: parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10) });
+    if (!r.ok) return { success: false, cause: r.cause === 'invalid_spec' ? 'check_failed' : r.cause, costUsd: r.costUsd, attempts: r.attempts };
+    writeFiles(projectDir, r.files);
+    console.log(`[${requestId}] dashboard ${kind}: ${rows.data.rows.length} rows, ${r.spec.charts.length} charts, ${r.spec.kpis.length} kpis (${r.dropped} dropped), model ${r.model}, $${(r.costUsd || 0).toFixed(4)}`);
+    return { success: true, dash: true, charts: r.spec.charts.length, model: r.model, attempts: r.attempts, costUsd: r.costUsd };
 }
 
 async function runDirect({ kind, prompt, projectDir, projectId, referenceImage = null, ask = false, open = false, notes = false, answer = false, nochange = false, words = null, requestId = null, stages = null, knowledge = null, userId = null, routeTest = null, bestDefault = false, retryAttempt = 0, effort = null, editRepairs = false, stallWatch = false }) {
@@ -672,7 +699,7 @@ app.get('/ai-images/stats', authMiddleware, (req, res) => res.json({ enabled: AI
 app.get('/health', (req, res) => {
     let cliAvailable = false, cliPath = '';
     try { cliPath = findClaudeCLI(); cliAvailable = true; } catch {}
-    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, bestDefaultSupported: true, changeEffortSupported: true, editRepairsSupported: true, stallWatchSupported: STALL_WATCH, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, fallbackModel: TOOL_LOOP.fallbackModel, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, progressText: PROGRESS_TEXT_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, timeouts: DIRECT_MODEL_TIMEOUTS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)), openaiDirect: !!openAiDirectLlm, dailyBudgetUsd: directLlm?.dailyBudgetUsd ?? null, spentTodayUsd: directLlm ? Number(directLlm.spentToday.toFixed(4)) : null, changeRetry: Number.isFinite(CHANGE_RETRY_MIN_MS) ? { minMs: CHANGE_RETRY_MIN_MS } : false }, vibe: { enabled: VIBE_ON }, slides: SLIDES_ON });
+    res.json({ healthy: true, cliAvailable, cliPath, activeGenerations: slots.active, maxConcurrent: MAX_CONCURRENT, quotaExhausted, quotaResetTime, uptime: process.uptime(), askSupported: true, honestRules: HONEST_ON, screenChecks: SCREEN_ON, notesSupported: true, answerSupported: true, noChangeSupported: true, bestDefaultSupported: true, changeEffortSupported: true, editRepairsSupported: true, stallWatchSupported: STALL_WATCH, signInCode: AUTH_CODE_ON, signInGoogle: AUTH_GOOGLE_ON, makerRole: MAKER_ON, adminGuard: ADMIN_ON, designRules: DESIGN_ON, backendRules: BACKEND_RULES_ON, editChanges: EDIT_CHANGES_ON, toolLoop: TOOL_LOOP.enabled ? { enabled: true, model: TOOL_LOOP.model, fallbackModel: TOOL_LOOP.fallbackModel, maxSteps: TOOL_LOOP.maxSteps, maxUsd: TOOL_LOOP.maxUsd, maxMs: TOOL_LOOP.maxMs } : { enabled: false }, inbox: INBOX_ON, ...extrasFlags(), nextSteps: NEXT_STEPS_ON, progressText: PROGRESS_TEXT_ON, checkLoop: CHECK_LOOP.enabled ? { enabled: true, model: CHECK_LOOP.model, maxUsd: CHECK_LOOP.maxUsd, maxMs: CHECK_LOOP.maxMs, dailyUsd: CHECK_LOOP.dailyUsd } : { enabled: false }, diagnoseEdits: DIAGNOSE_ON, direct: { enabled: !!directLlm, percent: DIRECT_PERCENT, models: DIRECT_MODELS, timeouts: DIRECT_MODEL_TIMEOUTS, breakersOpen: DIRECT_MODELS.filter((m) => directLlm?.isOpen(m)), openaiDirect: !!openAiDirectLlm, dailyBudgetUsd: directLlm?.dailyBudgetUsd ?? null, spentTodayUsd: directLlm ? Number(directLlm.spentToday.toFixed(4)) : null, changeRetry: Number.isFinite(CHANGE_RETRY_MIN_MS) ? { minMs: CHANGE_RETRY_MIN_MS } : false }, vibe: { enabled: VIBE_ON }, slides: SLIDES_ON, dataDash: DASH_ON });
 });
 
 // ============================================
@@ -696,13 +723,17 @@ app.post('/generate', authMiddleware, async (req, res) => {
     // a deck is asked for only by an API with its own slides switch on; this worker must have it on too, else nothing starts
     const slides = req.body.outputType === 'slides';
     if (slides && (!SLIDES_ON || !directLlm)) return res.status(400).json({ error: 'Slides are not available on this worker.', code: 'slides_unavailable' });
+    // likewise a dashboard: asked for only by an API with DATA_DASH_ENABLED on, and it carries the parsed rows
+    const dash = req.body.outputType === 'dashboard';
+    if (dash && (!DASH_ON || !directLlm)) return res.status(400).json({ error: 'Dashboards are not available on this worker.', code: 'dash_unavailable' });
+    if (dash && !normalizeData(req.body.data).ok) return res.status(400).json({ error: 'The data is not usable.', code: 'bad_data' });
 
     if (slots.full()) {
         return res.status(429).json({ error: 'Worker busy. Try again in a moment.' });
     }
 
     const routeTest = req.body.routeTest === 'skip-openrouter' ? 'skip-openrouter' : null;
-    const direct = slides || useDirect(routeTest);
+    const direct = slides || dash || useDirect(routeTest);
     if (!direct && quotaExhausted) {
         return res.status(503).json({ error: getQuotaErrorMessage(), quotaExhausted: true, resetTime: quotaResetTime });
     }
@@ -800,7 +831,9 @@ Read CLAUDE.md for all requirements and constraints.
 Build the full app now. Create index.html as the entry point plus any needed CSS/JS files.
 Every feature must be fully implemented and working. No TODOs, no placeholders, no stubs.`;
 
-        const result = slides
+        const result = dash
+            ? await runDash({ kind: 'generate', prompt, data: req.body.data, projectDir, requestId })
+            : slides
             ? await runSlides({ kind: 'generate', prompt, outline: Array.isArray(req.body.outline) ? req.body.outline.slice(0, 12) : null, source: typeof req.body.sourceText === 'string' ? req.body.sourceText : null, projectDir, requestId })
             : direct
             ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId, requestId, routeTest, bestDefault, retryAttempt: req.body.retryAttempt, stallWatch: req.body.stallWatch === true })
@@ -826,6 +859,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
             if (result.quotaError) return sendError(getQuotaErrorMessage());
             if (direct && result.cause === 'scan_failed') return sendError(userMessageForCause('scan_failed'));
             if (slides) return sendError('The slides could not be made. Please try again.');
+            if (dash) return sendError('The dashboard could not be made. Please try again.');
             // Check if files were created despite non-zero exit
             if (!fs.existsSync(path.join(projectDir, 'index.html'))) {
                 const htmlFiles = fs.readdirSync(projectDir).filter(f => f.endsWith('.html') && f !== 'CLAUDE.md');
@@ -873,7 +907,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
             ...(result.check && { check: result.check }),
             ...(result.openQuestions?.ids?.length && { openQuestions: result.openQuestions }),
             ...(result.selfTest && { selfTest: result.selfTest }),
-            ...(slides ? { outputType: 'slides' } : nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: prompt, notes: result.notes }))
+            ...(slides ? { outputType: 'slides' } : dash ? { outputType: 'dashboard' } : nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: prompt, notes: result.notes }))
         });
 
     } catch (error) {
@@ -1121,6 +1155,8 @@ app.post('/tweak', authMiddleware, async (req, res) => {
 
         // a slides project (it holds deck.json) is changed through its deck while the switch is on: the page is rendered again from it
         const slidesEdit = SLIDES_ON && !!directLlm && fs.existsSync(path.join(projectDir, DECK_FILE));
+        // a dashboard (it holds dashboard.json and data.json) is changed through its spec likewise; the rows stay as they are
+        const dashEdit = !slidesEdit && DASH_ON && !!directLlm && fs.existsSync(path.join(projectDir, SPEC_FILE)) && fs.existsSync(path.join(projectDir, DATA_FILE));
 
         fs.writeFileSync(path.join(projectDir, 'CLAUDE.md'), withKnowledge(CLAUDE_MD + '\n## Tweak Task\nRead all existing files first. Make only the changes needed. Keep the app fully functional.\n', req.body.knowledge));
 
@@ -1131,6 +1167,8 @@ app.post('/tweak', authMiddleware, async (req, res) => {
 
         const result = slidesEdit
             ? await runSlides({ kind: 'tweak', prompt: tweakDescription, projectDir, requestId })
+            : dashEdit
+            ? await runDash({ kind: 'tweak', prompt: tweakDescription, projectDir, requestId })
             : direct
             ? await runDirect({ kind: 'tweak', stages, prompt: tweakPrompt, words: tweakDescription, projectDir, projectId, requestId, notes: req.body.notes === true, answer: req.body.answer === true, nochange: req.body.nochange === true, bestDefault: req.body.bestDefault === true, knowledge: req.body.knowledge, referenceImage: typeof req.body.referenceImage === 'string' ? req.body.referenceImage : null, retryAttempt: req.body.retryAttempt, effort: req.body.effort, editRepairs: req.body.editRepairs === true, stallWatch: req.body.stallWatch === true })
             : await runClaudeCommand(claudePath, tweakPrompt, projectDir, requestId, 12);
@@ -1142,6 +1180,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         }
 
         if (slidesEdit && !result.success) return sendError('Could not apply the change to the slides. Please try again.');
+        if (dashEdit && !result.success) return sendError('Could not apply the change to the dashboard. Please try again.');
         if (direct && !result.success) {
             const tooLong = result.cause !== 'scan_failed' && (ranOutOfTime(result) || Date.now() - startTime > CHANGE_SLOW_MS);
             return sendError(tooLong ? CHANGE_TOO_LONG_MESSAGE : userMessageForCause(result.cause, 'Could not apply the change. Please try again.'));
@@ -1162,7 +1201,7 @@ app.post('/tweak', authMiddleware, async (req, res) => {
         console.log(`[${requestId}] Tweak complete in ${elapsed}s`);
 
         outcome.delivered = true;
-        sendResult({ success: true, ...(result.unchanged && { unchanged: true }), bundle: zip.base64, bundleSize: zip.sizeBytes, files, commitSha, generationTime: elapsed, generator: direct ? 'direct' : 'claude', model: result.model || null, ...(result.speed && { speed: { ...result.speed, fixes: result.fixes || 0, edits: result.edits || null, effort: changeEffort(req.body.effort), editRepairs: req.body.editRepairs === true, stallWatch: req.body.stallWatch === true, ...(result.attempts?.find?.((a) => a?.editWhy) && { editWhy: result.attempts.find((a) => a?.editWhy).editWhy }), ...(result.attempts?.some?.((a) => a?.missedEdits) && { missedEdits: result.attempts.find((a) => a?.missedEdits).missedEdits }) } }), ...(result.notes && { notes: result.notes }), ...(slidesEdit ? { outputType: 'slides' } : nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: tweakDescription, notes: result.notes })) });
+        sendResult({ success: true, ...(result.unchanged && { unchanged: true }), bundle: zip.base64, bundleSize: zip.sizeBytes, files, commitSha, generationTime: elapsed, generator: direct ? 'direct' : 'claude', model: result.model || null, ...(result.speed && { speed: { ...result.speed, fixes: result.fixes || 0, edits: result.edits || null, effort: changeEffort(req.body.effort), editRepairs: req.body.editRepairs === true, stallWatch: req.body.stallWatch === true, ...(result.attempts?.find?.((a) => a?.editWhy) && { editWhy: result.attempts.find((a) => a?.editWhy).editWhy }), ...(result.attempts?.some?.((a) => a?.missedEdits) && { missedEdits: result.attempts.find((a) => a?.missedEdits).missedEdits }) } }), ...(result.notes && { notes: result.notes }), ...(slidesEdit ? { outputType: 'slides' } : dashEdit ? { outputType: 'dashboard' } : nextStepsOf(projectDir, { requested: req.body.nextSteps === true, request: tweakDescription, notes: result.notes })) });
     } catch (error) {
         console.error(`[${requestId}] Tweak error:`, error.message);
         sendError('Internal error during tweak.');
@@ -1193,6 +1232,17 @@ app.get('/versions/:repoName', authMiddleware, async (req, res) => {
 // ============================================
 
 registerSlidesRoutes(app, { authMiddleware, slot: { acquire: () => (slots.full() ? null : slots.acquire()) } });
+registerDashRoutes(app, {
+    authMiddleware, projectsDir: PROJECTS_DIR, writeFiles, zip: zipProjectFolder, list: listProjectFiles, cleanup: cleanupProjectFolder,
+    commit: (dir, message) => gitCommitAndPush(dir, message),
+    checkout: (repoName, projectDir) => { // the same checkout as /quick-edit: the repo's files at the project folder's top
+        gitClone(repoName, projectDir + '/repo');
+        const repoDir = path.join(projectDir, 'repo');
+        for (const file of fs.readdirSync(repoDir)) { if (file !== '.git') fs.renameSync(path.join(repoDir, file), path.join(projectDir, file)); }
+        fs.renameSync(path.join(repoDir, '.git'), path.join(projectDir, '.git'));
+        fs.rmSync(repoDir, { recursive: true, force: true });
+    },
+});
 
 registerGameRoutes(app, {
     authMiddleware, llm: directLlm, models: DIRECT_MODELS, timeouts: DIRECT_MODEL_TIMEOUTS, makeOutcome, zipProjectFolder, listProjectFiles, unzipBundle, projectsDir: PROJECTS_DIR,

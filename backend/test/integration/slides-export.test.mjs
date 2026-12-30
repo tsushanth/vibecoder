@@ -110,11 +110,11 @@ test('pdf: printed by the worker from the normalised deck; worker trouble is a c
 
 test('modes: always answers which optional modes are on, with no sign-in', async (t) => {
     t.after(() => { delete process.env.SOURCE_DOC_ENABLED; });
-    assert.deepEqual(await (await get('/modes')).json(), { slides: false, sourceDoc: false, quickEdit: false });
+    assert.deepEqual(await (await get('/modes')).json(), { slides: false, sourceDoc: false, quickEdit: false, dataDash: false });
     process.env.SLIDES_MODE_ENABLED = 'true';
-    assert.deepEqual(await (await get('/modes')).json(), { slides: true, sourceDoc: false, quickEdit: false });
+    assert.deepEqual(await (await get('/modes')).json(), { slides: true, sourceDoc: false, quickEdit: false, dataDash: false });
     process.env.SOURCE_DOC_ENABLED = 'true';
     const r = await get('/modes');
-    assert.deepEqual(await r.json(), { slides: true, sourceDoc: true, quickEdit: false });
+    assert.deepEqual(await r.json(), { slides: true, sourceDoc: true, quickEdit: false, dataDash: false });
     assert.equal(r.headers.get('cache-control'), 'public, max-age=60');
 });

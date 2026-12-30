@@ -62,7 +62,7 @@ export const normalizeSummary = (raw) => cleanText(raw, 300) || undefined;
 
 /** What the API carries for a client that asked: { nextSteps, summary? } or null when there is nothing to show. */
 export function nextStepsPayload(body) {
-    if (body?.outputType === 'slides') return null; // a deck: the ideas are written for apps, never shown for slides
+    if (body?.outputType === 'slides' || body?.outputType === 'dashboard') return null; // a deck or a dashboard: the ideas are written for apps
     const nextSteps = normalizeNextSteps(body?.nextSteps);
     if (!nextSteps.length) return null;
     const summary = normalizeSummary(body?.summary);

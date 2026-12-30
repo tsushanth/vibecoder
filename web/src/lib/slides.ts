@@ -6,30 +6,32 @@ export interface Modes {
   sourceDoc: boolean;
   /** Quick edit in the visual edit card (lib/quickEdit.ts). */
   quickEdit: boolean;
+  /** Dashboard from a spreadsheet (lib/dataDash.ts). Optional so callers that predate it read as off. */
+  dataDash?: boolean;
 }
 
-export const MODES_OFF: Modes = { slides: false, sourceDoc: false, quickEdit: false };
+export const MODES_OFF: Modes = { slides: false, sourceDoc: false, quickEdit: false, dataDash: false };
 
 /**
  * Which optional modes the API takes right now. Any failure (a 404 from an API that predates the route, a network error, a
- * changed shape) is "both off". `override` is a development-only switch (NEXT_PUBLIC_MODES_OVERRIDE=slides,sourceDoc,quickEdit) for
+ * changed shape) is "both off". `override` is a development-only switch (NEXT_PUBLIC_MODES_OVERRIDE=slides,sourceDoc,quickEdit,dataDash) for
  * seeing the controls before the server turns them on; it is ignored in production builds.
  */
 export async function loadModes(get: (path: string) => Promise<unknown>, override?: string | null, dev = false): Promise<Modes> {
   if (dev && override) {
     const on = override.split(',').map((s) => s.trim());
-    return { slides: on.includes('slides'), sourceDoc: on.includes('sourceDoc'), quickEdit: on.includes('quickEdit') };
+    return { slides: on.includes('slides'), sourceDoc: on.includes('sourceDoc'), quickEdit: on.includes('quickEdit'), dataDash: on.includes('dataDash') };
   }
   try {
     const r = (await get('/api/projects/modes')) as Record<string, unknown> | null;
     if (!r || typeof r !== 'object') return MODES_OFF;
-    return { slides: r.slides === true, sourceDoc: r.sourceDoc === true, quickEdit: r.quickEdit === true };
+    return { slides: r.slides === true, sourceDoc: r.sourceDoc === true, quickEdit: r.quickEdit === true, dataDash: r.dataDash === true };
   } catch {
     return MODES_OFF;
   }
 }
 
-export type OutputType = 'app' | 'slides';
+export type OutputType = 'app' | 'slides' | 'dashboard';
 
 export interface SourceDoc {
   name: string;

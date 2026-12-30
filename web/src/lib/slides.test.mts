@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { checkSourceFile, downloadErrorKey, downloadName, loadModes, MAX_SOURCE_BYTES, MODES_OFF, SOURCE_ACCEPT, slidesErrorKey, sourceErrorKey } from './slides.ts';
 
 test('modes: what the API says, and both off on any trouble', async () => {
-  assert.deepEqual(await loadModes(async () => ({ slides: true, sourceDoc: false })), { slides: true, sourceDoc: false, quickEdit: false });
-  assert.deepEqual(await loadModes(async () => ({ slides: false, sourceDoc: false, quickEdit: true })), { slides: false, sourceDoc: false, quickEdit: true });
+  assert.deepEqual(await loadModes(async () => ({ slides: true, sourceDoc: false })), { slides: true, sourceDoc: false, quickEdit: false, dataDash: false });
+  assert.deepEqual(await loadModes(async () => ({ slides: false, sourceDoc: false, quickEdit: true })), { slides: false, sourceDoc: false, quickEdit: true, dataDash: false });
   assert.deepEqual(await loadModes(async () => ({ slides: false, sourceDoc: false, quickEdit: 'true' })), MODES_OFF);
   assert.deepEqual(await loadModes(async () => ({ slides: 'true', sourceDoc: 1 })), MODES_OFF);
   assert.deepEqual(await loadModes(async () => { throw Object.assign(new Error('HTTP 404'), { status: 404 }); }), MODES_OFF);
@@ -14,10 +14,11 @@ test('modes: what the API says, and both off on any trouble', async () => {
 
 test('modes: the development override is ignored outside development', async () => {
   const get = async () => ({ slides: false, sourceDoc: false });
-  assert.deepEqual(await loadModes(get, 'slides,sourceDoc', true), { slides: true, sourceDoc: true, quickEdit: false });
-  assert.deepEqual(await loadModes(get, 'slides', true), { slides: true, sourceDoc: false, quickEdit: false });
-  assert.deepEqual(await loadModes(get, 'quickEdit', true), { slides: false, sourceDoc: false, quickEdit: true });
+  assert.deepEqual(await loadModes(get, 'slides,sourceDoc', true), { slides: true, sourceDoc: true, quickEdit: false, dataDash: false });
+  assert.deepEqual(await loadModes(get, 'slides', true), { slides: true, sourceDoc: false, quickEdit: false, dataDash: false });
+  assert.deepEqual(await loadModes(get, 'quickEdit', true), { slides: false, sourceDoc: false, quickEdit: true, dataDash: false });
   assert.deepEqual(await loadModes(get, 'slides,sourceDoc', false), MODES_OFF);
+  assert.deepEqual(await loadModes(get, 'dataDash', true), { slides: false, sourceDoc: false, quickEdit: false, dataDash: true });
 });
 
 test('document check: type and size before sending', () => {

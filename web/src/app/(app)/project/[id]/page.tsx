@@ -44,6 +44,8 @@ import { useCreatorVisits } from '@/lib/useCreatorVisits';
 import { ownerHref } from '@/lib/visits';
 import { ShareKit } from '@/components/project/ShareKit';
 import { DeckActions } from '@/components/builder/DeckActions';
+import { DashActions } from '@/components/builder/DashActions';
+import { dashErrorKey } from '@/lib/dataDash';
 import { useModes } from '@/lib/useModes';
 import { slidesErrorKey } from '@/lib/slides';
 import { requestQuickEdit, type QuickEditBody } from '@/lib/quickEdit';
@@ -398,7 +400,7 @@ export default function ProjectBuilderPage() {
               // the build server could not take it: the translated "at capacity" message, not the server's English sentence
               content: event.systemBusy
                 ? `${t('create.build.busyTitle')}. ${ALL_FREE ? t('create.build.busyBodyFree') : t('create.build.busyBody')}`
-                : slidesErrorKey(event.error) ? t(slidesErrorKey(event.error)!) : `Error: ${event.error}`,
+                : slidesErrorKey(event.error) ?? dashErrorKey(event.error) ? t((slidesErrorKey(event.error) ?? dashErrorKey(event.error))!) : `Error: ${event.error}`,
               timestamp: Date.now(),
               kind: 'error',
             });
@@ -521,6 +523,26 @@ export default function ProjectBuilderPage() {
       .catch(() => {});
     return () => { live = false; };
   }, [modes.slides, isOwner, id]);
+  // A dashboard (Dashboard mode): likewise asked only while the API has the mode on, and only by the owner (the data is theirs).
+  const [isDash, setIsDash] = useState(false);
+  useEffect(() => {
+    if (!modes.dataDash || !isOwner || !id) return;
+    let live = true;
+    api.get<{ isDashboard?: boolean }>(`/api/projects/${encodeURIComponent(id)}/dashboard`)
+      .then((r) => { if (live) setIsDash(r?.isDashboard === true); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [modes.dataDash, isOwner, id]);
+  /** Replace data saved a new bundle: the preview shows it, as after a finished change. */
+  const handleDataReplaced = useCallback(async (bundle: string) => {
+    try {
+      const files = await extractBundle(bundle);
+      store.setExtractedFiles(files, buildFileTree(files));
+      store.setBundle(bundle);
+      store.setPreviewHtml(createPreviewHtml(files));
+    } catch { store.setBundle(bundle); }
+    if (id) api.get<VersionsResponse>(`/api/projects/${id}/versions?limit=50`).then((v) => store.setVersions(v.versions)).catch(() => {});
+  }, [id, store]);
   const visits = useCreatorVisits(isOwner ? user?.id : null, `${publishOpenCount}:${store.project?.publishedUrl ?? ''}`);
 
   // Surface a one-time nudge right after a successful generation finishes,
@@ -821,6 +843,10 @@ export default function ProjectBuilderPage() {
               </span>
             )}
           </div>
+
+          {isOwner && isDash && (
+            <DashActions className="mt-4" projectId={id} publishedUrl={liveUrl} onOpenFallback={() => setMode('build')} onReplaced={(b) => void handleDataReplaced(b)} disabled={genStore.isGenerating} />
+          )}
 
           {isOwner && isDeck && (
             <DeckActions className="mt-4" projectId={id} publishedUrl={liveUrl} onPresentFallback={() => setMode('build')} disabled={genStore.isGenerating} />

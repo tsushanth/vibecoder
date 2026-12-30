@@ -114,6 +114,9 @@ export const EVENTS = Object.freeze([
     'zip_downloaded',
     // Slides (lib/slides.js, SLIDES_MODE_ENABLED): a deck was downloaded; props.format pptx or pdf, props.count slides. No words.
     'slides_exported',
+    // Dashboard from a spreadsheet (lib/dataDash.js, DATA_DASH_ENABLED): props.dash_action build|refresh, props.dash_result (ok or a refusal
+    // code), props.rows_bucket, props.chart_count (refresh only: a new build's charts are counted on the worker). No names, no values.
+    'data_dash',
     // Quick edit (routes/quickEdit.routes.js, QUICK_EDIT_ENABLED): a point-and-click edit saved without AI. props.edit_result, props.edit_parts
     // (which of text, colour, background, size), props.duration_ms. No words, no colours.
     'quick_edit',
@@ -241,6 +244,10 @@ const PROP_VALIDATORS = Object.freeze({
     count: intIn(1, 1_000_000),
     format: oneOf(['csv', 'json', 'pptx', 'pdf']),
     edit_result: oneOf(['ok', 'not_editable', 'unchanged', 'failed']),
+    dash_action: oneOf(['build', 'refresh']),
+    dash_result: oneOf(['ok', 'failed', 'columns_changed', 'not_a_dashboard', 'data_missing', 'data_type', 'data_too_large', 'data_unreadable', 'data_empty', 'data_too_many_rows', 'data_too_many_columns', 'data_too_big']),
+    rows_bucket: oneOf(['0', '1-100', '101-1k', '1k-10k', '10k-50k']),
+    chart_count: intIn(0, 8),
     edit_parts: (v) => (typeof v === 'string' && /^(?:text|colour|background|size)(?:,(?:text|colour|background|size)){0,3}$/.test(v) ? v : undefined),
     choice: oneOf(SURVEY_CHOICES),
     surface: oneOf([...PROMO_SURFACES, ...AUTOPILOT_GATE_SURFACES]),

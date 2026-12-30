@@ -11,6 +11,7 @@ import { useChipSets } from '@/lib/useChipSets';
 import { tapOnce } from '@/lib/landingArm';
 import type { ChipPick } from '@/lib/promptSource';
 import { checkSourceFile, MODES_OFF, SOURCE_ACCEPT, sourceErrorKey, type Modes, type OutputType, type SourceDoc } from '@/lib/slides';
+import { base64OfDataUrl, checkDataFile, DATA_ACCEPT, dataErrorKey, type DataFile } from '@/lib/dataDash';
 
 const LOCALE_BCP47: Record<string, string> = {
   en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', ja: 'ja-JP',
@@ -58,12 +59,14 @@ interface PromptInputProps {
   /** Kept when the person goes back to edit their prompt. */
   initialOutputType?: OutputType;
   initialDoc?: SourceDoc;
+  initialDataFile?: DataFile;
 }
 
-/** Slides mode and the attached document; only set while the API has the mode on. */
+/** Slides or dashboard mode, the attached document and the spreadsheet; only set while the API has the mode on. */
 export interface ComposerExtras {
   outputType: OutputType;
   sourceDoc?: SourceDoc;
+  dataFile?: DataFile;
 }
 
 const QUESTION_STARTERS = [
@@ -92,15 +95,21 @@ function looksOffTopic(prompt: string): boolean {
   return false;
 }
 
-export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImage, initialChip, autoFocus, modes = MODES_OFF, initialOutputType, initialDoc }: PromptInputProps) {
+export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImage, initialChip, autoFocus, modes = MODES_OFF, initialOutputType, initialDoc, initialDataFile }: PromptInputProps) {
   const [prompt, setPrompt] = useState(initialPrompt ?? '');
   const [outputType, setOutputType] = useState<OutputType>(initialOutputType ?? 'app');
   const [sourceDoc, setSourceDoc] = useState<SourceDoc | undefined>(initialDoc);
   const [docError, setDocError] = useState<string | null>(null);
   const docRef = useRef<HTMLInputElement>(null);
+  const [dataFile, setDataFile] = useState<DataFile | undefined>(initialDataFile);
+  const [dataError, setDataError] = useState<string | null>(null);
+  const dataRef = useRef<HTMLInputElement>(null);
   // a mode the server turned off since is not sent
   const slides = modes.slides && outputType === 'slides';
-  const doc = modes.sourceDoc ? sourceDoc : undefined;
+  const dash = !!modes.dataDash && outputType === 'dashboard';
+  const doc = modes.sourceDoc && !dash ? sourceDoc : undefined;
+  // the output picker: App and Slides as before, Dashboard after them while that mode is on
+  const kinds: OutputType[] = ['app', ...(modes.slides ? (['slides'] as const) : []), ...(modes.dataDash ? (['dashboard'] as const) : [])];
   const [apiSuggestions, setApiSuggestions] = useState<Idea[]>([]);
   const [referenceImage, setReferenceImage] = useState<string | undefined>(initialImage);
   // Language-first (flag off: never set, never rendered). The chip set for this visitor's language and the chip the text began as.
@@ -169,8 +178,12 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
 
   function submit() {
     if (!canBuild) return;
+    // a dashboard is built from a spreadsheet: without one, say so instead of doing nothing
+    if (dash && !dataFile) { setDataError(t('dataDash.file.errors.missing')); return; }
     recognitionRef.current?.stop();
-    const extras: ComposerExtras | undefined = slides || doc ? { outputType: slides ? 'slides' : 'app', ...(doc && { sourceDoc: doc }) } : undefined;
+    const extras: ComposerExtras | undefined = dash && dataFile
+      ? { outputType: 'dashboard', dataFile }
+      : slides || doc ? { outputType: slides ? 'slides' : 'app', ...(doc && { sourceDoc: doc }) } : undefined;
     if (LANGUAGE_FIRST) onSubmit(prompt.trim(), referenceImage, chipRef.current, extras);
     else if (extras) onSubmit(prompt.trim(), referenceImage, undefined, extras);
     else onSubmit(prompt.trim(), referenceImage);
@@ -218,6 +231,27 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
       setSourceDoc({ name: file.name, data });
     };
     reader.onerror = () => setDocError(t('slides.doc.errors.unreadable'));
+    reader.readAsDataURL(file);
+  }
+
+  /** A spreadsheet for a dashboard: parsed by the API; checked here for type and size first. */
+  function handleDataUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const bad = checkDataFile(file.name, file.size);
+    if (bad) {
+      setDataError(t(dataErrorKey(bad) ?? 'dataDash.file.errors.unreadable'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const data = base64OfDataUrl(reader.result);
+      if (!data) { setDataError(t('dataDash.file.errors.unreadable')); return; }
+      setDataError(null);
+      setDataFile({ name: file.name, data });
+    };
+    reader.onerror = () => setDataError(t('dataDash.file.errors.unreadable'));
     reader.readAsDataURL(file);
   }
 
@@ -292,9 +326,9 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
       <p className="mt-3 max-w-[60ch] text-muted">{t('create.hero.help')}</p>
 
       <form onSubmit={handleSubmit} className="mt-8">
-        {modes.slides && (
+        {(modes.slides || modes.dataDash) && (
           <div className="mb-3 inline-flex rounded-lg border border-border bg-surface p-1" role="group">
-            {(['app', 'slides'] as const).map((kind) => (
+            {kinds.map((kind) => (
               <button
                 key={kind}
                 type="button"
@@ -303,7 +337,7 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
                 disabled={isGenerating}
                 className={`min-h-9 rounded-md px-4 text-sm font-medium transition ${outputType === kind ? 'bg-accent text-white' : 'text-muted hover:text-foreground'}`}
               >
-                {t(`slides.picker.${kind}`)}
+                {kind === 'dashboard' ? t('dataDash.picker.dashboard') : t(`slides.picker.${kind}`)}
               </button>
             ))}
           </div>
@@ -320,7 +354,7 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={slides ? t('slides.hint') : t('create.composer.placeholder')}
+            placeholder={dash ? t('dataDash.hint') : slides ? t('slides.hint') : t('create.composer.placeholder')}
             maxLength={MAX_CHARS}
             rows={5}
             className="block min-h-[148px] w-full resize-none bg-transparent px-5 pt-5 pb-2 text-[17px] leading-relaxed text-foreground outline-none placeholder:text-subtle sm:min-h-[168px]"
@@ -405,7 +439,47 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
           </div>
         </div>
 
-        {modes.sourceDoc && (
+        {dash && (
+          <div className="mt-3">
+            {dataFile ? (
+              <div className="flex items-center gap-3 rounded-lg border border-border bg-surface p-2 pl-3 pr-1">
+                <svg className="h-5 w-5 shrink-0 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3 10h18M3 14h18M10 4v16M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" />
+                </svg>
+                <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{dataFile.name}</p>
+                <button
+                  type="button"
+                  onClick={() => { setDataFile(undefined); setDataError(null); }}
+                  className={iconButton}
+                  aria-label={`${t('common.remove')}: ${dataFile.name}`}
+                  title={t('common.remove')}
+                  disabled={isGenerating}
+                >
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => dataRef.current?.click()}
+                disabled={isGenerating}
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3.5 text-sm font-medium text-foreground transition hover:bg-surface disabled:opacity-60"
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3 10h18M3 14h18M10 4v16M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" />
+                </svg>
+                {t('dataDash.file.attach')}
+              </button>
+            )}
+            <input ref={dataRef} type="file" accept={DATA_ACCEPT} className="hidden" onChange={handleDataUpload} />
+            <p className="mt-1.5 text-sm text-muted">{t('dataDash.file.hint')}</p>
+            {dataError && <p className="mt-1.5 text-sm text-danger" role="alert">{dataError}</p>}
+          </div>
+        )}
+
+        {modes.sourceDoc && !dash && (
           <div className="mt-3">
             {doc ? (
               <div className="flex items-center gap-3 rounded-lg border border-border bg-surface p-2 pl-3 pr-1">
@@ -445,7 +519,7 @@ export function PromptInput({ onSubmit, isGenerating, initialPrompt, initialImag
           </div>
         )}
 
-        {!isGenerating && !slides && looksOffTopic(prompt) && (
+        {!isGenerating && !slides && !dash && looksOffTopic(prompt) && (
           <p className="mt-3 text-sm text-warning">{t('create.composer.offTopic')}</p>
         )}
 

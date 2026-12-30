@@ -600,6 +600,42 @@ test('slides: off by default (outputType ignored); on, /plan outlines slides and
     assert.equal(g.body.outputType, undefined);
 });
 
+test('dashboard: off by default (outputType and file ignored); on, the file is parsed here and only typed rows go to the worker', async (t) => {
+    t.after(() => { delete process.env.DATA_DASH_ENABLED; delete process.env.SOURCE_DOC_ENABLED; });
+    const dataFile = { name: 'sales.csv', data: Buffer.from('Month,Region,Revenue\n2026-01-01,West,"1,200"\n2026-02-01,East,80\n').toString('base64') };
+    let g = await generate(newUser(), ANDROID_OLD, 'a sales dashboard', { outputType: 'dashboard', dataFile });
+    assert.equal(g.body.outputType, undefined);
+    assert.equal(g.body.data, undefined);
+    assert.equal(g.body.framework, 'react');
+
+    process.env.DATA_DASH_ENABLED = 'true';
+    process.env.SOURCE_DOC_ENABLED = 'true';
+    const userId = newUser();
+    g = await generate(userId, ANDROID_NEW, 'a sales dashboard', { outputType: 'dashboard', dataFile, referenceImage: 'aGVsbG8=', sourceDoc: { name: 'x.txt', data: Buffer.from('ignored for a dashboard here').toString('base64') } });
+    assert.equal(g.status, 200);
+    assert.equal(g.body.outputType, 'dashboard');
+    assert.equal(g.body.prompt, 'a sales dashboard');
+    assert.deepEqual(g.body.data, { version: 1, name: 'sales.csv', columns: [{ name: 'Month', type: 'date' }, { name: 'Region', type: 'text' }, { name: 'Revenue', type: 'number' }], rows: [['2026-01-01', 'West', 1200], ['2026-02-01', 'East', 80]] });
+    for (const k of ['ask', 'openQuestions', 'notes', 'nextSteps', 'answer', 'referenceImage', 'framework', 'sourceText', 'outline']) assert.equal(g.body[k], undefined, k);
+    assert.ok(g.body.callbackUrl && g.body.callbackSecret);
+    assert.ok(!JSON.stringify(rows.get(g.projectId)).includes('1200'), 'the rows are not written to the project row by the API');
+    assert.ok(events.some((e) => e.event === 'data_dash' && e.props?.dash_action === 'build' && e.props?.dash_result === 'ok' && e.props?.rows_bucket === '1-100'));
+
+    const n = sent.length;
+    const bad = await generate(newUser(), ANDROID_OLD, 'a dashboard', { outputType: 'dashboard', dataFile: { name: 'x.numbers', data: 'AAAA' } });
+    assert.equal(bad.status, 400);
+    const none = await generate(newUser(), ANDROID_OLD, 'a dashboard', { outputType: 'dashboard' });
+    assert.equal(none.status, 400);
+    assert.equal(sent.length, n, 'nothing reached the worker');
+    assert.ok(events.some((e) => e.event === 'build_refused' && e.props?.reason === 'invalid_request'));
+    assert.ok(events.some((e) => e.event === 'data_dash' && e.props?.dash_result === 'data_missing'));
+
+    // an app request while dashboards are on is untouched
+    g = await generate(newUser(), ANDROID_OLD, 'a salon page');
+    assert.equal(g.body.outputType, undefined);
+    assert.equal(g.body.data, undefined);
+});
+
 test('source document: off by default (ignored); on, its text reaches the builder (app: in the prompt; deck: its own field) and is never stored', async (t) => {
     t.after(() => { delete process.env.SOURCE_DOC_ENABLED; delete process.env.SLIDES_MODE_ENABLED; });
     const doc = { name: 'plan.txt', data: Buffer.from('Our cafe opens in March on Elm Street with 12 seats.').toString('base64') };

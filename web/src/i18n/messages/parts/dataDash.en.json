@@ -1,0 +1,32 @@
+{
+  "dataDash": {
+    "picker": {
+      "dashboard": "Dashboard"
+    },
+    "hint": "What should the dashboard show? For example: revenue by month and by region.",
+    "file": {
+      "attach": "Attach a spreadsheet",
+      "hint": "CSV or Excel (.xlsx), up to 5 MB and 50,000 rows. The rows are kept with your dashboard; only the column names, a few sample rows and totals are sent to the AI.",
+      "errors": {
+        "missing": "Please attach a spreadsheet first.",
+        "type": "Please attach a CSV or Excel (.xlsx) file.",
+        "tooLarge": "That file is too large. Please attach one under 5 MB.",
+        "unreadable": "The spreadsheet could not be read. Please try another file.",
+        "empty": "No rows were found. The first row should hold the column names.",
+        "tooManyRows": "That file has more than 50,000 rows. Please attach a smaller one.",
+        "tooManyColumns": "That file has more than 50 columns. Please attach one with fewer.",
+        "tooBig": "That file holds too much data to show. Please attach fewer rows or columns.",
+        "columnsChanged": "None of the charts fit the new file's columns. Please attach a file with the same column names."
+      }
+    },
+    "open": "Open dashboard",
+    "replace": "Replace data",
+    "replaced": "Data updated from {name}. The charts now use the new rows.",
+    "errors": {
+      "build": "The dashboard could not be made. Please try again.",
+      "change": "Could not apply the change to the dashboard. Please try again.",
+      "notDashboard": "This project is not a dashboard",
+      "save": "Could not save the new data. Please try again."
+    }
+  }
+}
