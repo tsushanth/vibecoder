@@ -145,6 +145,8 @@ fun MainScreen(
     LaunchedEffect(whatsNewQuiet, mainResumed) {
         if (!whatsNewQuiet || !mainResumed) return@LaunchedEffect
         (context as? androidx.activity.ComponentActivity)?.let { com.kreativekoala.update.InAppUpdate.onHomeResumed(it) }
+        // Fix notice card, after the other prompts; never in a session where one of them showed (the kit enforces it).
+        (context as? android.app.Activity)?.let { com.kreativekoala.notices.Notices.maybeShow(it) }
     }
 
     // Leaving the main screen, or the preview / credits notice covering it, cancels this visit's pending card / Play prompt.
