@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">Neatsakėte, todėl sukūrėme pirmąją parinktį: %1$s. Bakstelėkite, kad pakeistumėte.</string>
     <string name="notif_ready_body">„%1$s“ kūrimas baigtas. Palieskite, kad atidarytumėte.</string>
     <string name="sign_in_idea_saved">Jūsų idėja išsaugota. Prisijunkite ir pradėsime ją kurti.</string>
+    <string name="app_deleted_change_not_made">Ši programa buvo ištrinta, todėl pakeitimas nebuvo atliktas.</string>
 </resources>

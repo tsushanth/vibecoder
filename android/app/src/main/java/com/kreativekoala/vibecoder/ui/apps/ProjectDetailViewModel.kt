@@ -491,7 +491,7 @@ class ProjectDetailViewModel @Inject constructor(
                             if (event.projectGone) {
                                 // The app was deleted elsewhere: not a failed change. Off the Apps list, and this screen closes.
                                 UnsentTweak.forget(appContext, projectId)
-                                com.kreativekoala.vibecoder.data.local.GoneProjects.mark(projectId)
+                                com.kreativekoala.vibecoder.data.local.GoneProjects.markDeletedDuringChange(projectId) // "This app was deleted, so the change wasn't made."
                                 _uiState.update { it.copy(isTweaking = false, tweakPhase = "", projectGone = true) }
                                 return@collect
                             }

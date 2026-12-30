@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">ስላልመለሱ የመጀመሪያውን አማራጭ ገንብተናል፦ %1$s። ለመቀየር ይንኩ።</string>
     <string name="notif_ready_body">«%1$s» ተገንብቶ ተጠናቋል። ለመክፈት መታ ያድርጉ።</string>
     <string name="sign_in_idea_saved">ሀሳብዎ ተቀምጧል። ይግቡ እና መገንባት እንጀምራለን።</string>
+    <string name="app_deleted_change_not_made">ይህ መተግበሪያ ተሰርዟል፣ ስለዚህ ለውጡ አልተደረገም።</string>
 </resources>

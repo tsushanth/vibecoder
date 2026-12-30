@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">Вы не адказалі, таму мы стварылі першы варыянт: %1$s. Націсніце, каб змяніць.</string>
     <string name="notif_ready_body">Зборка «%1$s» завершана. Націсніце, каб адкрыць.</string>
     <string name="sign_in_idea_saved">Ваша ідэя захавана. Увайдзіце, і мы пачнём яе ствараць.</string>
+    <string name="app_deleted_change_not_made">Гэтая праграма была выдалена, таму змена не была зроблена.</string>
 </resources>

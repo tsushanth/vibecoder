@@ -658,4 +658,5 @@
     <string name="auto_answer_notice">Neodpověděli jste, takže jsme vytvořili první možnost: %1$s. Klepnutím ji změníte.</string>
     <string name="notif_ready_body">Sestavení „%1$s“ bylo dokončeno. Klepnutím otevřete.</string>
     <string name="sign_in_idea_saved">Váš nápad je uložený. Přihlaste se a začneme ho stavět.</string>
+    <string name="app_deleted_change_not_made">Tato aplikace byla smazána, takže změna nebyla provedena.</string>
 </resources>

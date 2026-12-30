@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">Не отговорихте, затова създадохме първия вариант: %1$s. Докоснете, за да го промените.</string>
     <string name="notif_ready_body">Изграждането на „%1$s“ приключи. Докоснете, за да отворите.</string>
     <string name="sign_in_idea_saved">Идеята ви е запазена. Влезте и ще започнем да я изграждаме.</string>
+    <string name="app_deleted_change_not_made">Това приложение е изтрито, така че промяната не беше направена.</string>
 </resources>

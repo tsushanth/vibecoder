@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">Awuphendulanga, ngakho sakhe inketho yokuqala: %1$s. Thepha ukuze uyishintshe.</string>
     <string name="notif_ready_body">“%1$s” isiqedile ukwakhiwa. Thepha ukuze uyivule.</string>
     <string name="sign_in_idea_saved">Umbono wakho ulondoloziwe. Ngena ngemvume futhi sizoqala ukuwakha.</string>
+    <string name="app_deleted_change_not_made">Le app isusiwe, ngakho ushintsho alwenziwanga.</string>
 </resources>

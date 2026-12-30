@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">לא ענית, אז בנינו את האפשרות הראשונה: %1$s. הקש כדי לשנות אותה.</string>
     <string name="notif_ready_body">בניית \"%1$s\" הסתיימה. יש להקיש כדי לפתוח.</string>
     <string name="sign_in_idea_saved">הרעיון שלך נשמר. התחבר/י ונתחיל לבנות אותו.</string>
+    <string name="app_deleted_change_not_made">האפליקציה הזו נמחקה, ולכן השינוי לא בוצע.</string>
 </resources>

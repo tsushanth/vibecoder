@@ -646,4 +646,5 @@
     <string name="auto_answer_notice">پاسخ ندادید، پس گزینهٔ اول را ساختیم: %1$s. برای تغییر آن ضربه بزنید.</string>
     <string name="notif_ready_body">ساخت «%1$s» به پایان رسید. برای باز کردن ضربه بزنید.</string>
     <string name="sign_in_idea_saved">ایده شما ذخیره شد. وارد شوید تا ساختن آن را شروع کنیم.</string>
+    <string name="app_deleted_change_not_made">این برنامه حذف شده است، بنابراین تغییر اعمال نشد.</string>
 </resources>

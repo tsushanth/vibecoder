@@ -658,4 +658,5 @@
     <string name="auto_answer_notice">Du svarade inte, så vi byggde det första alternativet: %1$s. Tryck för att ändra det.</string>
     <string name="notif_ready_body">”%1$s” har byggts klart. Tryck för att öppna.</string>
     <string name="sign_in_idea_saved">Din idé är sparad. Logga in så börjar vi bygga den.</string>
+    <string name="app_deleted_change_not_made">Den här appen har raderats, så ändringen gjordes inte.</string>
 </resources>
