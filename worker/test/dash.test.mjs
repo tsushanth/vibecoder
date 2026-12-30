@@ -332,3 +332,14 @@ test('timeOrderKey reads months, quarters and weekdays and nothing else', () => 
     assert.equal(timeOrderKey(''), null);
     assert.equal(timeOrderKey(null), null);
 });
+
+test('a table sorted by a column of month names is in calendar order', () => {
+    const data = { columns: [{ name: 'Month', type: 'text' }, { name: 'Sales', type: 'number' }],
+        rows: [['Feb', 150], ['Apr', 300], ['Jan', 100], ['Mar', 200], ['Jan', 50], ['', 5]] };
+    const t = (dir) => tableRows(data, { type: 'table', columns: ['Month', 'Sales'], sortBy: 'Month', dir, limit: 10 }).rows.map((r) => r[0]);
+    assert.deepEqual(t('asc'), ['Jan', 'Jan', 'Feb', 'Mar', 'Apr', '']); // empty cells last
+    assert.deepEqual(t('desc'), ['Apr', 'Mar', 'Feb', 'Jan', 'Jan', '']);
+    // ordinary text still sorts alphabetically
+    const other = { columns: data.columns, rows: [['West', 1], ['May', 2], ['East', 3]] };
+    assert.deepEqual(tableRows(other, { type: 'table', columns: ['Month'], sortBy: 'Month', dir: 'asc', limit: 10 }).rows.map((r) => r[0]), ['East', 'May', 'West']);
+});
