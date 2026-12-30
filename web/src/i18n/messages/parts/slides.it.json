@@ -25,6 +25,10 @@
         "unreadable": "Non è stato possibile leggere il documento. Prova un altro file.",
         "empty": "Nel documento non è stato trovato alcun testo (un PDF scansionato non ne contiene). Prova un altro file."
       }
+    },
+    "ready": {
+      "title": "Le tue slide sono pronte",
+      "newDeck": "Inizia una nuova presentazione"
     }
   }
 }

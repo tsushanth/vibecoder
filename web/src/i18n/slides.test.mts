@@ -34,6 +34,8 @@ test('English is the owner-approved wording, word for word', () => {
     'doc.errors.tooLarge': 'That document is too large. Please attach one under 10 MB.',
     'doc.errors.unreadable': 'The document could not be read. Please try another file.',
     'doc.errors.empty': 'No text was found in that document (a scanned PDF has none). Please try another file.',
+    'ready.title': 'Your slides are ready',
+    'ready.newDeck': 'Start a new deck',
   });
 });
 

@@ -1,1 +1,36 @@
-{}
+{
+  "playExport": {
+    "button": "Scarica per Google Play",
+    "title": "Scarica per Google Play",
+    "intro": "Ottieni un app bundle (.aab) da caricare in Google Play Console. Lascia attiva la firma dell’app di Play quando crei l’app.",
+    "packageLabel": "Nome del pacchetto",
+    "packageHint": "L’ID permanente della tua app su Google Play, come com.yourname.appname. Non potrai cambiarlo dopo il primo download.",
+    "packageLocked": "Nome del pacchetto: {name}",
+    "first": "Prima release (creiamo per te una nuova chiave di caricamento)",
+    "update": "Aggiornamento (allega la tua chiave di caricamento)",
+    "firstHint": "Il download include la tua chiave di caricamento e la sua password. Conservale al sicuro: VibeBuild non ne tiene una copia e ti servono per ogni aggiornamento.",
+    "keyLabel": "Chiave di caricamento (.jks)",
+    "passwordLabel": "Password della chiave",
+    "aliasLabel": "Alias della chiave",
+    "keyHint": "La tua chiave viene usata solo per questo download. Non viene salvata.",
+    "download": "Scarica",
+    "building": "Creazione in corso... può richiedere qualche minuto.",
+    "cancel": "Annulla",
+    "doneFirst": "Scaricato. Decomprimilo, conserva al sicuro upload-key.jks e la password presente in README.txt, poi carica app-release.aab in Play Console.",
+    "doneUpdate": "Scaricato. Carica app-release.aab in Play Console come nuova release.",
+    "errors": {
+      "packageFormat": "Usa un nome del pacchetto come com.yourname.appname: lettere minuscole, cifre e trattini bassi, almeno due parti separate da punti.",
+      "packageReserved": "I nomi del pacchetto che iniziano con com.vibebuild sono riservati. Usa il tuo, come com.yourname.appname.",
+      "packageExample": "Google Play non accetta nomi del pacchetto che iniziano con com.example. Usa il tuo.",
+      "packageLocked": "Questa app ha già un nome del pacchetto per Google Play. Non può essere cambiato.",
+      "keyInvalid": "La chiave di caricamento o la sua password non sono corrette. Controlla il file .jks, la password e l’alias della chiave.",
+      "keyType": "Allega il file della tua chiave di caricamento (.jks, .keystore o .p12).",
+      "keySize": "Questo file non sembra una chiave di caricamento. Allega il tuo file .jks.",
+      "keyMissing": "Allega la tua chiave di caricamento.",
+      "passwordMissing": "Inserisci la password della chiave.",
+      "noHost": "Pubblica o visualizza in anteprima l’app una volta prima di scaricarla per Google Play.",
+      "busy": "È in corso un’altra build Android. Riprova tra un minuto.",
+      "failed": "Non è stato possibile creare il download per Google Play. Riprova."
+    }
+  }
+}

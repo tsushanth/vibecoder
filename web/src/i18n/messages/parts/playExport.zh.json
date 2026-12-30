@@ -1,1 +1,36 @@
-{}
+{
+  "playExport": {
+    "button": "下载用于 Google Play",
+    "title": "下载用于 Google Play",
+    "intro": "获取一个应用包 (.aab)，上传到 Google Play Console。创建应用时请保持开启 Play 应用签名。",
+    "packageLabel": "包名",
+    "packageHint": "你的应用在 Google Play 上的永久 ID，例如 com.yourname.appname。首次下载后无法更改。",
+    "packageLocked": "包名：{name}",
+    "first": "首次发布（我们会为你生成新的上传密钥）",
+    "update": "更新（附加你的上传密钥）",
+    "firstHint": "下载内容包含你的上传密钥及其密码。请妥善保管：VibeBuild 不保留副本，而每次更新都需要它们。",
+    "keyLabel": "上传密钥 (.jks)",
+    "passwordLabel": "密钥密码",
+    "aliasLabel": "密钥别名",
+    "keyHint": "你的密钥仅用于本次下载，不会被保存。",
+    "download": "下载",
+    "building": "正在生成... 可能需要几分钟。",
+    "cancel": "取消",
+    "doneFirst": "已下载。解压后，将 upload-key.jks 和 README.txt 中的密码保存在安全的地方，然后将 app-release.aab 上传到 Play Console。",
+    "doneUpdate": "已下载。将 app-release.aab 作为新版本上传到 Play Console。",
+    "errors": {
+      "packageFormat": "请使用类似 com.yourname.appname 的包名：小写字母、数字和下划线，至少两段，用点分隔。",
+      "packageReserved": "以 com.vibebuild 开头的包名已被保留。请使用你自己的包名，例如 com.yourname.appname。",
+      "packageExample": "Google Play 不接受以 com.example 开头的包名。请使用你自己的包名。",
+      "packageLocked": "此应用已有用于 Google Play 的包名，无法更改。",
+      "keyInvalid": "上传密钥或其密码不正确。请检查 .jks 文件、密码和密钥别名。",
+      "keyType": "请附加你的上传密钥文件（.jks、.keystore 或 .p12）。",
+      "keySize": "该文件看起来不是上传密钥。请附加你的 .jks 文件。",
+      "keyMissing": "请附加你的上传密钥。",
+      "passwordMissing": "请输入密钥密码。",
+      "noHost": "在下载用于 Google Play 之前，请先发布或预览一次应用。",
+      "busy": "另一个 Android 构建正在进行。请一分钟后重试。",
+      "failed": "无法生成 Google Play 下载。请重试。"
+    }
+  }
+}

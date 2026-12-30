@@ -25,6 +25,10 @@
         "unreadable": "The document could not be read. Please try another file.",
         "empty": "No text was found in that document (a scanned PDF has none). Please try another file."
       }
+    },
+    "ready": {
+      "title": "Your slides are ready",
+      "newDeck": "Start a new deck"
     }
   }
 }

@@ -1,1 +1,32 @@
-{}
+{
+  "dataDash": {
+    "picker": {
+      "dashboard": "Tableau de bord"
+    },
+    "hint": "Que doit montrer le tableau de bord ? Par exemple : le chiffre d’affaires par mois et par région.",
+    "file": {
+      "attach": "Joindre une feuille de calcul",
+      "hint": "CSV ou Excel (.xlsx), jusqu’à 5 Mo et 50 000 lignes. Les lignes sont conservées avec votre tableau de bord ; seuls les noms des colonnes, quelques lignes d’exemple et les totaux sont envoyés à l’IA.",
+      "errors": {
+        "missing": "Veuillez d’abord joindre une feuille de calcul.",
+        "type": "Veuillez joindre un fichier CSV ou Excel (.xlsx).",
+        "tooLarge": "Ce fichier est trop volumineux. Veuillez en joindre un de moins de 5 Mo.",
+        "unreadable": "La feuille de calcul n’a pas pu être lue. Veuillez essayer un autre fichier.",
+        "empty": "Aucune ligne trouvée. La première ligne doit contenir les noms des colonnes.",
+        "tooManyRows": "Ce fichier a plus de 50 000 lignes. Veuillez en joindre un plus petit.",
+        "tooManyColumns": "Ce fichier a plus de 50 colonnes. Veuillez en joindre un avec moins de colonnes.",
+        "tooBig": "Ce fichier contient trop de données à afficher. Veuillez joindre moins de lignes ou de colonnes.",
+        "columnsChanged": "Aucun des graphiques ne correspond aux colonnes du nouveau fichier. Veuillez joindre un fichier avec les mêmes noms de colonnes."
+      }
+    },
+    "open": "Ouvrir le tableau de bord",
+    "replace": "Remplacer les données",
+    "replaced": "Données mises à jour depuis {name}. Les graphiques utilisent maintenant les nouvelles lignes.",
+    "errors": {
+      "build": "Le tableau de bord n’a pas pu être créé. Veuillez réessayer.",
+      "change": "La modification n’a pas pu être appliquée au tableau de bord. Veuillez réessayer.",
+      "notDashboard": "Ce projet n’est pas un tableau de bord",
+      "save": "Les nouvelles données n’ont pas pu être enregistrées. Veuillez réessayer."
+    }
+  }
+}

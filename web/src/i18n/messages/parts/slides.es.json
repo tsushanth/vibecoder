@@ -25,6 +25,10 @@
         "unreadable": "No se pudo leer el documento. Prueba con otro archivo.",
         "empty": "No se encontró texto en ese documento (un PDF escaneado no tiene). Prueba con otro archivo."
       }
+    },
+    "ready": {
+      "title": "Tus diapositivas están listas",
+      "newDeck": "Empezar una presentación nueva"
     }
   }
 }

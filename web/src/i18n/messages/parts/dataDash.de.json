@@ -1,1 +1,32 @@
-{}
+{
+  "dataDash": {
+    "picker": {
+      "dashboard": "Dashboard"
+    },
+    "hint": "Was soll das Dashboard zeigen? Zum Beispiel: Umsatz nach Monat und nach Region.",
+    "file": {
+      "attach": "Tabelle anhängen",
+      "hint": "CSV oder Excel (.xlsx), bis 5 MB und 50.000 Zeilen. Die Zeilen bleiben bei deinem Dashboard; nur die Spaltennamen, ein paar Beispielzeilen und Summen werden an die KI gesendet.",
+      "errors": {
+        "missing": "Bitte hänge zuerst eine Tabelle an.",
+        "type": "Bitte hänge eine CSV- oder Excel-Datei (.xlsx) an.",
+        "tooLarge": "Diese Datei ist zu groß. Bitte hänge eine unter 5 MB an.",
+        "unreadable": "Die Tabelle konnte nicht gelesen werden. Bitte versuche eine andere Datei.",
+        "empty": "Es wurden keine Zeilen gefunden. Die erste Zeile sollte die Spaltennamen enthalten.",
+        "tooManyRows": "Diese Datei hat mehr als 50.000 Zeilen. Bitte hänge eine kleinere an.",
+        "tooManyColumns": "Diese Datei hat mehr als 50 Spalten. Bitte hänge eine mit weniger Spalten an.",
+        "tooBig": "Diese Datei enthält zu viele Daten zum Anzeigen. Bitte hänge weniger Zeilen oder Spalten an.",
+        "columnsChanged": "Keines der Diagramme passt zu den Spalten der neuen Datei. Bitte hänge eine Datei mit denselben Spaltennamen an."
+      }
+    },
+    "open": "Dashboard öffnen",
+    "replace": "Daten ersetzen",
+    "replaced": "Daten aus {name} aktualisiert. Die Diagramme verwenden jetzt die neuen Zeilen.",
+    "errors": {
+      "build": "Das Dashboard konnte nicht erstellt werden. Bitte versuche es erneut.",
+      "change": "Die Änderung konnte nicht auf das Dashboard angewendet werden. Bitte versuche es erneut.",
+      "notDashboard": "Dieses Projekt ist kein Dashboard",
+      "save": "Die neuen Daten konnten nicht gespeichert werden. Bitte versuche es erneut."
+    }
+  }
+}
