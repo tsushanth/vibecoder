@@ -273,7 +273,7 @@ async function runDirect({ kind, prompt, projectDir, projectId, referenceImage =
     const scan = (files) => scanGenerated(files, { allowedHosts: allowedHostsFor(projectId) });
     const deadlineMs = parseInt(process.env.DIRECT_DEADLINE_MS || '480000', 10);
     const deadline = Date.now() + deadlineMs;
-    const genArgs = { bestDefault, diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: MODELS, rules, data: withAiImageTurn(plan?.turn, aiImagesHere, safePrompt), edits: EDIT_CHANGES_ON, check, scan, deadlineMs, fallbackMinMs: kind === 'tweak' ? DIRECT_FALLBACK_MIN_MS : 0, timeouts: DIRECT_MODEL_TIMEOUTS, effort: kind === 'tweak' ? changeEffort(effort) : null, editRepairs: kind === 'tweak' && editRepairs === true, watch: kind === 'tweak' && stallWatch === true ? STALL_WATCH : null };
+    const genArgs = { bestDefault, diagnose, ask, notes, answer, nochange, honest: HONEST_ON && (INBOX_ON ? HONEST_RULES_INBOX : true), screen: SCREEN_ON, image: prepared?.ok ? prepared.image : null, visionModels: VISION_MODELS, prompt: safePrompt, kind, existing, llm, models: MODELS, rules, data: withAiImageTurn(plan?.turn, aiImagesHere, safePrompt), edits: EDIT_CHANGES_ON, check, scan, deadlineMs, fallbackMinMs: kind === 'tweak' ? DIRECT_FALLBACK_MIN_MS : 0, timeouts: DIRECT_MODEL_TIMEOUTS, effort: kind === 'tweak' ? changeEffort(effort) : null, editRepairs: kind === 'tweak' && editRepairs === true, watch: (kind === 'tweak' || kind === 'generate') && stallWatch === true ? STALL_WATCH : null }; // stall watch: changes and new builds (CHANGE_STALL_WATCH on the API)
     // a change whose models failed (provider error, refusal, cut off) gets one more try inside the same deadline (lib/generate.js retryChange);
     // the second try goes straight to the generator (the tool loop already had its turn)
     const r = await retryChange(
@@ -803,7 +803,7 @@ Every feature must be fully implemented and working. No TODOs, no placeholders, 
         const result = slides
             ? await runSlides({ kind: 'generate', prompt, outline: Array.isArray(req.body.outline) ? req.body.outline.slice(0, 12) : null, source: typeof req.body.sourceText === 'string' ? req.body.sourceText : null, projectDir, requestId })
             : direct
-            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId, requestId, routeTest, bestDefault, retryAttempt: req.body.retryAttempt })
+            ? await runDirect({ kind: 'generate', prompt, projectDir, projectId, referenceImage, ask, open, notes, answer, stages, userId, requestId, routeTest, bestDefault, retryAttempt: req.body.retryAttempt, stallWatch: req.body.stallWatch === true })
             : await runClaudeCommand(claudePath, buildPrompt, projectDir, requestId, 20);
         outcome.run = result;
 

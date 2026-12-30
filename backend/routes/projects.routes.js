@@ -1,4 +1,4 @@
-import { changeSpeedFields, speedProps } from '../lib/changeSpeed.js';
+import { changeSpeedFields, speedProps, stallWatchFor } from '../lib/changeSpeed.js';
 import { wantsSlides, slidesEnabled, deckFromBundle, SLIDES_OUTLINE_SYSTEM, outlineFrom } from '../lib/slides.js';
 import { sourceDocEnabled, extractSourceText, withSourceText } from '../lib/sourceDoc.js';
 import { clientIp } from '../lib/clientIp.js';
@@ -399,6 +399,8 @@ export function changeTiming({ startedAt, acceptedAt, marks = [], resultAt, deli
 
 /** The worker field that asks for the best default, only while the switch is on. */
 const bestDefaultField = () => (bestDefaultEnabled() ? { bestDefault: true } : {});
+/** The stall watch for a new build (CHANGE_STALL_WATCH, lib/changeSpeed.js): this account's is_internal is read only in 'internal' mode. */
+const stallWatchField = (userId) => stallWatchFor({ isInternal: async () => (await supabase.from('users').select('is_internal').eq('user_id', userId).maybeSingle())?.data?.is_internal === true });
 
 /** A worker status event as the client gets it on the stream; this app's own line (stageText) only with the switch on. */
 function streamStatus(parsed) {
@@ -1191,6 +1193,7 @@ router.post('/generate', watchBuild('new'), async (req, res) => {
             ...(wantNextSteps && { nextSteps: true }),
             ...(placeholderProjectId && answers.may(req, userId) && { answer: true }),
             ...bestDefaultField(), // go ahead with the best default: nothing asked first (lib/askFlow.js)
+            ...(slidesBuild ? {} : await stallWatchField(userId)), // a model call that sends nothing for too long is asked again (worker lib/llm.js)
             ...(!clientWantsStream && { callbackUrl, callbackSecret: WORKER_SECRET })
         };
         if (referenceImage && typeof referenceImage === 'string' && !slidesBuild) {
@@ -1685,7 +1688,7 @@ router.post('/:id/retry', watchBuild('retry'), async (req, res) => {
         // Dispatch to worker with callback URL — worker POSTs result back when done
         // This avoids Cloud Run killing the long-running SSE stream after response is sent
         const callbackUrl = `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${id}/build-complete${questionPushFlag(req, askThisBuild)}`;
-        const workerBody = { prompt: retryPrompt, userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET, ...(askThisBuild && { ask: true }), ...(mayNote(req) && { notes: true }), ...bestDefaultField() };
+        const workerBody = { prompt: retryPrompt, userId, framework: 'react', stream: false, projectId: id, callbackUrl, callbackSecret: WORKER_SECRET, ...(askThisBuild && { ask: true }), ...(mayNote(req) && { notes: true }), ...bestDefaultField(), ...(await stallWatchField(userId)) };
         console.log(`[retry] Dispatching to worker for ${id}`);
         fetchWorkerWithRetry(`${WORKER_URL}/generate`, {
             method: 'POST',
@@ -1816,6 +1819,7 @@ router.post('/:id/answer', watchBuild('answer'), async (req, res) => {
             ...(mayNote(req) && { notes: true }),
             ...(wantNextSteps && { nextSteps: true }),
             ...bestDefaultField(),
+            ...(await stallWatchField(who.userId)),
             ...(typeof referenceImage === 'string' && referenceImage && { referenceImage }),
         };
         const failed = (info) => markProjectFailed(supabase, id, FAIL_CLASS.DISPATCH_ERROR, { path: 'answer', ...info }).catch(() => {});
@@ -1884,7 +1888,7 @@ export async function answerStaleQuestions({ now = () => Date.now(), limit = 5, 
             progressStart(row.id);
             const quiet = waitedLong || !android ? '?quiet=1' : '?auto=1'; // auto: the ready push says the first option was built (autoNoticeText)
             const workerBody = {
-                prompt, userId: row.creator_id, framework: 'react', stream: false, projectId: row.id, callbackSecret: WORKER_SECRET, ...bestDefaultField(),
+                prompt, userId: row.creator_id, framework: 'react', stream: false, projectId: row.id, callbackSecret: WORKER_SECRET, ...bestDefaultField(), ...(await stallWatchField(row.creator_id)),
                 callbackUrl: `${process.env.SELF_URL || 'https://vibecoder-api.fly.dev'}/api/projects/${row.id}/build-complete${quiet}`,
             };
             const started = () => {
