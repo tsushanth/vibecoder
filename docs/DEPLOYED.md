@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## 2026-12-30 16:46 UTC Dashboards and Download for Google Play switched ON (owner Yes on vb-dashboard-text 15:46:08Z, vb-aab-text 15:46:48Z)
+- **Web UI first:** translations (11 languages) and the two slides lines in #748 (web v84); privacy sentences #747 (web v85, image `deployment-01MB3XWSW2TH454W1XSNYDSPZ8`, main `ec62bfaa`), kreative-koala-legal #407.
+- **vibecoder-api v226:** NEW secrets `DATA_DASH_ENABLED=true`, `AAB_EXPORT_ENABLED=true` (neither existed; nothing overwritten). `/api/projects/modes` -> dataDash true, aabExport true.
+- **box231 .env:** `DATA_DASH_ENABLED=true` appended (backup `/root/env.bak.before-datadash.1798649161`), pm2 restart after 3x idle; /health dataDash true.
+- **Live test on production** (Pixel 9, Android PR #751 debug copy, internal account): dashboard build 196 s; Replace data 12 s (totals $750 -> $1,300); a tweak applied in 25 s but did not sort months in calendar order (open item, worker side). First-release AAB 57 s, zip 4,759,205 B (aab + upload-key.jks + README.txt); wrong password = key_invalid; update with the same key 47 s, zip 4,754,629 B, same certificate SHA-256.
+- **Android:** #751 (device-checked) rides the next release after 120; until then Android users don't see either feature.
+- **Rollback:** `flyctl secrets set DATA_DASH_ENABLED=false -a vibecoder-api` / `AAB_EXPORT_ENABLED=false` (clients hide within 60 s); box: restore the .env backup and idle pm2 restart.
+
 ## 2026-12-30 DB migration `projects.android_package` applied; privacy policy: dashboards + Google Play download
 - **Migration** (`database_migration_android_package.sql`, Supabase owvvrljdfnhntwedepkl, via the Management API): `alter table public.projects add column if not exists android_package text;` then `notify pgrst, 'reload schema'`. Additive only, nullable, no default, no rows changed. Checked: information_schema shows `android_package text NULL`. The AAB export (switch still OFF) now keeps the creator's package name between exports.
 - **Undo:** `alter table public.projects drop column if exists android_package;` (loses only saved package names).
