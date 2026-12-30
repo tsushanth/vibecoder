@@ -11,6 +11,7 @@
 - **API v220**: image `deployment-01MB26HJ5NNT55PFC3S88DMJQ0`, from a clean detached worktree of main. Parity: sha256 over lib/routes/services/server.js = main (`cb757f9774d3`). /api/health 200. No secret was changed.
 - **Watch**: `watch.sh` now also prints new-build p50/p90/max and builds at 240 s or more, after vs the 14 days before.
 - **Rollback**: restore the box backup. `CHANGE_STALL_WATCH=internal` turns it off for everyone else, for changes too.
+- **01:03:52, #738 (main `53d063f3`)**: a live test build at 00:47Z showed the main build call watched (first data 6.5 s), but not its self-test repair call. lib/selftest.js `repairOnce` now gets the build's watch. Deployed to box231 (server.js and lib/selftest.js); backup `/root/vb738.1798592632`. All 78 runtime files are md5-equal to main 53d063f3. The API is unchanged (backend tree = main).
 
 ## 2026-12-29 23:21-23:24 UTC Decks: no app change ideas from the server (API v219) + neutral deck ready card on web (web v81) (PR #733, main `26afa633`)
 - **Why.** Phone test of Slides mode (Play 118, S22) showed app wording on a deck. Server half: a slides build or a change to a deck still prepared tailored next steps (one model call for app ideas like "Add a dark mode").
