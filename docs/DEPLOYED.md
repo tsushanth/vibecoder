@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## 2026-12-30 web v84: dashboard + Google Play download translated, deck ready card wording (#748, main `78197188`)
+- **What.** `messages/parts/dataDash` and `playExport` translated for de, es, fr, hi, it, ja, ko, pt, zh, zh-HK, zh-TW (were `{}`). Owner-approved deck lines `slides.ready.title` "Your slides are ready" and `slides.ready.newDeck` "Start a new deck" in all 12 languages; the deck ready card on Create uses them instead of "Done" / "Create" (#733). `apps.publish.list*` translated for ja, ko, hi, zh, zh-TW, zh-HK. New test `web/src/i18n/parts.test.mts` (key, ICU argument and file-name parity for every part and language).
+- **vibebuild-web v84**, image `deployment-01MB3TWEKG2KA5XK6NN583F3EB`, `flyctl deploy --remote-only` from a clean detached worktree of main `78197188`. vibebuild.cc 200; with `Cookie: locale=de` the page carries "Für Google Play herunterladen", "Dashboard öffnen", "Deine Folien sind fertig".
+- **Switches unchanged:** `DATA_DASH_ENABLED`, `AAB_EXPORT_ENABLED` not touched; no secret changed.
+- **Rollback:** `flyctl releases rollback v83 -a vibebuild-web`.
+
 ## 2026-12-30 15:00-15:40 UTC Download for Google Play (signed AAB) deployed with its switch OFF (#745, main `cceaa8b4`)
 - **What.** Design option A: Play App Signing on, a per-app upload key we never keep. Worker `POST /build-aab` (Capacitor template at target/compile SDK 36, the shared APK build slot): first export makes an RSA 4096 / 10950-day upload key (alias `upload`, random 24-char password) in a 0700 temp folder and returns a zip of `app-release.aab`, `upload-key.jks`, `README.txt`; an update signs with the creator's key (wrong password or alias = 400 `key_invalid`) and returns the AAB plus a README without secrets. Passwords only via environment (keytool `:env`, Gradle env), `--no-daemon --no-build-cache`, temp folder wiped in finally. API `GET|POST /api/projects/:id/export-aab` (verified owner, `apk` cost-guard windows), event `play_export` (closed props). Web panel in the project export actions.
 - **Switch:** `AAB_EXPORT_ENABLED` is not set. `/api/projects/modes` -> `{"slides":true,"sourceDoc":true,"quickEdit":true,"dataDash":false,"aabExport":false}`; POST export-aab answers 404 (steps aside).
