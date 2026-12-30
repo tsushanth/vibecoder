@@ -6,7 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import express from 'express';
 import { normalizeData, normalizeSpec, profileData, renderDashHtml, dashFiles, dashFromFiles, parseSpecReply, scriptJson, LIMITS, SPEC_FILE, DATA_FILE } from '../lib/dash/dash.js';
-import { bucketKey, aggValues, kpiValue, groupRows, tableRows, fmtNum, niceTicks, RUNTIME_FUNCTIONS } from '../lib/dash/runtime.js';
+import { bucketKey, timeOrderKey, aggValues, kpiValue, groupRows, tableRows, fmtNum, niceTicks, RUNTIME_FUNCTIONS } from '../lib/dash/runtime.js';
 import { buildDash, newDashMessage, editDashMessage, DASH_SYSTEM } from '../lib/dash/build.js';
 import { registerDashRoutes, refreshDash, dataDashEnabled } from '../lib/dash/routes.js';
 
@@ -181,7 +181,7 @@ test('the page script runs: every runtime function is self-contained and the das
     assert.ok(made.some((n) => n.tag === 'polyline'));
     assert.ok(made.some((n) => n.tag === 'path' && n.attrs.class === 'slice'));
     assert.equal(cardBodies[3].children[0].children[0].tag, 'table');
-    assert.equal(RUNTIME_FUNCTIONS.length, 8);
+    assert.equal(RUNTIME_FUNCTIONS.length, 9);
 });
 
 test('dashFiles / dashFromFiles round trip', () => {
@@ -295,4 +295,40 @@ test('POST /data-dash/refresh: off -> 404; on -> commits the new data and return
     } finally { await srv.close(); }
     assert.equal(dataDashEnabled({}), false);
     assert.equal(dataDashEnabled({ DATA_DASH_ENABLED: 'true' }), true);
+});
+
+test('month names in a text column keep calendar order (first build and a "put months in calendar order" change)', () => {
+    // the Jan-Apr file from the live test: before the fix the chart came out Apr, Mar, Feb, Jan (by value) or Apr, Feb, Jan, Mar (by label)
+    const data = { columns: [{ name: 'Month', type: 'text' }, { name: 'Sales', type: 'number' }],
+        rows: [['Feb', 150], ['Apr', 300], ['Jan', 100], ['Mar', 200], ['Jan', 50]] };
+    const chart = { type: 'bar', title: 'Sales by month', x: 'Month', y: 'Sales', agg: 'sum' };
+    const order = (c) => groupRows(data, c).map((p) => p.label);
+    assert.deepEqual(order(chart), ['Jan', 'Feb', 'Mar', 'Apr']); // first build, no sort given
+    assert.deepEqual(order({ ...chart, sort: 'label' }), ['Jan', 'Feb', 'Mar', 'Apr']); // the change asks for label order
+    assert.deepEqual(order({ ...chart, sort: 'value' }), ['Apr', 'Mar', 'Feb', 'Jan']); // ranking by size still works when asked
+    assert.deepEqual(groupRows(data, chart)[0], { label: 'Jan', value: 150 }); // no extra fields on the points
+    assert.deepEqual(order({ ...chart, type: 'line', limit: 2 }), ['Mar', 'Apr']); // a line keeps the latest months
+    // other spellings
+    const lab = (labels) => groupRows({ columns: data.columns, rows: labels.map((l, i) => [l, i + 1]) }, chart).map((p) => p.label);
+    assert.deepEqual(lab(['December', 'march', 'Sept', 'January']), ['January', 'march', 'Sept', 'December']);
+    assert.deepEqual(lab(['Feb 2027', 'Dec 2026', 'Jan 2027']), ['Dec 2026', 'Jan 2027', 'Feb 2027']);
+    assert.deepEqual(lab(['2026-11', '2027-01', '2026-12']), ['2026-11', '2026-12', '2027-01']);
+    assert.deepEqual(lab(['Q3', 'Q1', 'Q4', 'Q2']), ['Q1', 'Q2', 'Q3', 'Q4']);
+    assert.deepEqual(lab(['Wed', 'Mon', 'Sun', 'Tue']), ['Mon', 'Tue', 'Wed', 'Sun']);
+    // ordinary categories are unchanged (by value, largest first), even if one happens to look like a month
+    assert.deepEqual(lab(['West', 'May', 'East']), ['East', 'May', 'West']);
+});
+
+test('timeOrderKey reads months, quarters and weekdays and nothing else', () => {
+    assert.equal(timeOrderKey('Jan'), 0);
+    assert.equal(timeOrderKey('april'), 3);
+    assert.equal(timeOrderKey('Mar 2026'), 2026 * 12 + 2);
+    assert.equal(timeOrderKey('2026 Mar'), 2026 * 12 + 2);
+    assert.equal(timeOrderKey('2026-13'), null);
+    assert.equal(timeOrderKey('2026 Q2'), 2026 * 4 + 1);
+    assert.equal(timeOrderKey('Q5'), null);
+    assert.equal(timeOrderKey('West'), null);
+    assert.equal(timeOrderKey('constructor'), null);
+    assert.equal(timeOrderKey(''), null);
+    assert.equal(timeOrderKey(null), null);
 });

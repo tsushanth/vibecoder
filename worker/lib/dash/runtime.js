@@ -48,6 +48,32 @@ export function kpiValue(data, kpi) {
 }
 
 /**
+ * A text label's place in time, for text columns that name months, quarters or weekdays ("Jan", "February", "Mar 2026",
+ * "2026-04", "Q3", "2026 Q1", "Mon"). -> a number that sorts in calendar order, or null when the label is not one of those.
+ * Without this a "Month" column of names sorts by value or alphabetically (Apr, Feb, Jan, Mar).
+ */
+export function timeOrderKey(label) {
+    const t = String(label ?? '').trim().toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ');
+    if (!t) return null;
+    const names = {
+        jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
+        aug: 7, august: 7, sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11,
+    };
+    const days = { mon: 0, monday: 0, tue: 1, tues: 1, tuesday: 1, wed: 2, wednesday: 2, thu: 3, thur: 3, thurs: 3, thursday: 3,
+        fri: 4, friday: 4, sat: 5, saturday: 5, sun: 6, sunday: 6 };
+    let m = /^(\d{4})[-/](\d{1,2})$/.exec(t);
+    if (m) return +m[2] >= 1 && +m[2] <= 12 ? +m[1] * 12 + (+m[2] - 1) : null;
+    m = /^(?:(\d{4}) ?-? ?)?q([1-4])(?: ?-? ?(\d{4}))?$/.exec(t);
+    if (m) return (+(m[1] || m[3] || 0)) * 4 + (+m[2] - 1);
+    m = /^([a-z]+)(?: (\d{4}))?$/.exec(t);
+    if (m && Object.prototype.hasOwnProperty.call(names, m[1])) return (m[2] ? +m[2] : 0) * 12 + names[m[1]];
+    m = /^(\d{4}) ([a-z]+)$/.exec(t);
+    if (m && Object.prototype.hasOwnProperty.call(names, m[2])) return +m[1] * 12 + names[m[2]];
+    if (Object.prototype.hasOwnProperty.call(days, t)) return days[t];
+    return null;
+}
+
+/**
  * A chart's points: rows grouped by x (a date column by its bucket), y aggregated per group. Sorted by label for dates and
  * numbers (in order of time), else by value, largest first; then cut to the chart's limit (with the rest summed as one "+N" slice for a pie
  * of sum/count). -> [{ label, value }]
@@ -72,8 +98,13 @@ export function groupRows(data, chart) {
         const v = aggValues(vals, chart.agg);
         if (v !== null && Number.isFinite(v)) pts.push({ label, value: v });
     }
-    const byLabel = chart.sort === 'label' || (chart.sort !== 'value' && (xType === 'date' || xType === 'number'));
-    if (byLabel) pts.sort(xType === 'number' ? (a, b) => Number(a.label) - Number(b.label) : (a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+    // text labels that all name months, quarters or weekdays are in order of time, like a date column
+    const timeKeys = xType === 'text' && pts.length ? pts.map((p) => timeOrderKey(p.label)) : null;
+    const timeText = !!timeKeys && timeKeys.every((k) => k !== null);
+    if (timeText) pts.forEach((p, i) => { p.order = timeKeys[i]; });
+    const byLabel = chart.sort === 'label' || (chart.sort !== 'value' && (xType === 'date' || xType === 'number' || timeText));
+    if (byLabel && timeText) pts.sort((a, b) => a.order - b.order);
+    else if (byLabel) pts.sort(xType === 'number' ? (a, b) => Number(a.label) - Number(b.label) : (a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
     else pts.sort((a, b) => b.value - a.value);
     const limit = chart.limit || 0;
     if (limit && pts.length > limit) {
@@ -84,6 +115,7 @@ export function groupRows(data, chart) {
         } else if (byLabel && (chart.type === 'line' || chart.type === 'area')) pts = pts.slice(-limit); // the latest points
         else pts = pts.slice(0, limit);
     }
+    if (timeText) for (const p of pts) delete p.order;
     return pts;
 }
 
@@ -246,4 +278,4 @@ export function drawDashboard(doc, spec, data) {
 }
 
 /** The functions above as page script source, in an order where each is defined before the call at the end. */
-export const RUNTIME_FUNCTIONS = [bucketKey, aggValues, kpiValue, groupRows, tableRows, fmtNum, niceTicks, drawDashboard];
+export const RUNTIME_FUNCTIONS = [bucketKey, timeOrderKey, aggValues, kpiValue, groupRows, tableRows, fmtNum, niceTicks, drawDashboard];
