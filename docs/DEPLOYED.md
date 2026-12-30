@@ -1,5 +1,13 @@
 # Deployed releases (Play)
 
+## 2026-12-30 17:32-17:44 UTC Dashboards: month names in calendar order (#756 main `c8d46591`, #757 main `975d34e1`), box231 worker
+- **Defect (live test of the switch-on):** a text Month column (Jan, Feb...) sorted by value or alphabetically, so "put months in calendar order" came out Apr/Mar/Feb/Jan; a fresh dashboard's table sorted by Month came out Apr, Feb, Jan, Mar.
+- **Fix:** runtime `timeOrderKey` (month names and abbreviations, "Mar 2026", "YYYY-MM", Q1-Q4, weekdays); `groupRows` orders such text labels by time by default and for `sort: label` (`value` still ranks); `tableRows` does the same for a text sort column; prompt rule: omit sort or use label for time periods.
+- **box231:** lib/dash/build.js `a49484b3`, runtime.js `af46de1c`; lib/dash/* = main `975d34e1`. Backups `/root/vb756.20261230173211`, `/root/vb757.20261230174410`. flock, node --check, pm2 restart after 3x idle. No API or web change.
+- **Live check** (internal account, project ed4e58ca, Jan-Apr CSV): first build -> line/bar/pie Jan,Feb,Mar,Apr (table needed #757, after: Jan,Jan,Feb,Mar,Apr). Tweak "sort by sales, largest first" (12 s) -> bar and table Apr,Mar,Feb,Jan. Tweak "Put the months in calendar order" (10 s) -> every chart and the table Jan,Feb,Mar,Apr. Preview serves the new page code.
+- Existing dashboards keep their page code until their next change or data replace.
+- **Rollback:** copy the two backups back into lib/dash/, idle pm2 restart.
+
 ## 2026-12-30 16:46 UTC Dashboards and Download for Google Play switched ON (owner Yes on vb-dashboard-text 15:46:08Z, vb-aab-text 15:46:48Z)
 - **Web UI first:** translations (11 languages) and the two slides lines in #748 (web v84); privacy sentences #747 (web v85, image `deployment-01MB3XWSW2TH454W1XSNYDSPZ8`, main `ec62bfaa`), kreative-koala-legal #407.
 - **vibecoder-api v226:** NEW secrets `DATA_DASH_ENABLED=true`, `AAB_EXPORT_ENABLED=true` (neither existed; nothing overwritten). `/api/projects/modes` -> dataDash true, aabExport true.
