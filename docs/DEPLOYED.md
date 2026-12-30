@@ -1,5 +1,17 @@
 # Deployed releases (Play)
 
+## 2026-12-30 00:45 UTC stall watch on new builds: box231 worker + API v220 (#736, main `7e3252ad`)
+- **Why.** In the 14 days before 29 Dec 15:50Z there were 6 real new builds at 240 s or more (out of 180). Their causes:
+  - 4 on 25 Dec: OpenRouter refused luna (403), kimi-k2.7 timed out at 150 s, then deepseek built in 106-275 s.
+  - 1 on 25 Dec: luna skipped, deepseek timed out at 150 s, then kimi built in 123 s.
+  - 1 on 29 Dec: luna-direct still failed its check after 1 repair (98 s), then deepseek took 367 s, including a 161 s repair.
+  - luna itself had 0 timeouts in 240 new-build calls since 26 Dec (reasoning max 1,206 tokens).
+- **What.** The API sends `stallWatch` with new, retry, answered and auto-answered builds (not slides) when `CHANGE_STALL_WATCH` covers the account; it is `on` since v218. The worker watches `kind: generate` calls the same way it watches changes: 45 s silent or 30 s quiet mid-reply means one immediate re-ask, then the build moves on as before.
+- **box231 00:45:10**: server.js only. Backup `/root/vb736.1798591510`. Method as before. All 78 runtime files are md5-equal to main 7e3252ad.
+- **API v220**: image `deployment-01MB26HJ5NNT55PFC3S88DMJQ0`, from a clean detached worktree of main. Parity: sha256 over lib/routes/services/server.js = main (`cb757f9774d3`). /api/health 200. No secret was changed.
+- **Watch**: `watch.sh` now also prints new-build p50/p90/max and builds at 240 s or more, after vs the 14 days before.
+- **Rollback**: restore the box backup. `CHANGE_STALL_WATCH=internal` turns it off for everyone else, for changes too.
+
 ## 2026-12-29 23:21-23:24 UTC Decks: no app change ideas from the server (API v219) + neutral deck ready card on web (web v81) (PR #733, main `26afa633`)
 - **Why.** Phone test of Slides mode (Play 118, S22) showed app wording on a deck. Server half: a slides build or a change to a deck still prepared tailored next steps (one model call for app ideas like "Add a dark mode").
 - **What (#733).** `/generate` with outputType slides and `/tweak` on a project whose bundle holds deck.json skip `tailoredSteps.prepare`; `nextStepsPayload` returns null for `outputType: 'slides'`. Web deck ready card: "Done" (`create.build.stage.done`) for "Your app is ready" and "Create" (`nav.create`) for "Start a new app"; existing strings in every locale, no new text.
