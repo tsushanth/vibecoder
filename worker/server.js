@@ -1463,7 +1463,7 @@ app.post('/quick-edit', authMiddleware, async (req, res) => {
         if (!commitSha) return res.status(503).json({ error: 'Could not save the edit', code: 'save_failed' });
         const zip = await zipProjectFolder(projectDir);
         console.log(`[${requestId}] Quick edit ${r.file} in ${Date.now() - t0} ms (commit ${commitSha.substring(0, 7)})`);
-        res.json({ success: true, file: r.file, commitSha, bundle: zip.base64, bundleSize: zip.sizeBytes, files: listProjectFiles(projectDir), ms: Date.now() - t0 });
+        res.json({ success: true, file: r.file, page: Buffer.from(r.html).toString('base64'), commitSha, bundle: zip.base64, bundleSize: zip.sizeBytes, files: listProjectFiles(projectDir), ms: Date.now() - t0 });
     } catch (err) {
         console.error(`[${requestId}] Quick edit failed:`, err.message);
         if (!res.headersSent) res.status(500).json({ error: 'Could not save the edit', code: 'save_failed' });
