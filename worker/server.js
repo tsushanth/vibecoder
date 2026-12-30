@@ -1,5 +1,6 @@
 import { validApkHost, applyApkHost, applyCapacitorHost, applyVersionCode, exportVersionCode } from './lib/apk.js';
-import { checkApk } from './scripts/check-apk-permissions.mjs';
+import { checkApk, checkPermissions } from './scripts/check-apk-permissions.mjs';
+import { packageNameProblem, generateUploadKey, useCreatorKey, KeyInvalidError, verifyAab, applyTargetSdk, applyPackageName, buildReadme, zipFiles, manifestPermissionText, findMergedManifest, colonHex, PLAY_TARGET_SDK } from './lib/aab.js';
 import { detectDeviceUse, applyManifestPermissions } from './lib/apkPermissions.js';
 import { verifySigner } from './lib/apkSigner.js';
 import 'dotenv/config';
@@ -1391,6 +1392,109 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
     } finally {
         activeApkBuilds--;
         try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+    }
+});
+
+// ============================================
+// POST /build-aab   (Google Play bundle, signed with the creator's upload key; Play App Signing keeps the app signing key)
+// Body: { projectId, bundle, appName, host, packageName, key?: { jks (base64), password, alias } }
+//   no key  -> first export: a new upload key is made for this build only. Returns a zip of app-release.aab, upload-key.jks, README.txt.
+//   key     -> update: signed with the creator's key. Returns a zip of app-release.aab and README.txt (no secrets in it).
+// Always the Capacitor shell, at Google Play's target API level. Shares the single APK build slot. The key and its password exist only
+// in a 0700 temp folder for this request (wiped in finally) and in the Gradle/keytool environment; they are never logged or stored.
+// ============================================
+
+const AAB_TARGET_SDK = parseInt(process.env.AAB_TARGET_SDK || String(PLAY_TARGET_SDK), 10) || PLAY_TARGET_SDK;
+
+app.post('/build-aab', authMiddleware, async (req, res) => {
+    const { projectId, bundle, appName, host, packageName, key } = req.body || {};
+    if (!bundle || typeof bundle !== 'string') return res.status(400).json({ error: 'bundle is required', code: 'bad_request' });
+    if (!appName) return res.status(400).json({ error: 'appName is required', code: 'bad_request' });
+    if (!validApkHost(host)) return res.status(400).json({ error: 'host must be a vibebuild.cc subdomain', code: 'bad_request' });
+    const pkgProblem = packageNameProblem(packageName, projectId);
+    if (pkgProblem) return res.status(400).json({ error: 'invalid package name', code: 'package_invalid', reason: pkgProblem });
+    if (key !== undefined && key !== null && typeof key !== 'object') return res.status(400).json({ error: 'The key or its password is not right.', code: 'key_invalid' });
+    const firstExport = !key;
+    if (activeApkBuilds >= 1) return res.status(429).json({ error: 'APK build queue full. Try again in a minute.', code: 'busy' });
+
+    activeApkBuilds++;
+    const started = Date.now();
+    const buildId = `aab-${String(projectId || 'x').substring(0, 8)}`;
+    let root = null;
+    try {
+        root = fs.mkdtempSync(path.join(os.tmpdir(), 'aab-build-')); // mkdtemp: mode 0700, owner only
+        fs.chmodSync(root, 0o700);
+        const keyDir = path.join(root, 'key');
+        fs.mkdirSync(keyDir, { mode: 0o700 });
+        const tmpDir = path.join(root, 'project');
+        fs.mkdirSync(tmpDir, { mode: 0o700 });
+
+        const cleanAppName = deriveAppName(String(appName));
+        let signing;
+        try { signing = firstExport ? generateUploadKey(keyDir, cleanAppName) : useCreatorKey(keyDir, key); }
+        catch (e) {
+            if (e instanceof KeyInvalidError) return res.status(400).json({ error: 'The key or its password is not right.', code: 'key_invalid' });
+            throw new Error('upload key could not be made');
+        }
+
+        execSync(`cp -r ${APK_TEMPLATE_DIR_CAPACITOR}/. ${tmpDir}/`, { stdio: 'pipe' });
+        const assetsDir = path.join(tmpDir, 'app', 'src', 'main', 'assets');
+        const webDir = path.join(assetsDir, 'public');
+        fs.mkdirSync(webDir, { recursive: true });
+        unzipBundle(bundle, webDir);
+        if (!fs.existsSync(path.join(webDir, 'index.html'))) throw new BuildInputError('the bundle has no index.html at its root');
+        const cfgPath = path.join(assetsDir, 'capacitor.config.json');
+        fs.writeFileSync(cfgPath, applyCapacitorHost(fs.readFileSync(cfgPath, 'utf-8'), host));
+        const needs = detectDeviceUse(webDir);
+        const manifestPath = path.join(tmpDir, 'app', 'src', 'main', 'AndroidManifest.xml');
+        fs.writeFileSync(manifestPath, applyManifestPermissions(fs.readFileSync(manifestPath, 'utf-8'), needs));
+        const stringsPath = path.join(tmpDir, 'app', 'src', 'main', 'res', 'values', 'strings.xml');
+        fs.writeFileSync(stringsPath, fs.readFileSync(stringsPath, 'utf-8').replace('VibeBuild App', cleanAppName));
+
+        const versionCode = exportVersionCode();
+        const appGradle = path.join(tmpDir, 'app', 'build.gradle.kts');
+        fs.writeFileSync(appGradle, applyTargetSdk(applyVersionCode(applyPackageName(fs.readFileSync(appGradle, 'utf-8'), packageName), versionCode), AAB_TARGET_SDK));
+        // AGP 8.7 warns on a compileSdk newer than it was tested with; the build itself is fine.
+        fs.appendFileSync(path.join(tmpDir, 'gradle.properties'), `\nandroid.suppressUnsupportedCompileSdk=${AAB_TARGET_SDK}\n`);
+
+        console.log(`[${buildId}] Building AAB (${firstExport ? 'first' : 'update'}) for "${cleanAppName}"...`);
+        // The template reads the signing settings from these three variables; here they name the creator's key, never the shared export
+        // key. --no-daemon: no long-lived Gradle process keeps this environment after the build. --no-build-cache: no signed output is cached.
+        execSync('./gradlew --no-daemon --no-build-cache bundleRelease', {
+            cwd: tmpDir, stdio: ['pipe', 'pipe', 'pipe'], timeout: 300000,
+            env: { ...process.env, ANDROID_HOME: '/opt/android-sdk', JAVA_HOME: '/usr/lib/jvm/java-17-openjdk-amd64', PATH: `${process.env.PATH}:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools`,
+                APK_KEYSTORE_PATH: signing.jksPath, APK_KEYSTORE_PASSWORD: signing.password, APK_KEY_ALIAS: signing.alias },
+        });
+
+        const aabPath = path.join(tmpDir, 'app', 'build', 'outputs', 'bundle', 'release', 'app-release.aab');
+        if (!fs.existsSync(aabPath)) throw new Error('AAB not found after build');
+        // Permissions: the merged release manifest must declare exactly the allow-list (fails closed when it cannot be read).
+        const merged = findMergedManifest(tmpDir);
+        if (!merged) throw new Error('permission check failed: merged manifest not found');
+        const perms = checkPermissions(manifestPermissionText(fs.readFileSync(merged, 'utf-8'), packageName), needs);
+        if (!perms.ok) throw new Error(`permission check failed: ${perms.violations.join('; ')}`);
+        // Signature: jarsigner must verify it, and the one signer must be the upload key.
+        verifyAab(aabPath, signing.sha256);
+
+        const aab = fs.readFileSync(aabPath);
+        const readme = buildReadme({ appName: cleanAppName, packageName, versionCode, sha256: signing.sha256, targetSdk: AAB_TARGET_SDK, alias: signing.alias, password: signing.password, firstExport });
+        const files = [{ name: 'app-release.aab', data: aab }];
+        if (firstExport) files.push({ name: 'upload-key.jks', data: fs.readFileSync(signing.jksPath) });
+        files.push({ name: 'README.txt', data: Buffer.from(readme, 'utf8') });
+        const zip = zipFiles(files);
+        const buildTime = Math.round((Date.now() - started) / 1000);
+        console.log(`[${buildId}] AAB ready: ${(aab.length / 1024 / 1024).toFixed(1)}MB in ${buildTime}s`);
+        res.json({ success: true, kind: firstExport ? 'first' : 'update', file: zip.toString('base64'), fileSize: zip.length, aabSize: aab.length,
+            packageName, versionCode, targetSdk: AAB_TARGET_SDK, certificateSha256: colonHex(signing.sha256), buildTime });
+    } catch (error) {
+        // error.message only: Gradle's own output (which could echo settings) is never logged or returned
+        const msg = String(error?.message || 'failed').split('\n')[0].substring(0, 200);
+        console.error(`[${buildId}] AAB build failed:`, error?.status !== undefined ? `gradle exited ${error.status}` : msg);
+        if (error instanceof BuildInputError) return res.status(400).json({ error: msg, code: 'bad_request' });
+        res.status(500).json({ error: 'The Google Play bundle could not be built.', code: 'build_failed' });
+    } finally {
+        activeApkBuilds--;
+        if (root) try { fs.rmSync(root, { recursive: true, force: true }); } catch {}
     }
 });
 

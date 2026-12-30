@@ -8,24 +8,26 @@ export interface Modes {
   quickEdit: boolean;
   /** Dashboard from a spreadsheet (lib/dataDash.ts). Optional so callers that predate it read as off. */
   dataDash?: boolean;
+  /** "Download for Google Play" in the project page's export actions (lib/playExport.ts). Optional so callers that predate it read as off. */
+  aabExport?: boolean;
 }
 
-export const MODES_OFF: Modes = { slides: false, sourceDoc: false, quickEdit: false, dataDash: false };
+export const MODES_OFF: Modes = { slides: false, sourceDoc: false, quickEdit: false, dataDash: false, aabExport: false };
 
 /**
  * Which optional modes the API takes right now. Any failure (a 404 from an API that predates the route, a network error, a
- * changed shape) is "both off". `override` is a development-only switch (NEXT_PUBLIC_MODES_OVERRIDE=slides,sourceDoc,quickEdit,dataDash) for
+ * changed shape) is "both off". `override` is a development-only switch (NEXT_PUBLIC_MODES_OVERRIDE=slides,sourceDoc,quickEdit,dataDash,aabExport) for
  * seeing the controls before the server turns them on; it is ignored in production builds.
  */
 export async function loadModes(get: (path: string) => Promise<unknown>, override?: string | null, dev = false): Promise<Modes> {
   if (dev && override) {
     const on = override.split(',').map((s) => s.trim());
-    return { slides: on.includes('slides'), sourceDoc: on.includes('sourceDoc'), quickEdit: on.includes('quickEdit'), dataDash: on.includes('dataDash') };
+    return { slides: on.includes('slides'), sourceDoc: on.includes('sourceDoc'), quickEdit: on.includes('quickEdit'), dataDash: on.includes('dataDash'), aabExport: on.includes('aabExport') };
   }
   try {
     const r = (await get('/api/projects/modes')) as Record<string, unknown> | null;
     if (!r || typeof r !== 'object') return MODES_OFF;
-    return { slides: r.slides === true, sourceDoc: r.sourceDoc === true, quickEdit: r.quickEdit === true, dataDash: r.dataDash === true };
+    return { slides: r.slides === true, sourceDoc: r.sourceDoc === true, quickEdit: r.quickEdit === true, dataDash: r.dataDash === true, aabExport: r.aabExport === true };
   } catch {
     return MODES_OFF;
   }

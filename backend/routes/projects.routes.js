@@ -10,6 +10,7 @@ import { deployServerHeaders } from '../lib/deployServerAuth.js';
 import { apkHostFor } from '../lib/apkHost.js';
 import { wantsLink, linkDeliveryEnabled, storeApk, downloadLink, sweepExports, exportFileName } from '../lib/apkExport.js';
 import { withApkPing, downloadToken } from '../lib/apkUsage.js';
+import { aabExportEnabled, defaultPackageName, packageNameProblem, readKey, readSavedPackage, savePackageOnce, aabFileName, AAB_MESSAGES } from '../lib/aabExport.js';
 import { recordDownload as recordApkDownload } from './apkUsage.routes.js';
 import { requireSecret as requireApkSecret } from '../lib/requireSecret.js';
 import { cleanStageText, progressTextOn } from '../lib/progressText.js';
@@ -2858,6 +2859,110 @@ router.post('/:id/export-apk', async (req, res) => {
         const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
         if (tracked) appEvents.emit('export_failed', { userId: tracked, props: { source, error_code: timedOut ? 'TIMEOUT' : 'UNKNOWN', duration_ms: Date.now() - startedAt } });
         res.status(500).json({ error: `Export failed: ${error.message}` });
+    }
+});
+
+// ============================================
+// Google Play export (lib/aabExport.js, AAB_EXPORT_ENABLED; while it is off both routes step aside and the path answers as before).
+//   GET  /api/projects/:id/export-aab  -> { success, packageName, locked, defaultPackage }               (owner only, signed in)
+//   POST /api/projects/:id/export-aab  { packageName?, key?: { jks (base64), password, alias } }
+//        -> { success, kind: first|update, file (base64 zip), fileName, packageName, versionCode, certificateSha256, targetSdk }
+// The key travels in this request body only: it is passed to the build worker and never logged, stored or put in an event.
+// ============================================
+const aabGate = (req, res, next) => (aabExportEnabled() ? next() : next('route'));
+
+async function aabOwner(req, res) {
+    const uid = await verifiedUserId(req); // a real sign-in, whatever GENERATE_AUTH_MODE says: this route handles signing keys
+    if (!uid) { res.status(401).json({ error: 'Sign in required', code: 'auth_required' }); return null; }
+    if (req.body?.userId !== undefined && req.body.userId !== uid) { res.status(403).json({ error: 'Not your project', code: 'not_owner' }); return null; }
+    const { data: project, error } = await supabase.from('projects').select('id, title, github_repo, creator_id, preview_url, published_url').eq('id', req.params.id).single();
+    if (error || !project) { res.status(404).json({ error: 'Project not found', code: 'not_found' }); return null; }
+    if (project.creator_id !== uid) { res.status(404).json({ error: 'Project not found', code: 'not_found' }); return null; }
+    return { uid, project };
+}
+
+router.get('/:id/export-aab', aabGate, async (req, res) => {
+    try {
+        res.set('Cache-Control', 'private, no-store');
+        const got = await aabOwner(req, res);
+        if (!got) return;
+        const saved = await readSavedPackage(supabase, got.project.id);
+        const def = defaultPackageName(got.project.id);
+        res.json({ success: true, packageName: saved || def, locked: Boolean(saved), defaultPackage: def });
+    } catch (err) {
+        console.error('[export-aab] info failed:', String(err?.message || 'failed').slice(0, 100));
+        if (!res.headersSent) res.status(500).json({ error: 'Could not read the project', code: 'server_error' });
+    }
+});
+
+router.post('/:id/export-aab', aabGate, async (req, res) => {
+    const startedAt = Date.now();
+    const source = sourceFromRequest(req);
+    let tracked = null, kind = req.body?.key ? 'update' : 'first';
+    const record = (result) => { if (tracked) appEvents.emit('play_export', { userId: tracked, props: { aab_kind: kind, aab_result: result, source, duration_ms: Date.now() - startedAt } }); };
+    const refuseWith = (status, code, result = code) => { record(result); return res.status(status).json({ error: AAB_MESSAGES[code] || AAB_MESSAGES.build_failed, code }); };
+    try {
+        res.set('Cache-Control', 'private, no-store');
+        const gate = costGuard.precheckIp('apk', { req }); // same windows as the APK export, before any lookup
+        if (!gate.ok) return sendRefusal(res, gate, { refuse });
+        const got = await aabOwner(req, res);
+        if (!got) return;
+        const { uid, project } = got;
+        tracked = uid;
+
+        // Package name: the saved one wins; a different one is refused. Otherwise the creator's pick, else our default.
+        const saved = await readSavedPackage(supabase, project.id);
+        const asked = typeof req.body?.packageName === 'string' && req.body.packageName.trim() ? req.body.packageName.trim() : null;
+        if (saved && asked && asked !== saved) return refuseWith(409, 'package_locked');
+        const packageName = saved || asked || defaultPackageName(project.id);
+        const problem = packageNameProblem(packageName, project.id);
+        if (problem) return refuseWith(400, problem, 'package_invalid');
+        const k = readKey(req.body);
+        if (k?.error) return refuseWith(400, 'key_invalid');
+        kind = k ? 'update' : 'first';
+        const host = apkHostFor(project);
+        if (!host) return refuseWith(409, 'no_host');
+
+        if ((await denyCost(req, res, 'apk', null, { hold: gate })).denied) return;
+
+        let bundle = null;
+        const { data: full } = await supabase.from('projects').select('bundle').eq('id', project.id).single();
+        if (full?.bundle) bundle = full.bundle;
+        if (!bundle && project.github_repo) {
+            try {
+                const r = await fetch(`${WORKER_URL}/bundle/${project.github_repo}`, { headers: { 'x-worker-secret': WORKER_SECRET }, signal: AbortSignal.timeout(30000) });
+                if (r.ok) bundle = (await r.json()).bundle;
+            } catch (e) { console.error('[export-aab] Bundle fetch failed:', e?.name === 'TimeoutError' ? 'timeout' : 'failed'); }
+        }
+        bundle = bundle ? withoutHiddenFiles(withoutReferencePicture(bundle)) : null;
+        if (!bundle) return refuseWith(400, 'no_bundle');
+        if (process.env.APK_OPEN_PING !== 'off') bundle = withApkPing(bundle, project.id, { log: console.warn });
+
+        console.log(`[export-aab] Building ${kind} bundle for project ${project.id}`);
+        const workerRes = await fetch(`${WORKER_URL}/build-aab`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-worker-secret': WORKER_SECRET },
+            body: JSON.stringify({ projectId: project.id, bundle, appName: project.title || 'VibeBuild App', host, packageName, ...(k ? { key: k.key } : {}) }),
+            signal: AbortSignal.timeout(330000), // the worker allows Gradle 300 s
+        });
+        const result = await workerRes.json().catch(() => ({}));
+        if (!workerRes.ok || !result?.success || typeof result.file !== 'string') {
+            if (result?.code === 'key_invalid') return refuseWith(400, 'key_invalid');
+            if (result?.code === 'package_invalid') return refuseWith(400, AAB_MESSAGES[result.reason] ? result.reason : 'package_format', 'package_invalid');
+            if (workerRes.status === 429) { res.set('Retry-After', '60'); return refuseWith(503, 'busy'); }
+            console.error(`[export-aab] worker answered ${workerRes.status}`);
+            return refuseWith(502, 'build_failed', 'failed');
+        }
+        if (!saved) await savePackageOnce(supabase, project.id, packageName);
+        record('ok');
+        console.log(`[export-aab] Bundle ready for project ${project.id}: ${result.aabSize} bytes in ${result.buildTime}s`);
+        res.json({ success: true, kind: result.kind === 'update' ? 'update' : 'first', file: result.file, fileName: aabFileName(project.title),
+            packageName, versionCode: result.versionCode, certificateSha256: result.certificateSha256, targetSdk: result.targetSdk });
+    } catch (error) {
+        const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+        console.error('[export-aab] Error:', timedOut ? 'timeout' : String(error?.message || 'failed').slice(0, 100));
+        record(timedOut ? 'timeout' : 'failed');
+        if (!res.headersSent) res.status(timedOut ? 504 : 500).json({ error: AAB_MESSAGES.build_failed, code: 'build_failed' });
     }
 });
 

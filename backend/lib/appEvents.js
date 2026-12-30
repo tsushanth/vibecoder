@@ -12,6 +12,7 @@ import { REFUSAL_REASONS } from './refusalReasons.js';
 import { PROMPT_SOURCES, CHIP_IDS, CHIP_LOCALES, PROMPT_LANGS, LANDING_ARMS } from './promptTags.js';
 import { PROMPT_SCRIPTS } from './promptLanguage.js';
 import { FAIL_CAUSES } from './autoRetry.js';
+import { AAB_KINDS, AAB_RESULTS } from './aabExport.js';
 
 export const EVENTS = Object.freeze([
     'signup_completed',
@@ -128,6 +129,9 @@ export const EVENTS = Object.freeze([
     'export_ready',
     'export_failed',
     'export_opened',
+    // Google Play export (POST /api/projects/:id/export-aab, AAB_EXPORT_ENABLED): props.aab_kind first|update, props.aab_result ok or a refusal
+    // code, duration_ms. Never the package name, the key or anything about it.
+    'play_export',
     // The maker's data view of a published app (routes/data.routes.js). Counts only: props.count is tables opened, rows exported or rows removed,
     // props.format csv or json. Nothing of what the rows contain is stored.
     'data_panel_opened',
@@ -245,6 +249,8 @@ const PROP_VALIDATORS = Object.freeze({
     format: oneOf(['csv', 'json', 'pptx', 'pdf']),
     edit_result: oneOf(['ok', 'not_editable', 'unchanged', 'failed']),
     dash_action: oneOf(['build', 'refresh']),
+    aab_kind: oneOf(AAB_KINDS),
+    aab_result: oneOf(AAB_RESULTS),
     dash_result: oneOf(['ok', 'failed', 'columns_changed', 'not_a_dashboard', 'data_missing', 'data_type', 'data_too_large', 'data_unreadable', 'data_empty', 'data_too_many_rows', 'data_too_many_columns', 'data_too_big']),
     rows_bucket: oneOf(['0', '1-100', '101-1k', '1k-10k', '10k-50k']),
     chart_count: intIn(0, 8),
