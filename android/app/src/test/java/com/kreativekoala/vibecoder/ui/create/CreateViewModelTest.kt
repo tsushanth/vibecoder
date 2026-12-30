@@ -1184,6 +1184,57 @@ class CreateViewModelTest {
         assertNull(vm.uiState.value.dataFile)
     }
 
+    // ---------- a deck or dashboard keeps its kind after the app is closed (S22 check of 121) ----------
+
+    @Test fun a_finished_dashboard_restored_after_a_relaunch_is_still_a_dashboard() = runTest {
+        coEvery { modes.refresh() } returns com.kreativekoala.vibecoder.data.repository.Modes(dataDash = true)
+        every { projects.generate(any(), any(), any(), any(), any(), any(), any(), any()) } returns
+            flow { emit(SseEvent.Queued("p1")); emit(SseEvent.Result(projectId = "p1", previewUrl = "https://preview/x")) }
+        val vm = vm(); vm.refreshModes(); advanceUntilIdle()
+        vm.setDashMode(true); vm.setDataFileForTest(com.kreativekoala.vibecoder.data.model.DataFile("sales.csv", "YSxiCjEsMgo="))
+        vm.updatePrompt("revenue by month"); vm.startGeneration(); advanceUntilIdle()
+        assertEquals(ChatStage.Ready, vm.uiState.value.chatStage)
+        assertTrue(vm.uiState.value.chatDash)
+        assertEquals("dashboard", snapshot.map["outputKind"])
+        // force-stop and relaunch: a new view model reads the saved chat back (the project says "web_app", no bundle here)
+        val again = vm(); advanceUntilIdle()
+        assertEquals(ChatStage.Ready, again.uiState.value.chatStage)
+        assertTrue(again.uiState.value.chatDash)
+        assertFalse(again.uiState.value.chatSlides)
+        again.newChat(); vm.newChat()
+    }
+
+    @Test fun a_deck_saved_by_121_without_its_kind_is_recognised_from_its_bundle() = runTest {
+        val dir = kotlin.io.path.createTempDirectory("deck").toFile().apply {
+            java.io.File(this, "index.html").writeText("x"); java.io.File(this, "deck.json").writeText("{}")
+        }
+        mockkObject(com.kreativekoala.vibecoder.util.ZipExtractor)
+        every { com.kreativekoala.vibecoder.util.ZipExtractor.extractBundle(any(), any()) } returns dir
+        coEvery { projects.getProject("p1") } returns Project(id = "p1", title = "Deck", previewUrl = "https://preview/x", status = "ready", bundle = "B")
+        snapshot.map.putAll(mapOf("stage" to "Ready", "userId" to "u1", "projectId" to "p1", "prompt" to "a 3 slide deck"))
+        val vm = vm(); advanceUntilIdle()
+        // the bundle is unzipped on Dispatchers.IO, outside the test clock: give it real time
+        repeat(100) { if (vm.uiState.value.chatStage != ChatStage.Ready) { Thread.sleep(20); advanceUntilIdle() } }
+        assertEquals(ChatStage.Ready, vm.uiState.value.chatStage)
+        assertTrue(vm.uiState.value.chatSlides)
+        assertFalse(vm.uiState.value.chatDash)
+        dir.deleteRecursively(); vm.newChat()
+    }
+
+    @Test fun a_restored_deck_with_its_saved_kind_and_an_app_stay_what_they_were() = runTest {
+        snapshot.map.putAll(mapOf("stage" to "Ready", "userId" to "u1", "projectId" to "p1", "prompt" to "deck", "outputKind" to "slides"))
+        val deck = vm(); advanceUntilIdle()
+        assertTrue(deck.uiState.value.chatSlides)
+        assertFalse(deck.uiState.value.chatDash)
+        deck.newChat()
+        snapshot.map.putAll(mapOf("stage" to "Ready", "userId" to "u1", "projectId" to "p1", "prompt" to "todo", "outputKind" to "app"))
+        val app = vm(); advanceUntilIdle()
+        assertEquals(ChatStage.Ready, app.uiState.value.chatStage)
+        assertFalse(app.uiState.value.chatSlides)
+        assertFalse(app.uiState.value.chatDash)
+        app.newChat()
+    }
+
     // ---------- taps that cannot go through say so (owner rule 2026-12-29) ----------
 
     @Test fun publish_answered_without_a_link_says_it_did_not_publish() = runTest {

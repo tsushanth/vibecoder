@@ -67,6 +67,7 @@ import javax.inject.Inject
 private const val KEY_TURNS = "turns"
 /** The version chip's count (the length of the version history), kept so it survives Android closing the app. */
 private const val KEY_VERSIONS = "versions"
+private const val KEY_OUTPUT_KIND = "outputKind"
 /** `via` of a change that answers an open question. */
 const val OPEN_QUESTION_VIA = "open_question"
 private const val DRAFT_SAVE_DELAY_MS = 500L
@@ -418,7 +419,14 @@ class CreateViewModel @Inject constructor(
             .putString("notesNext", s.buildNotes?.next)
             .putString(KEY_TURNS, TurnStore.write(s.tweakTurns))
             .putInt(KEY_VERSIONS, s.versionNumber)
+            .putString(KEY_OUTPUT_KIND, OutputKind.of(s.chatSlides, s.chatDash).key)
             .apply()
+    }
+
+    /** First draw and restore both settle what was built here, through [OutputKind.decide]. */
+    private fun CreateUiState.withKind(savedKey: String?, dir: java.io.File?): CreateUiState {
+        val kind = OutputKind.decide(savedKey, dir)
+        return copy(chatSlides = kind.isSlides, chatDash = kind.isDash)
     }
 
     /** The changes shown under a finished build outlive the app being closed, including one that is still running. */
@@ -456,6 +464,7 @@ class CreateViewModel @Inject constructor(
         ).takeIf { it.hasContent }
         val turns = TurnStore.read(snapshotPrefs.getString(KEY_TURNS, null))
         val savedVersions = snapshotPrefs.getInt(KEY_VERSIONS, 0)
+        val savedKind = snapshotPrefs.getString(KEY_OUTPUT_KIND, null)
         viewModelScope.launch {
             val project = try {
                 projectRepository.getProject(projectId)
@@ -499,7 +508,7 @@ class CreateViewModel @Inject constructor(
                     buildStartedAtMs = if (timesKnown) savedStart else 0L,
                     buildFinishedAtMs = if (timesKnown) savedFinish else System.currentTimeMillis(),
                     versionNumber = savedVersions
-                )
+                ).withKind(savedKind, dir)
             }
             if (_uiState.value.savedProjectId == projectId) refreshVersionCount(projectId, atLeast = 0)
             turns.lastOrNull { it.done == null }?.let { followInterrupted(projectId, userId, SentChange(it.text, it.sentAtMs)) }
@@ -585,6 +594,7 @@ class CreateViewModel @Inject constructor(
             return
         }
         val prompt = snapshotPrefs.getString("prompt", "") ?: ""
+        val savedKind = snapshotPrefs.getString(KEY_OUTPUT_KIND, null)
         viewModelScope.launch {
             val progress = try {
                 projectRepository.getProgress(projectId)
@@ -599,7 +609,7 @@ class CreateViewModel @Inject constructor(
             if (_uiState.value.chatStage != ChatStage.Idle) return@launch
             val question = progress?.question?.takeIf { progress.status.lowercase() == "question" && it.isUsable }
             if (question == null) { clearChatSnapshot(); return@launch } // answered somewhere else, or gone
-            _uiState.update { it.copy(chatStage = ChatStage.Question, chatPrompt = prompt, buildProjectId = projectId, buildQuestion = question) }
+            _uiState.update { it.copy(chatStage = ChatStage.Question, chatPrompt = prompt, buildProjectId = projectId, buildQuestion = question).withKind(savedKind, null) }
         }
     }
 
@@ -640,7 +650,8 @@ class CreateViewModel @Inject constructor(
                             snapshotPrefs.getString("userId", null) == userId && snapshotPrefs.getString("prompt", null) == pendingPrompt
                     }
                     if (knownId != null) {
-                        _uiState.update { it.copy(buildProjectId = knownId) }
+                        val kind = OutputKind.fromKey(snapshotPrefs.getString(KEY_OUTPUT_KIND, null)) ?: OutputKind.APP
+                        _uiState.update { it.copy(buildProjectId = knownId, chatSlides = kind.isSlides, chatDash = kind.isDash) }
                         startProgressPolling(knownId)
                     } else {
                         pollForCompletedProject(userId)
@@ -1416,7 +1427,7 @@ class CreateViewModel @Inject constructor(
                 progressPercent = 100.0,
                 buildPhase = "Complete",
                 buildFinishedAtMs = System.currentTimeMillis()
-            )
+            ).withKind(OutputKind.of(it.chatSlides, it.chatDash).key, dir)
         }
         saveChatSnapshot(ChatStage.Ready, projectId)
         refreshVersionCount(projectId)
