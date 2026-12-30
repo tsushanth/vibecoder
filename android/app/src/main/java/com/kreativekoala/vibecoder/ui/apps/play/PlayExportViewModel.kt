@@ -70,8 +70,10 @@ class PlayController(
 
     fun bind(id: String) {
         if (projectId == id) return
+        // a save that finished before the first bind (Android closed the app behind the dialog) keeps its note
+        val first = projectId == null
         projectId = id
-        _state.value = PlayState()
+        _state.value = if (first) PlayState(doneKind = _state.value.doneKind, problem = _state.value.problem) else PlayState()
         scope.launch {
             val on = offered()
             if (projectId == id) _state.update { it.copy(offered = on) }
