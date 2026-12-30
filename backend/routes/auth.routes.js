@@ -25,10 +25,9 @@ const router = express.Router();
 router.delete('/account', async (req, res) => {
     try {
         // Deleting an account is irreversible, and user ids are not secret (a creator id is part of every public project), so
-        // the caller must prove who they are with their own access token; a userId in the body is never trusted.
+        // the caller must prove who they are with their own access token; the body is not parsed for this route (lib/jsonBody.js).
         const userId = await verifyUser(req);
         if (!userId) return res.status(401).json({ error: 'Sign in again to delete your account.' });
-        if (typeof req.body?.userId === 'string' && req.body.userId !== userId) return res.status(403).json({ error: 'You can only delete your own account.' });
 
         // Delete the user's data in dependency order. A project's deployments reference it, so they go first; the old
         // list filtered deployments by a column that does not exist, so the project, and then the user, could never be deleted
