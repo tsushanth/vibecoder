@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { changeEffortMode, changeEffortFor, changeSpeedFields, editRepairsMode, stallWatchMode, speedProps } from '../../lib/changeSpeed.js';
+import { changeEffortMode, changeEffortFor, changeSpeedFields, editRepairsMode, stallWatchMode, stallWatchFor, speedProps } from '../../lib/changeSpeed.js';
 
 test('CHANGE_EFFORT modes', async () => {
     assert.equal(changeEffortMode({}), null);
@@ -48,4 +48,14 @@ test('CHANGE_STALL_WATCH: off unless on or internal; internal asks the account o
     assert.deepEqual(await changeSpeedFields({ env: { CHANGE_STALL_WATCH: 'on' } }), { stallWatch: true });
     assert.deepEqual(speedProps({ stallWatch: true, stalls: 1, firstByteMs: 3200 }), { stall_watch: true, stalls: 1, ms_first_byte: 3200 });
     assert.deepEqual(speedProps({ stalls: 0 }), {}, 'no stall count for an unwatched change');
+});
+
+test('stallWatchFor (new builds): same switch; the account is read only in internal mode', async () => {
+    let asked = 0;
+    const isInternal = async () => { asked += 1; return true; };
+    assert.deepEqual(await stallWatchFor({ env: {}, isInternal }), {});
+    assert.deepEqual(await stallWatchFor({ env: { CHANGE_STALL_WATCH: 'on' }, isInternal }), { stallWatch: true });
+    assert.equal(asked, 0);
+    assert.deepEqual(await stallWatchFor({ env: { CHANGE_STALL_WATCH: 'internal' }, isInternal }), { stallWatch: true });
+    assert.deepEqual(await stallWatchFor({ env: { CHANGE_STALL_WATCH: 'internal' }, isInternal: async () => { throw new Error('db'); } }), {});
 });

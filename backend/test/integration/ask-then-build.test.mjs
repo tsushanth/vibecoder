@@ -53,7 +53,7 @@ before(async () => {
     await new Promise((r) => setTimeout(r, 100));
 });
 after(async () => { globalThis.fetch = realFetch; await srv.close(); });
-beforeEach(() => { rows = new Map(); events = []; sent = []; noColumn = false; worker = () => new Response('{}', { status: 202 }); process.env.ASK_THEN_BUILD_ENABLED = 'true'; delete process.env.BEST_DEFAULT_ENABLED; delete process.env.BEST_DEFAULT_TIMEOUT_MS; });
+beforeEach(() => { rows = new Map(); events = []; sent = []; noColumn = false; worker = () => new Response('{}', { status: 202 }); process.env.ASK_THEN_BUILD_ENABLED = 'true'; delete process.env.BEST_DEFAULT_ENABLED; delete process.env.BEST_DEFAULT_TIMEOUT_MS; delete process.env.CHANGE_STALL_WATCH; });
 
 const quiet = async (fn) => { const { error, log, warn } = console; console.error = console.log = console.warn = () => {}; try { return await fn(); } finally { Object.assign(console, { error, log, warn }); } };
 const post = (p, body, headers = {}) => quiet(() => realFetch(`${srv.base}${p}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }));
@@ -475,4 +475,21 @@ test('Telegram and web questions are settled too: built quietly (no push, no "Ta
     await generate(w.userId); // a later build
     assert.deepEqual(await sweepAt(31 * 60_000), { built: 0, closed: 1, deferred: 0 });
     assert.equal(rows.get(w.id).status, 'failed'); assert.equal(rows.get(w.id).error_reason, 'QUESTION_SUPERSEDED');
+});
+
+// ---------------------------------------------------------------- stall watch on new builds (CHANGE_STALL_WATCH)
+test('stall watch: a new build carries stallWatch only when the switch is on; an auto-answered question build too', async () => {
+    const off = await generate(newUser(), ANDROID_NEW);
+    assert.equal('stallWatch' in off.body, false);
+    process.env.CHANGE_STALL_WATCH = 'on';
+    const on = await generate(newUser(), ANDROID_NEW);
+    assert.equal(on.body.stallWatch, true);
+    delete process.env.CHANGE_STALL_WATCH;
+    const { id } = await asked();
+    process.env.BEST_DEFAULT_ENABLED = 'true'; process.env.CHANGE_STALL_WATCH = 'on';
+    const n = sent.length;
+    await sweepAt(3 * 60_000 + 5000);
+    await until(() => sent.length > n);
+    assert.equal(sent.at(-1).projectId, id); assert.equal(sent.at(-1).stallWatch, true);
+    await settle();
 });

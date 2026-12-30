@@ -8,7 +8,7 @@
 // CHANGE_EDIT_REPAIRS (unset: as before). 'on': a change whose first draft fails its checks is repaired with edit blocks instead of
 // whole files (worker lib/generate.js editRepairs); 'internal': only for internal accounts.
 //
-// CHANGE_STALL_WATCH (unset: as before). 'on': every model call of a change is streamed and watched; one that sends nothing for
+// CHANGE_STALL_WATCH (unset: as before). 'on': every model call of a change, and of a new build (stallWatchFor), is streamed and watched; one that sends nothing for
 // 45 s, or stops for 30 s mid-reply, is dropped and asked again at once (worker lib/llm.js stallWatch). 'internal': internal accounts only.
 //
 // speedProps: the worker's `speed` summary of one change (calls, tokens, model milliseconds, repairs, how the edit was made) as
@@ -38,6 +38,14 @@ export function editRepairsMode(env = process.env) {
 export function stallWatchMode(env = process.env) {
     const raw = String(env.CHANGE_STALL_WATCH || '').trim().toLowerCase();
     return raw === 'on' ? { internalOnly: false } : raw === 'internal' ? { internalOnly: true } : null;
+}
+
+/** { stallWatch: true } for a new build when CHANGE_STALL_WATCH covers this account, else {} (same switch as changes). */
+export async function stallWatchFor({ env = process.env, isInternal = async () => false } = {}) {
+    const sw = stallWatchMode(env);
+    if (!sw) return {};
+    if (!sw.internalOnly) return { stallWatch: true };
+    try { return (await isInternal()) === true ? { stallWatch: true } : {}; } catch { return {}; }
 }
 
 /** The speed fields to send with this change ({ effort?, editRepairs?, stallWatch? }). isInternal() is asked at most once, and only when needed. */

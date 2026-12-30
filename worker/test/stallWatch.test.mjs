@@ -175,3 +175,13 @@ test('a watched call that fails says where it was: first data, first words, and 
     await assert.rejects(c.chat({ model: 'm', messages: [], watch: { idleMs: 140000, firstMs: 140000 }, timeoutMs: 60, maxAttempts: 1, retryTimeouts: false }),
         (e) => e.message === 'timeout' && Number.isFinite(e.stream.firstMs) && Number.isFinite(e.stream.contentMs) && e.stream.quietMs > 0);
 });
+
+test('a new build sends the watch with its calls too', async () => {
+    const calls = [];
+    const page = '<!doctype html><html><head><meta name="viewport" content="width=device-width"><title>t</title></head><body><p>hi</p></body></html>';
+    const llm = { isOpen: () => false, chat: async (a) => { calls.push(a); return { text: `<file path="index.html">\n${page}\n</file>`, costUsd: 0 }; } };
+    const watch = stallWatch({});
+    await generateApp({ kind: 'generate', prompt: 'p', rules: 'R', models: ['a'], llm, watch });
+    assert.deepEqual(calls[0].watch, watch);
+    assert.equal('extra' in calls[0], false, 'no reasoning effort on a new build');
+});
