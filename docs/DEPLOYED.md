@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## 2026-12-30 02:37 UTC Quick edit ON (API v222) after the speedup (#740: deploy v34, API v221, box worker)
+- main `c1b13158` (#740). **vibecoder-deploy v34** (`deployment-01MB2CQRZHE9E4GG1KEG5VME0R`): `POST /deploy-file` replaces one HTML page and serves it from memory for 2 min (no more stale preview after Undo). **vibecoder-api v221** (`deployment-01MB2CSJXGEJ2WVWFJDVCHJDKP`): preview updated with the one page before answering, published address in the background, timings logged. **box231** `server.js` md5 59164463 (= main; backup `/root/qe740.1798598200`), returns the changed page.
+- Measured on production (internal app 3f73264e, puzzleverseai session, curl from the Mac): before 8.3 s / 6.7 s; after 4.1, 3.1, 4.2, 3.5 s end to end (server: 2.5-3.4 s = worker 1.4-1.7 s + save/preview 0.8-1.9 s). The preview showed each new value on the very next load. Test edits reverted (`Revert to dd28dc2`).
+- **v222**: NEW secret `QUICK_EDIT_ENABLED=true` (nothing overwritten); `/modes` quickEdit true. Web v80/v81 shows it now; Android gets it with the next release (#717 + crash fix #729); 118 has no quick-edit code. `QUICK_EDIT_TEST_USERS` stays (harmless while on).
+- Versions: each quick edit (and each Undo) stays one commit = one restore point (merging them would need force-pushes).
+- Rollback: `flyctl secrets set QUICK_EDIT_ENABLED=false -a vibecoder-api` (clients hide it within a minute; /modes is cached 60 s).
+
 ## 2026-12-30 00:45 UTC stall watch on new builds: box231 worker + API v220 (#736, main `7e3252ad`)
 - **Why.** In the 14 days before 29 Dec 15:50Z there were 6 real new builds at 240 s or more (out of 180). Their causes:
   - 4 on 25 Dec: OpenRouter refused luna (403), kimi-k2.7 timed out at 150 s, then deepseek built in 106-275 s.
