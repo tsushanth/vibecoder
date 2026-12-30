@@ -127,8 +127,19 @@ export function tableRows(data, chart) {
     const si = chart.sortBy ? data.columns.findIndex((c) => c.name === chart.sortBy) : -1;
     if (si >= 0) {
         const dir = chart.dir === 'asc' ? 1 : -1;
+        // a text column of month, quarter or weekday names sorts in calendar order (as in groupRows), not alphabetically
+        let timeText = data.columns[si].type === 'text';
+        const keys = new Map();
+        if (timeText) for (const r of rows) {
+            const v = r[si];
+            if (v === null || v === undefined || v === '' || keys.has(v)) continue;
+            const k = timeOrderKey(v);
+            if (k === null) { timeText = false; break; }
+            keys.set(v, k);
+        }
+        if (!keys.size) timeText = false;
         rows = rows.slice().sort((a, b) => {
-            const x = a[si], y = b[si];
+            const x = timeText ? (keys.has(a[si]) ? keys.get(a[si]) : null) : a[si], y = timeText ? (keys.has(b[si]) ? keys.get(b[si]) : null) : b[si];
             if (x === y) return 0;
             if (x === null || x === undefined) return 1;
             if (y === null || y === undefined) return -1;
