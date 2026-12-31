@@ -43,6 +43,28 @@ test('a thrown error reaches the error handler and is reported once, not twice',
     } finally { await s.close(); }
 }));
 
+test('an error from a mounted router keeps the full route pattern in the error handler (Express resets baseUrl there)', quiet(async () => {
+    const app = express(); app.use(serverErrorReport());
+    const r = express.Router();
+    r.post('/:id/build', (req, res, next) => next(new Error('worker down')));
+    r.get('/:id/sync', () => { throw new TypeError('bad state'); });
+    r.get('/:id/step-aside', (req, res, next) => next());
+    const other = express.Router();
+    other.get('/:projectId/step-aside', (req, res) => res.status(503).json({}));
+    app.use('/api/projects', r); app.use('/api/projects', other);
+    app.use(errorHandler);
+    const s = await listen(app);
+    try {
+        await fetch(`${s.base}/api/projects/p-1/build?token=abc`, { method: 'POST' });
+        await fetch(`${s.base}/api/projects/p-2/sync`);
+        await fetch(`${s.base}/api/projects/p-3/step-aside`);
+        await settle();
+        assert.deepEqual(sent.map((r) => r.flow), ['POST /api/projects/:id/build', 'GET /api/projects/:id/sync', 'GET /api/projects/:projectId/step-aside']);
+        assert.equal(sent.length, 3); // one report per 5xx
+        assert.equal(/p-[123]|token/.test(JSON.stringify(sent)), false);
+    } finally { await s.close(); }
+}));
+
 // ---- invariants
 function fakeSupabase({ stuck = 0, attempts24 = 0, ready24 = 0, created = 0, ready = 0, failed = 0, error = null }) {
     return { from: (table) => makeBuilder(table, (q) => {

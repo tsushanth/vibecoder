@@ -30,9 +30,29 @@ async function post(kind, flow, err, context, timeoutMs, userRef) {
   } catch { /* reporting must never cause a failure of its own */ }
 }
 
-/** Route pattern when express matched one ("/api/projects/:id/deploy"), so ids never reach the flow or split the dedupe. */
+/** Route pattern when express matched one ("/api/projects/:id/deploy"), so ids never reach the flow or split the dedupe.
+ *  Prefers the template captured when the route matched (captureRouteTemplate): Express resets req.baseUrl before an
+ *  app-level error handler runs, so baseUrl + route.path there would drop the router's mount path ("GET /:id/deploy"). */
 export function routeOf(req) {
+  if (req.routeTemplate) return req.routeTemplate;
   return req.route?.path ? `${req.baseUrl ?? ''}${req.route.path}` : (req.path ?? '');
+}
+
+/** Express 4 assigns req.route while req.baseUrl is still the matching router's mount path: record the full template then.
+ *  Called by middleware/serverErrorReport.js (mounted first). Never throws. */
+export function captureRouteTemplate(req) {
+  let route;
+  try {
+    Object.defineProperty(req, 'route', {
+      configurable: true,
+      enumerable: true,
+      get: () => route,
+      set: (v) => {
+        route = v;
+        try { if (v && typeof v.path === 'string') req.routeTemplate = `${req.baseUrl ?? ''}${v.path}`; } catch { /* never throws */ }
+      },
+    });
+  } catch { /* falls back to baseUrl + route.path */ }
 }
 
 /** A handled server error (5xx). Path only: never log query strings, they can carry tokens. */
