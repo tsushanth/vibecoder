@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## 2026-12-31 ~20:24 UTC API v230: errors from mounted routers keep the full route pattern in failure reports (#773 main `60cc5045`)
+- Express resets `req.baseUrl` before the app-level `errorHandler`, so a thrown / `next(err)` error inside a router was reported as `POST /:id/build` instead of `POST /api/projects/:id/build`. `serverErrorReport` now records the full template when Express assigns `req.route` (`captureRouteTemplate`), `routeOf()` prefers it. Central 5xx coverage was otherwise already complete (finish hook, errorHandler + `res.locals.failureReported`, process handlers -> `reportCrash`).
+- Image `registry.fly.io/vibecoder-api:deployment-01MB6WB85XZ0PHTZFNR83S9C59` (sha256:c74511217c4e), `flyctl deploy --remote-only` from a clean detached worktree of origin/main `60cc5045` (bluegreen: machine 83d37dead19358 replaced by 8ed5d1ea163e28). Parity: sha256 over lib/routes/services/middleware/scripts/server.js .js/.mjs files on the machine (/app) = main (`aa807c6cde8d`). Live: /api/health 200, health check passing. claudevin deploy-notes: nothing riding.
+- No box change (worker/ untouched). No secret changed.
+- Tests: new case in monitoringGaps.test.mjs; backend 2049 pass / 0 fail; CI green.
+- **Rollback:** `flyctl releases rollback v229 -a vibecoder-api` (no data change).
+
 ## 2026-12-30 ~19:31 UTC API v229: paged reads end cleanly at a multiple of 1000 rows (#766 main `b5c0fffe`)
 - PGRST103 (range past the last row) now ends the loop instead of failing it, as `/api/projects/my` does since #764: telegram `GET /stats` (channel_events was a 503, promotion block was dropped), costGuard `supabaseActiveCreatorsLoader` (count read failed), next-step notify store `paged()` (hourly sweep read failed), `scripts/collaborator-report.mjs` `all()`. Other errors unchanged. coinService `getTransactionHistory` deleted (nothing referenced it).
 - Image `registry.fly.io/vibecoder-api:deployment-01MB46XC0XSXHJJ02T6KCJZJPC`, `flyctl deploy --remote-only` from a clean detached worktree of origin/main `b5c0fffe` (no peer deploy since v228). Parity: sha256 over lib/routes/services/middleware/scripts/server.js .js/.mjs files on the machine (/app) = main (`906501899ba1`). Live: /api/health 200, health check passing, `/api/telegram/stats` without the worker secret 401, next-step and autopilot sweeps started.
