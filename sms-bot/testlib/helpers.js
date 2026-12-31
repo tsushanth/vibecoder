@@ -1,5 +1,5 @@
 import twilio from 'twilio';
-import { createApp } from '../server.js';
+import { createApp, makeHttpErrors } from '../server.js';
 import { createStore } from '../lib/store.js';
 
 export const TOKEN = 'test_auth_token_000000000000000000';
@@ -34,10 +34,11 @@ export async function harness({ env = {}, backend = fakeBackend(), dir = null, b
   const now = nowFn || (() => clock);
   const client = fakeTwilio();
   const reports = [];
+  const serverReports = []; // backend_error / crash reports from httpErrors.js (sink: never sent)
   const store = createStore({ dir, now, saveDelayMs: 1, log: silent });
   const fullEnv = { TWILIO_AUTH_TOKEN: TOKEN, TWILIO_ACCOUNT_SID: SID, TWILIO_PHONE_NUMBER: '+15550001111', TWILIO_WHATSAPP_NUMBER: 'whatsapp:+15550002222', PUBLIC_BASE_URL: BASE, ...env };
   const sleep = () => new Promise((r) => setImmediate(() => { clock += 6000; r(); })); // fake time, but yield to the event loop
-  const { app, bot } = createApp({ env: fullEnv, store, backend, twilioClient: client, now, sleep, log: silent, report: (f, e, c) => reports.push({ f, c }), botConfig: { pollMs: 6000, ...botConfig } });
+  const { app, bot } = createApp({ env: fullEnv, store, backend, twilioClient: client, now, sleep, log: silent, report: (f, e, c) => reports.push({ f, c }), botConfig: { pollMs: 6000, ...botConfig }, httpErrors: makeHttpErrors(fullEnv, { sink: (r) => serverReports.push(r) }) });
   const server = await new Promise((r) => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
   const port = server.address().port;
   let n = 0;
@@ -46,7 +47,7 @@ export async function harness({ env = {}, backend = fakeBackend(), dir = null, b
     const h = { 'Content-Type': 'application/x-www-form-urlencoded', ...headers };
     if (sign) h['X-Twilio-Signature'] = twilio.getExpectedTwilioSignature(token, `${BASE}${path}`, params);
     const res = await fetch(`http://127.0.0.1:${port}${path}`, { method: 'POST', headers: h, body });
-    return { status: res.status, text: await res.text() };
+    return { status: res.status, type: res.headers.get('content-type'), requestId: res.headers.get('x-request-id'), text: await res.text() };
   };
   /** Sends an inbound SMS/WhatsApp message through the signed webhook and returns the TwiML reply text (or null). */
   const say = async (from, text, { channel = 'sms', sid, extra = {} } = {}) => {
@@ -55,5 +56,5 @@ export async function harness({ env = {}, backend = fakeBackend(), dir = null, b
     const m = /<Message>([\s\S]*?)<\/Message>/.exec(r.text);
     return { status: r.status, xml: r.text, reply: m ? m[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'") : null };
   };
-  return { app, bot, store, client, reports, post, say, backend, tick: (ms) => { clock += ms; }, close: () => new Promise((r) => server.close(r)), get clock() { return clock; } };
+  return { app, bot, store, client, reports, serverReports, post, say, backend, tick: (ms) => { clock += ms; }, close: () => new Promise((r) => server.close(r)), get clock() { return clock; } };
 }

@@ -7,7 +7,7 @@ import { createPgStores } from '../store/pg.js';
 import { createLimiter } from '../vibe-proxy/limits.js';
 import { createMakerBudget, createPlatformAiAlerts } from '../vibe-proxy/makerBudget.js';
 import { createOwnerStore, createWarningStore } from '../store/owners.js';
-import { createReporter } from './report.js';
+import { createReporter, createErrorReporter } from './report.js';
 import { createMeter } from '../vibe-proxy/meter.js';
 import { createUsage, createLimitsResolver, defaultLimits } from '../vibe-proxy/usage.js';
 import { createUsageAdmin } from '../vibe-proxy/usage-admin.js';
@@ -53,7 +53,7 @@ export function makePool(config) {
     return new pg.Pool({ connectionString: config.secrets.databaseUrl, max: config.dbPoolMax, connectionTimeoutMillis: 5000, idleTimeoutMillis: 30_000 });
 }
 
-export async function startServer(config, { pool: injected, listenPort, jobsTickMs = config.jobsTickMs, resolve = dnsResolve, fetchImpl: fetchImplOption, log = (l) => console.log(l) } = {}) {
+export async function startServer(config, { pool: injected, listenPort, jobsTickMs = config.jobsTickMs, resolve = dnsResolve, fetchImpl: fetchImplOption, log = (l) => console.log(l), errorReport = createErrorReporter() } = {}) {
     const fetchImpl = fetchImplOption ?? globalThis.fetch;
     const injectedFetch = Boolean(fetchImplOption);
     const pool = injected || makePool(config);
@@ -111,7 +111,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
         const gate = createGate(3);
         scheduler = startScheduler({
             tickMs: jobsTickMs, tick: () => runDueJobs({ pool, runAction, gate, limitsFor, onRun: (r) => usage.record({ appId: r.appId, kind: 'job', ok: r.skipped ? true : r.ok, ms: r.ms }) }),
-            onError: (e) => log(JSON.stringify({ ts: new Date().toISOString(), event: 'jobs_tick_error', code: String(e?.code || e?.name || 'error').slice(0, 40) })),
+            onError: (e) => { log(JSON.stringify({ ts: new Date().toISOString(), event: 'jobs_tick_error', code: String(e?.code || e?.name || 'error').slice(0, 40) })); errorReport.process('jobs tick', e, 'cron jobs_tick'); },
         });
     }
     // vibe.verify: off unless VERIFY_ENABLED is "true". The provider adapters exist only when their key is set; without a key the
@@ -157,7 +157,7 @@ export async function startServer(config, { pool: injected, listenPort, jobsTick
     const googleOn = config.googleAuthEnabled && !!authService && !!config.secrets.google;
     const googleAuth = createGoogleAuth({ enabled: googleOn, clientId: config.secrets.google?.clientId, clientSecret: config.secrets.google?.clientSecret, masterKey: config.secrets.masterKey, appStore: stores.appStore, authStore: googleOn ? createAuthStore({ pool }) : null, limiterStore: stores.limiterStore, baseDomain: config.baseDomain, fetchImpl });
     const handler = createHandler({
-        googleAuth,
+        googleAuth, errorReport,
         inboxEnabled: config.inboxEnabled, guestEnabled: config.guestEnabled, submitEnabled: config.submitEnabled, submitSettings: config.submit, makerStore, masterKey: config.secrets.masterKey, purgeApp, dataAdmin: createDataAdmin({ appStore: stores.appStore, executor: dataExecutor, people }),
         jobsAdmin: createJobsAdmin({ store: jobsStore, appStore: stores.appStore }),
         dataExecutor, usage, limitsFor,

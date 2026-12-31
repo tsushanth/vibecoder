@@ -1,6 +1,9 @@
 // Process entry point for the vibe-proxy Fly app. Everything testable lives in config.js and start.js.
 import { loadConfig } from './config.js';
 import { startServer } from './start.js';
+import { createErrorReporter } from './report.js';
+
+const errorReport = createErrorReporter();
 
 let config;
 try { config = loadConfig(process.env); } catch (e) { console.error(`vibe-proxy: ${e.message}`); process.exit(1); }
@@ -20,4 +23,7 @@ async function stop(signal) {
 }
 process.on('SIGTERM', () => stop('SIGTERM'));
 process.on('SIGINT', () => stop('SIGINT'));
-process.on('unhandledRejection', (e) => console.error('vibe-proxy: unhandled rejection', String(e?.message || e).slice(0, 200)));
+// An unhandled rejection is reported (backend_error, flow "process unhandledRejection") and the process keeps serving, as before.
+process.on('unhandledRejection', (e) => { console.error('vibe-proxy: unhandled rejection', String(e?.name || 'Error').slice(0, 40)); errorReport.process('unhandledRejection', e); });
+// An uncaught exception leaves the process in an unknown state: report it as a crash (2.5 s at most), then exit 1 like Node's default.
+process.on('uncaughtException', (e) => { console.error('vibe-proxy: uncaught exception', String(e?.name || 'Error').slice(0, 40)); errorReport.crash('uncaughtException', e).finally(() => process.exit(1)); });
