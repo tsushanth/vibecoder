@@ -4,13 +4,18 @@ import express from 'express';
 import twilio from 'twilio';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { reportFailure, installCrashHandlers } from './failureReporter.js';
+import { reportFailure } from './failureReporter.js';
+import { createHttpErrors } from './httpErrors.js';
 import { createStore } from './lib/store.js';
 import { createBackend } from './lib/backend.js';
 import { createBot, mask } from './lib/bot.js';
 
 const E164 = /^\+\d{8,15}$/;
 const EMPTY = '<?xml version="1.0" encoding="UTF-8"?><Response/>';
+// Twilio webhooks always get TwiML back, a 5xx included (an empty <Response/>: nothing is sent to the person).
+const TWILIO_PATHS = new Set(['/sms/inbound', '/whatsapp/inbound', '/twilio/status']);
+// Server errors: the error class and stack frames only, never its message (it could carry a phone number or message text).
+export const makeHttpErrors = (env = process.env, opts = {}) => createHttpErrors({ env, includeMessage: false, bodyFor: (req) => (TWILIO_PATHS.has(req.path) ? { type: 'text/xml', body: EMPTY } : null), ...opts });
 
 function makeSender(client, env, base, log) {
   const waFrom = env.TWILIO_WHATSAPP_NUMBER ? `whatsapp:${String(env.TWILIO_WHATSAPP_NUMBER).replace(/^whatsapp:/, '')}` : null;
@@ -34,7 +39,7 @@ function makeSender(client, env, base, log) {
   };
 }
 
-export function createApp({ env = process.env, store, backend, twilioClient, fetchImpl, now = () => Date.now(), sleep, log = console, report = reportFailure, botConfig = {} } = {}) {
+export function createApp({ env = process.env, store, backend, twilioClient, fetchImpl, now = () => Date.now(), sleep, log = console, report = reportFailure, botConfig = {}, httpErrors = makeHttpErrors(env) } = {}) {
   const authToken = env.TWILIO_AUTH_TOKEN;
   const base = String(env.PUBLIC_BASE_URL || 'https://vibebuild-sms-bot.fly.dev').replace(/\/+$/, '');
   const st = store || createStore({ dir: env.DATA_DIR || null, now, log });
@@ -49,6 +54,9 @@ export function createApp({ env = process.env, store, backend, twilioClient, fet
 
   const app = express();
   app.disable('x-powered-by');
+  // before any route: rejected promises reach the error handler; every 5xx is ONE backend_error with the route pattern (httpErrors.js)
+  httpErrors.wrapAsync(app);
+  app.use(httpErrors.track);
   app.use(express.urlencoded({ extended: false, limit: '32kb' }));
 
   // Fail closed: without the auth token nothing is accepted; a missing or wrong signature is a 403.
@@ -90,8 +98,11 @@ export function createApp({ env = process.env, store, backend, twilioClient, fet
       const { reply } = await bot.handleInbound({ channel, phone, text: req.body.Body, numMedia: Number(req.body.NumMedia || 0) });
       return respond(res, reply);
     } catch (e) {
-      log.error(`[inbound] ${e.message}`);
-      report('sms-bot:inbound_handler_failed', new Error('inbound handler failed'), {});
+      // class only in the log: the message could carry a phone number or message text. Reported once as a backend_error by the
+      // finish hook (flow "POST /sms/inbound"); Twilio still gets TwiML, an empty <Response/>, so nothing is sent to the person.
+      log.error(`[inbound] handler failed: ${e?.name || 'Error'}`);
+      res.locals.failureError = e instanceof Error ? e : new Error('inbound handler failed');
+      res.status(500);
       return respond(res, null);
     }
   };
@@ -116,12 +127,15 @@ export function createApp({ env = process.env, store, backend, twilioClient, fet
     res.json({ users: st.userCount(), activeBuilds: bot.activeBuilds, stats: st.stats() });
   });
 
+  // last: a thrown handler error answers 500 (TwiML for the Twilio webhooks, JSON with a request id elsewhere)
+  app.use(httpErrors.errorHandler);
+
   return { app, bot, store: st };
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
-  installCrashHandlers();
+  makeHttpErrors().installProcessHandlers(); // unhandledRejection -> backend_error (keeps serving); uncaughtException -> crash, exit 1
   const { app, bot, store } = createApp();
   const PORT = process.env.PORT || 8080;
   const server = app.listen(PORT, () => {

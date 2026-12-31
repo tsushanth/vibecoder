@@ -19,7 +19,7 @@ test('an unexpected failure answers 500 and logs the app, route, error name and 
     const err = Object.assign(new Error(`insert failed for value ${SECRET}`), { name: 'DatabaseError', code: '42501' });
     const s = await boot({ get: async () => { throw err; } });
     try {
-        const r = await call(s); assert.equal(r.status, 500); assert.deepEqual(await r.json(), { error: 'internal' });
+        const r = await call(s); assert.equal(r.status, 500); const b = await r.json(); assert.equal(b.error, 'internal'); assert.match(b.request_id, /^[A-Za-z0-9-]{8,64}$/); assert.equal(r.headers.get('x-request-id'), b.request_id);
         const e = parsed(s.logs).find((l) => l.event === 'error');
         assert.deepEqual({ event: e.event, appId: e.appId, route: e.route, name: e.name, code: e.code }, { event: 'error', appId: 'app1', route: 'api', name: 'DatabaseError', code: '42501' });
         assert.equal(s.logs.join('\n').includes(SECRET), false); assert.equal(s.logs.join('\n').includes('insert failed'), false);

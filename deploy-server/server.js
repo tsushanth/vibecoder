@@ -18,9 +18,16 @@ import { BEACON_PATH, EVENT_PATH, createVisitCounter, injectBeacon } from "./vis
 import { siteFor, subdomainFromHost as hostSubdomain } from "./hostRouting.js";
 import { injectPwa, mountPwa, pwaEnabledFor } from "./pwa.js";
 import { DEFAULT_ROBOTS, NOINDEX, canonicalHostFor, canonicalUrl, injectCanonical, isPreviewName, noindexInternal, primaryDomains, unknownInternal } from "./seo.js";
-import { reportFailure, installCrashHandlers, createStreakGate } from "./failureReporter.js";
+import { reportFailure, createStreakGate } from "./failureReporter.js";
+import { createHttpErrors } from "./httpErrors.js";
 
-installCrashHandlers();
+// Every 5xx and thrown handler error -> one backend_error; unhandled rejections reported (process keeps serving); uncaught exceptions
+// reported as a crash, then exit 1 (httpErrors.js).
+const httpErrors = createHttpErrors({
+  // pages of published apps get a plain-text answer; the internal API (deploy, cleanup, health) keeps JSON
+  bodyFor: (req, status) => (status >= 500 && !/^\/(deploy|deploy-file|cleanup|deployments|health)(\/|$)/.test(req.path) ? { type: "text/plain", body: `Something went wrong on our side. Please try again in a moment. (request ${req.requestId})` } : null),
+});
+httpErrors.installProcessHandlers();
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -525,13 +532,10 @@ function notFoundPage(subdomain) {
 // ---------------------------------------------------------------------------
 
 const app = express();
-// 500/502/504 this service returns itself (deploy, cleanup, serving). Stable message per route pattern, never the URL (subdomains).
-app.use((req, res, next) => {
-  res.on("finish", () => {
-    if ([500, 502, 504].includes(res.statusCode) && req.route?.path) reportFailure(`deploy:http_${res.statusCode}`, new Error(`HTTP ${res.statusCode} ${req.method} ${req.route.path}`));
-  });
-  next();
-});
+// Before any route: rejected promises from async handlers reach the error handler (Express 4 ignores them), and every 5xx this
+// service answers (deploy, cleanup, serving) is ONE backend_error with the route pattern, never the URL (subdomains).
+httpErrors.wrapAsync(app);
+app.use(httpErrors.track);
 // Platform paths (/__vb/*, /p/*, /health, /deployments) are never indexed (seo.js).
 app.use(noindexInternal);
 app.use(express.json({ limit: `${Math.ceil(MAX_BUNDLE_SIZE * 1.4)}b` }));
@@ -770,6 +774,9 @@ app.get("*", async (req, res) => {
 // ---------------------------------------------------------------------------
 // Start
 // ---------------------------------------------------------------------------
+
+// Last: a thrown handler error answers a generic 500 with a request id (the finish hook above reports it).
+app.use(httpErrors.errorHandler);
 
 app.listen(PORT, () => {
   console.log(`VibeBuild deploy server running on port ${PORT}`);
