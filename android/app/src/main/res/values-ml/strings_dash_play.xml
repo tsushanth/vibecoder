@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">നിങ്ങളുടെ സ്ലൈഡുകൾ തയ്യാറാണ്</string>
+    <string name="slides_start_new">പുതിയൊരു ഡെക്ക് ആരംഭിക്കുക</string>
+
+    <string name="create_mode_dashboard">ഡാഷ്‌ബോർഡ്</string>
+    <string name="create_dash_hint">ഡാഷ്‌ബോർഡ് എന്താണ് കാണിക്കേണ്ടത്? ഉദാഹരണത്തിന്: മാസവും പ്രദേശവും തിരിച്ചുള്ള വരുമാനം.</string>
+    <string name="dash_file_attach">ഒരു സ്‌പ്രെഡ്‌ഷീറ്റ് അറ്റാച്ച് ചെയ്യുക</string>
+    <string name="dash_file_hint">CSV അല്ലെങ്കിൽ Excel (.xlsx), 5 MB-യും 50,000 വരികളും വരെ. വരികൾ നിങ്ങളുടെ ഡാഷ്‌ബോർഡിനൊപ്പം സൂക്ഷിക്കും; കോളം പേരുകൾ, കുറച്ച് സാമ്പിൾ വരികൾ, ആകെത്തുകകൾ എന്നിവ മാത്രമേ AI-ലേക്ക് അയയ്ക്കൂ.</string>
+    <string name="dash_file_err_missing">ആദ്യം ഒരു സ്‌പ്രെഡ്‌ഷീറ്റ് അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="dash_file_err_type">ഒരു CSV അല്ലെങ്കിൽ Excel (.xlsx) ഫയൽ അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="dash_file_err_too_large">ആ ഫയൽ വളരെ വലുതാണ്. 5 MB-യിൽ താഴെയുള്ള ഒന്ന് അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="dash_file_err_unreadable">സ്‌പ്രെഡ്‌ഷീറ്റ് വായിക്കാനായില്ല. മറ്റൊരു ഫയൽ ശ്രമിക്കുക.</string>
+    <string name="dash_file_err_empty">വരികളൊന്നും കണ്ടെത്തിയില്ല. ആദ്യ വരിയിൽ കോളം പേരുകൾ ഉണ്ടായിരിക്കണം.</string>
+    <string name="dash_file_err_too_many_rows">ആ ഫയലിൽ 50,000-ത്തിലധികം വരികളുണ്ട്. ചെറിയൊരു ഫയൽ അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="dash_file_err_too_many_columns">ആ ഫയലിൽ 50-ലധികം കോളങ്ങളുണ്ട്. കുറച്ച് കോളങ്ങളുള്ള ഫയൽ അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="dash_file_err_too_big">ആ ഫയലിൽ കാണിക്കാൻ കഴിയുന്നതിലും കൂടുതൽ ഡാറ്റയുണ്ട്. കുറച്ച് വരികളോ കോളങ്ങളോ ഉള്ള ഫയൽ അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="dash_file_err_columns_changed">പുതിയ ഫയലിന്റെ കോളങ്ങൾക്ക് ഒരു ചാർട്ടും യോജിക്കുന്നില്ല. ഒരേ കോളം പേരുകളുള്ള ഫയൽ അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="dash_open">ഡാഷ്‌ബോർഡ് തുറക്കുക</string>
+    <string name="dash_replace">ഡാറ്റ മാറ്റിസ്ഥാപിക്കുക</string>
+    <string name="dash_replaced">%1$s-ൽ നിന്ന് ഡാറ്റ അപ്ഡേറ്റ് ചെയ്തു. ചാർട്ടുകൾ ഇപ്പോൾ പുതിയ വരികൾ ഉപയോഗിക്കുന്നു.</string>
+    <string name="dash_err_build">ഡാഷ്‌ബോർഡ് നിർമ്മിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="dash_err_change">ഡാഷ്‌ബോർഡിൽ മാറ്റം വരുത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="dash_err_not_dashboard">ഈ പ്രോജക്റ്റ് ഒരു ഡാഷ്‌ബോർഡ് അല്ല</string>
+    <string name="dash_err_save">പുതിയ ഡാറ്റ സംരക്ഷിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+
+    <string name="play_button">Google Play-യ്ക്കായി ഡൗൺലോഡ് ചെയ്യുക</string>
+    <string name="play_intro">Google Play Console-ലേക്ക് അപ്‌ലോഡ് ചെയ്യാൻ ഒരു ആപ്പ് ബണ്ടിൽ (.aab) നേടുക. ആപ്പ് സൃഷ്ടിക്കുമ്പോൾ Play App Signing ഓണാക്കി വയ്ക്കുക.</string>
+    <string name="play_package_label">പാക്കേജ് പേര്</string>
+    <string name="play_package_hint">Google Play-യിൽ നിങ്ങളുടെ ആപ്പിന്റെ സ്ഥിരം ID, ഉദാഹരണത്തിന് com.yourname.appname. ആദ്യ ഡൗൺലോഡിന് ശേഷം ഇത് മാറ്റാനാകില്ല.</string>
+    <string name="play_package_locked">പാക്കേജ് പേര്: %1$s</string>
+    <string name="play_first">ആദ്യ റിലീസ് (ഞങ്ങൾ നിങ്ങൾക്കായി പുതിയൊരു അപ്‌ലോഡ് കീ ഉണ്ടാക്കും)</string>
+    <string name="play_update">അപ്ഡേറ്റ് (നിങ്ങളുടെ അപ്‌ലോഡ് കീ അറ്റാച്ച് ചെയ്യുക)</string>
+    <string name="play_first_hint">ഡൗൺലോഡിൽ നിങ്ങളുടെ അപ്‌ലോഡ് കീയും അതിന്റെ പാസ്‌വേഡും ഉണ്ട്. അവ സുരക്ഷിതമായി സൂക്ഷിക്കുക: VibeBuild ഒരു പകർപ്പും സൂക്ഷിക്കുന്നില്ല, ഓരോ അപ്ഡേറ്റിനും നിങ്ങൾക്ക് അവ ആവശ്യമാണ്.</string>
+    <string name="play_key_label">അപ്‌ലോഡ് കീ (.jks)</string>
+    <string name="play_password_label">കീ പാസ്‌വേഡ്</string>
+    <string name="play_alias_label">കീ അപരനാമം</string>
+    <string name="play_key_hint">നിങ്ങളുടെ കീ ഈ ഡൗൺലോഡിന് മാത്രമേ ഉപയോഗിക്കൂ. അത് സംരക്ഷിക്കില്ല.</string>
+    <string name="play_download">ഡൗൺലോഡ് ചെയ്യുക</string>
+    <string name="play_building">ബിൽഡ് ചെയ്യുന്നു... ഇതിന് കുറച്ച് മിനിറ്റുകൾ എടുത്തേക്കാം.</string>
+    <string name="play_cancel">റദ്ദാക്കുക</string>
+    <string name="play_done_first">ഡൗൺലോഡ് ചെയ്തു. ഇത് അൺസിപ്പ് ചെയ്യുക, upload-key.jks-ഉം README.txt-ലെ പാസ്‌വേഡും സുരക്ഷിതമായ ഒരിടത്ത് സൂക്ഷിക്കുക, തുടർന്ന് app-release.aab Play Console-ലേക്ക് അപ്‌ലോഡ് ചെയ്യുക.</string>
+    <string name="play_done_update">ഡൗൺലോഡ് ചെയ്തു. app-release.aab ഒരു പുതിയ റിലീസായി Play Console-ലേക്ക് അപ്‌ലോഡ് ചെയ്യുക.</string>
+    <string name="play_err_package_format">com.yourname.appname പോലൊരു പാക്കേജ് പേര് ഉപയോഗിക്കുക: ചെറിയക്ഷരങ്ങൾ, അക്കങ്ങൾ, അണ്ടർസ്കോറുകൾ, കുത്തുകളാൽ വേർതിരിച്ച കുറഞ്ഞത് രണ്ട് ഭാഗങ്ങൾ.</string>
+    <string name="play_err_package_reserved">com.vibebuild എന്ന് തുടങ്ങുന്ന പാക്കേജ് പേരുകൾ റിസർവ് ചെയ്തിരിക്കുന്നു. com.yourname.appname പോലെ നിങ്ങളുടേതായ പേര് ഉപയോഗിക്കുക.</string>
+    <string name="play_err_package_example">com.example എന്ന് തുടങ്ങുന്ന പാക്കേജ് പേരുകൾ Google Play സ്വീകരിക്കില്ല. നിങ്ങളുടേതായ പേര് ഉപയോഗിക്കുക.</string>
+    <string name="play_err_package_locked">ഈ ആപ്പിന് ഇതിനകം Google Play-യ്ക്കായി ഒരു പാക്കേജ് പേരുണ്ട്. അത് മാറ്റാനാകില്ല.</string>
+    <string name="play_err_key_invalid">അപ്‌ലോഡ് കീയോ അതിന്റെ പാസ്‌വേഡോ ശരിയല്ല. .jks ഫയൽ, പാസ്‌വേഡ്, കീ അപരനാമം എന്നിവ പരിശോധിക്കുക.</string>
+    <string name="play_err_key_type">നിങ്ങളുടെ അപ്‌ലോഡ് കീ ഫയൽ (.jks, .keystore അല്ലെങ്കിൽ .p12) അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="play_err_key_size">ആ ഫയൽ ഒരു അപ്‌ലോഡ് കീ പോലെ തോന്നുന്നില്ല. നിങ്ങളുടെ .jks ഫയൽ അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="play_err_key_missing">നിങ്ങളുടെ അപ്‌ലോഡ് കീ അറ്റാച്ച് ചെയ്യുക.</string>
+    <string name="play_err_password_missing">കീ പാസ്‌വേഡ് നൽകുക.</string>
+    <string name="play_err_no_host">Google Play-യ്ക്കായി ഡൗൺലോഡ് ചെയ്യുന്നതിന് മുമ്പ് ആപ്പ് ഒരിക്കൽ പ്രസിദ്ധീകരിക്കുകയോ പ്രിവ്യൂ ചെയ്യുകയോ ചെയ്യുക.</string>
+    <string name="play_err_busy">മറ്റൊരു Android ബിൽഡ് നടക്കുന്നുണ്ട്. ഒരു മിനിറ്റിനുള്ളിൽ വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="play_err_failed">Google Play ഡൗൺലോഡ് തയ്യാറാക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
+</resources>

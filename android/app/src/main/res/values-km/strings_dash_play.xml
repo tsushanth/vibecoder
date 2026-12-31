@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">ស្លាយរបស់អ្នករួចរាល់ហើយ</string>
+    <string name="slides_start_new">ចាប់ផ្តើមបទបង្ហាញថ្មី</string>
+
+    <string name="create_mode_dashboard">ផ្ទាំងគ្រប់គ្រង</string>
+    <string name="create_dash_hint">តើផ្ទាំងគ្រប់គ្រងគួរបង្ហាញអ្វី? ឧទាហរណ៍៖ ចំណូលតាមខែ និងតាមតំបន់។</string>
+    <string name="dash_file_attach">ភ្ជាប់សៀវភៅបញ្ជី</string>
+    <string name="dash_file_hint">CSV ឬ Excel (.xlsx) រហូតដល់ 5 MB និង 50,000 ជួរ។ ជួរទាំងនោះត្រូវបានរក្សាទុកជាមួយផ្ទាំងគ្រប់គ្រងរបស់អ្នក។ មានតែឈ្មោះជួរឈរ ជួរគំរូមួយចំនួន និងសរុបប៉ុណ្ណោះដែលត្រូវបានផ្ញើទៅ AI។</string>
+    <string name="dash_file_err_missing">សូមភ្ជាប់សៀវភៅបញ្ជីជាមុនសិន។</string>
+    <string name="dash_file_err_type">សូមភ្ជាប់ឯកសារ CSV ឬ Excel (.xlsx)។</string>
+    <string name="dash_file_err_too_large">ឯកសារនោះធំពេក។ សូមភ្ជាប់ឯកសារដែលតូចជាង 5 MB។</string>
+    <string name="dash_file_err_unreadable">មិនអាចអានសៀវភៅបញ្ជីបានទេ។ សូមសាកល្បងឯកសារផ្សេង។</string>
+    <string name="dash_file_err_empty">រកមិនឃើញជួរណាមួយទេ។ ជួរទីមួយគួរមានឈ្មោះជួរឈរ។</string>
+    <string name="dash_file_err_too_many_rows">ឯកសារនោះមានច្រើនជាង 50,000 ជួរ។ សូមភ្ជាប់ឯកសារតូចជាងនេះ។</string>
+    <string name="dash_file_err_too_many_columns">ឯកសារនោះមានច្រើនជាង 50 ជួរឈរ។ សូមភ្ជាប់ឯកសារដែលមានជួរឈរតិចជាងនេះ។</string>
+    <string name="dash_file_err_too_big">ឯកសារនោះមានទិន្នន័យច្រើនពេកដើម្បីបង្ហាញ។ សូមភ្ជាប់ឯកសារដែលមានជួរ ឬជួរឈរតិចជាងនេះ។</string>
+    <string name="dash_file_err_columns_changed">គ្មានគំនូសតាងណាមួយត្រូវនឹងជួរឈររបស់ឯកសារថ្មីទេ។ សូមភ្ជាប់ឯកសារដែលមានឈ្មោះជួរឈរដូចគ្នា។</string>
+    <string name="dash_open">បើកផ្ទាំងគ្រប់គ្រង</string>
+    <string name="dash_replace">ជំនួសទិន្នន័យ</string>
+    <string name="dash_replaced">បានធ្វើបច្ចុប្បន្នភាពទិន្នន័យពី %1$s។ ឥឡូវនេះគំនូសតាងប្រើជួរថ្មី។</string>
+    <string name="dash_err_build">មិនអាចបង្កើតផ្ទាំងគ្រប់គ្រងបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="dash_err_change">មិនអាចអនុវត្តការផ្លាស់ប្តូរលើផ្ទាំងគ្រប់គ្រងបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="dash_err_not_dashboard">គម្រោងនេះមិនមែនជាផ្ទាំងគ្រប់គ្រងទេ</string>
+    <string name="dash_err_save">មិនអាចរក្សាទុកទិន្នន័យថ្មីបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+
+    <string name="play_button">ទាញយកសម្រាប់ Google Play</string>
+    <string name="play_intro">ទទួលបានកញ្ចប់កម្មវិធី (.aab) ដើម្បីផ្ទុកឡើងទៅ Google Play Console។ សូមបើក Play App Signing ទុក នៅពេលអ្នកបង្កើតកម្មវិធី។</string>
+    <string name="play_package_label">ឈ្មោះកញ្ចប់</string>
+    <string name="play_package_hint">ID អចិន្ត្រៃយ៍របស់កម្មវិធីអ្នកនៅលើ Google Play ដូចជា com.yourname.appname។ អ្នកមិនអាចប្តូរវាបានទេបន្ទាប់ពីការទាញយកលើកដំបូង។</string>
+    <string name="play_package_locked">ឈ្មោះកញ្ចប់៖ %1$s</string>
+    <string name="play_first">ការចេញផ្សាយលើកដំបូង (យើងបង្កើតសោផ្ទុកឡើងថ្មីសម្រាប់អ្នក)</string>
+    <string name="play_update">ធ្វើបច្ចុប្បន្នភាព (ភ្ជាប់សោផ្ទុកឡើងរបស់អ្នក)</string>
+    <string name="play_first_hint">ការទាញយកមានសោផ្ទុកឡើងរបស់អ្នក និងពាក្យសម្ងាត់របស់វា។ សូមរក្សាទុកវាឱ្យមានសុវត្ថិភាព៖ VibeBuild មិនរក្សាទុកច្បាប់ចម្លងទេ ហើយអ្នកត្រូវការវាសម្រាប់រាល់ការធ្វើបច្ចុប្បន្នភាព។</string>
+    <string name="play_key_label">សោផ្ទុកឡើង (.jks)</string>
+    <string name="play_password_label">ពាក្យសម្ងាត់សោ</string>
+    <string name="play_alias_label">ឈ្មោះហៅសោ</string>
+    <string name="play_key_hint">សោរបស់អ្នកត្រូវបានប្រើសម្រាប់តែការទាញយកនេះប៉ុណ្ណោះ។ វាមិនត្រូវបានរក្សាទុកទេ។</string>
+    <string name="play_download">ទាញយក</string>
+    <string name="play_building">កំពុងបង្កើត... វាអាចចំណាយពេលពីរបីនាទី។</string>
+    <string name="play_cancel">បោះបង់</string>
+    <string name="play_done_first">បានទាញយក។ ពន្លាវា រក្សាទុក upload-key.jks និងពាក្យសម្ងាត់ពី README.txt នៅកន្លែងមានសុវត្ថិភាព បន្ទាប់មកផ្ទុក app-release.aab ឡើងទៅ Play Console។</string>
+    <string name="play_done_update">បានទាញយក។ ផ្ទុក app-release.aab ឡើងទៅ Play Console ជាការចេញផ្សាយថ្មី។</string>
+    <string name="play_err_package_format">សូមប្រើឈ្មោះកញ្ចប់ដូចជា com.yourname.appname៖ អក្សរតូច លេខ និងសញ្ញាគូសក្រោម យ៉ាងហោចណាស់ពីរផ្នែកដែលបំបែកដោយចំណុច។</string>
+    <string name="play_err_package_reserved">ឈ្មោះកញ្ចប់ដែលចាប់ផ្តើមដោយ com.vibebuild ត្រូវបានបម្រុងទុក។ សូមប្រើឈ្មោះផ្ទាល់ខ្លួនរបស់អ្នក ដូចជា com.yourname.appname។</string>
+    <string name="play_err_package_example">Google Play មិនទទួលយកឈ្មោះកញ្ចប់ដែលចាប់ផ្តើមដោយ com.example ទេ។ សូមប្រើឈ្មោះផ្ទាល់ខ្លួនរបស់អ្នក។</string>
+    <string name="play_err_package_locked">កម្មវិធីនេះមានឈ្មោះកញ្ចប់សម្រាប់ Google Play រួចហើយ។ មិនអាចប្តូរវាបានទេ។</string>
+    <string name="play_err_key_invalid">សោផ្ទុកឡើង ឬពាក្យសម្ងាត់របស់វាមិនត្រឹមត្រូវទេ។ សូមពិនិត្យឯកសារ .jks ពាក្យសម្ងាត់ និងឈ្មោះហៅសោ។</string>
+    <string name="play_err_key_type">សូមភ្ជាប់ឯកសារសោផ្ទុកឡើងរបស់អ្នក (.jks, .keystore ឬ .p12)។</string>
+    <string name="play_err_key_size">ឯកសារនោះមើលទៅមិនដូចសោផ្ទុកឡើងទេ។ សូមភ្ជាប់ឯកសារ .jks របស់អ្នក។</string>
+    <string name="play_err_key_missing">សូមភ្ជាប់សោផ្ទុកឡើងរបស់អ្នក។</string>
+    <string name="play_err_password_missing">សូមបញ្ចូលពាក្យសម្ងាត់សោ។</string>
+    <string name="play_err_no_host">សូមបោះពុម្ពផ្សាយ ឬមើលកម្មវិធីជាមុនម្តង មុនពេលទាញយកវាសម្រាប់ Google Play។</string>
+    <string name="play_err_busy">ការបង្កើត Android មួយផ្សេងទៀតកំពុងដំណើរការ។ សូមព្យាយាមម្តងទៀតក្នុងរយៈពេលមួយនាទី។</string>
+    <string name="play_err_failed">មិនអាចបង្កើតការទាញយកសម្រាប់ Google Play បានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+</resources>

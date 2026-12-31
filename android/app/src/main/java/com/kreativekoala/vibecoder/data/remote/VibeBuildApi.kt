@@ -87,6 +87,19 @@ interface VibeBuildApi {
     @POST("api/projects/{id}/quick-edit")
     suspend fun quickEdit(@Path("id") id: String, @Body body: QuickEditRequest): QuickEditResponse
 
+    /** Whether a project is a dashboard (bearer, owner only); 404 while the server's DATA_DASH_ENABLED switch is off. */
+    @GET("api/projects/{id}/dashboard")
+    suspend fun getDashboardInfo(@Path("id") id: String): DashboardInfoResponse
+
+    /** Replace data: a new spreadsheet for a dashboard (bearer, owner only). 400/413 data_* codes, 409 columns_changed / not_a_dashboard,
+     *  502 save_failed, 503 busy; 404 while the switch is off. */
+    @POST("api/projects/{id}/data")
+    suspend fun replaceDashboardData(@Path("id") id: String, @Body body: DataReplaceRequest): DataReplaceResponse
+
+    /** Download for Google Play: the saved or default package name (bearer, owner only); 404 while AAB_EXPORT_ENABLED is off. */
+    @GET("api/projects/{id}/export-aab")
+    suspend fun getAabInfo(@Path("id") id: String): AabInfoResponse
+
     /** Whether a project is a slide deck (bearer). */
     @GET("api/projects/{id}/slides")
     suspend fun getSlidesInfo(@Path("id") id: String): SlidesInfoResponse

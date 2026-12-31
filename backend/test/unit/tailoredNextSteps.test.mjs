@@ -221,3 +221,13 @@ test('report prompts: each app gets its own chips, none is the old generic trio,
     }
     assert.notDeepEqual(sets.habit, sets.shop); assert.notDeepEqual(sets.shop, sets.poll); assert.notDeepEqual(sets.habit, sets.poll);
 });
+
+test('parseTailored: a reply cut off by max_tokens keeps its complete items; unescaped quotes inside a string do not lose the list', () => {
+    const cut = '[{"label":"Watering list","prompt":"Show which plants need water today"},{"label":"Plant photos","prompt":"Let me add a photo to each plant"},{"label":"Care no';
+    assert.deepEqual(parseTailored(cut), [
+        { label: 'Watering list', prompt: 'Show which plants need water today' },
+        { label: 'Plant photos', prompt: 'Let me add a photo to each plant' },
+    ]);
+    const quotes = '[{"label":"Plant names","prompt":"Let me give each plant a "nickname" to find it"}]';
+    assert.deepEqual(parseTailored(quotes).map((o) => o.label), ['Plant names']);
+});

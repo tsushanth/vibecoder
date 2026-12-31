@@ -647,4 +647,6 @@
     <string name="notif_ready_body">«%1$s» құрастырылып болды. Ашу үшін түртіңіз.</string>
     <string name="sign_in_idea_saved">Идеяңыз сақталды. Кіріңіз, біз оны жасауды бастаймыз.</string>
     <string name="app_deleted_change_not_made">Бұл қолданба жойылған, сондықтан өзгеріс енгізілмеді.</string>
+    <string name="change_failed_unchanged">Бұл өзгерісті енгізе алмадық. Жобаңыз өзгерген жоқ, сондықтан қайталап көруіңізді өтінеміз.</string>
+    <string name="build_failed_try_again">Қазір қолданбаңызды жасай алмадық. Қайталап көруіңізді өтінеміз.</string>
 </resources>

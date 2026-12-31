@@ -647,4 +647,6 @@
     <string name="notif_ready_body">בניית \"%1$s\" הסתיימה. יש להקיש כדי לפתוח.</string>
     <string name="sign_in_idea_saved">הרעיון שלך נשמר. התחבר/י ונתחיל לבנות אותו.</string>
     <string name="app_deleted_change_not_made">האפליקציה הזו נמחקה, ולכן השינוי לא בוצע.</string>
+    <string name="change_failed_unchanged">לא הצלחנו לבצע את השינוי הזה. הפרויקט שלך לא השתנה, לכן נא לנסות שוב.</string>
+    <string name="build_failed_try_again">לא הצלחנו לבנות את האפליקציה שלך כרגע. נא לנסות שוב.</string>
 </resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Je dia\'s zijn klaar</string>
+    <string name="slides_start_new">Begin een nieuwe diapresentatie</string>
+
+    <string name="create_mode_dashboard">Dashboard</string>
+    <string name="create_dash_hint">Wat moet het dashboard laten zien? Bijvoorbeeld: omzet per maand en per regio.</string>
+    <string name="dash_file_attach">Spreadsheet toevoegen</string>
+    <string name="dash_file_hint">CSV of Excel (.xlsx), tot 5 MB en 50.000 rijen. De rijen worden bij je dashboard bewaard; alleen de kolomnamen, een paar voorbeeldrijen en totalen worden naar de AI gestuurd.</string>
+    <string name="dash_file_err_missing">Voeg eerst een spreadsheet toe.</string>
+    <string name="dash_file_err_type">Voeg een CSV- of Excel-bestand (.xlsx) toe.</string>
+    <string name="dash_file_err_too_large">Dat bestand is te groot. Voeg een bestand kleiner dan 5 MB toe.</string>
+    <string name="dash_file_err_unreadable">De spreadsheet kon niet worden gelezen. Probeer een ander bestand.</string>
+    <string name="dash_file_err_empty">Er zijn geen rijen gevonden. De eerste rij moet de kolomnamen bevatten.</string>
+    <string name="dash_file_err_too_many_rows">Dat bestand heeft meer dan 50.000 rijen. Voeg een kleiner bestand toe.</string>
+    <string name="dash_file_err_too_many_columns">Dat bestand heeft meer dan 50 kolommen. Voeg een bestand met minder kolommen toe.</string>
+    <string name="dash_file_err_too_big">Dat bestand bevat te veel gegevens om te tonen. Voeg minder rijen of kolommen toe.</string>
+    <string name="dash_file_err_columns_changed">Geen van de grafieken past bij de kolommen van het nieuwe bestand. Voeg een bestand met dezelfde kolomnamen toe.</string>
+    <string name="dash_open">Dashboard openen</string>
+    <string name="dash_replace">Gegevens vervangen</string>
+    <string name="dash_replaced">Gegevens bijgewerkt uit %1$s. De grafieken gebruiken nu de nieuwe rijen.</string>
+    <string name="dash_err_build">Het dashboard kon niet worden gemaakt. Probeer het opnieuw.</string>
+    <string name="dash_err_change">De wijziging kon niet op het dashboard worden toegepast. Probeer het opnieuw.</string>
+    <string name="dash_err_not_dashboard">Dit project is geen dashboard</string>
+    <string name="dash_err_save">De nieuwe gegevens konden niet worden opgeslagen. Probeer het opnieuw.</string>
+
+    <string name="play_button">Downloaden voor Google Play</string>
+    <string name="play_intro">Krijg een app-bundel (.aab) om te uploaden naar Google Play Console. Laat Play App Signing aan staan als je de app maakt.</string>
+    <string name="play_package_label">Pakketnaam</string>
+    <string name="play_package_hint">De vaste ID van je app op Google Play, zoals com.yourname.appname. Je kunt deze na de eerste download niet meer wijzigen.</string>
+    <string name="play_package_locked">Pakketnaam: %1$s</string>
+    <string name="play_first">Eerste release (we maken een nieuwe uploadsleutel voor je)</string>
+    <string name="play_update">Update (voeg je uploadsleutel toe)</string>
+    <string name="play_first_hint">De download bevat je uploadsleutel en het wachtwoord ervan. Bewaar ze goed: VibeBuild houdt geen kopie, en je hebt ze voor elke update nodig.</string>
+    <string name="play_key_label">Uploadsleutel (.jks)</string>
+    <string name="play_password_label">Sleutelwachtwoord</string>
+    <string name="play_alias_label">Sleutelalias</string>
+    <string name="play_key_hint">Je sleutel wordt alleen voor deze download gebruikt. Hij wordt niet opgeslagen.</string>
+    <string name="play_download">Downloaden</string>
+    <string name="play_building">Bezig met bouwen... dit kan een paar minuten duren.</string>
+    <string name="play_cancel">Annuleren</string>
+    <string name="play_done_first">Gedownload. Pak het bestand uit, bewaar upload-key.jks en het wachtwoord uit README.txt op een veilige plek en upload daarna app-release.aab naar Play Console.</string>
+    <string name="play_done_update">Gedownload. Upload app-release.aab naar Play Console als nieuwe release.</string>
+    <string name="play_err_package_format">Gebruik een pakketnaam zoals com.yourname.appname: kleine letters, cijfers en underscores, minstens twee delen gescheiden door punten.</string>
+    <string name="play_err_package_reserved">Pakketnamen die beginnen met com.vibebuild zijn gereserveerd. Gebruik je eigen naam, zoals com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play accepteert geen pakketnamen die beginnen met com.example. Gebruik je eigen naam.</string>
+    <string name="play_err_package_locked">Deze app heeft al een pakketnaam voor Google Play. Die kan niet worden gewijzigd.</string>
+    <string name="play_err_key_invalid">De uploadsleutel of het wachtwoord klopt niet. Controleer het .jks-bestand, het wachtwoord en de sleutelalias.</string>
+    <string name="play_err_key_type">Voeg je uploadsleutelbestand toe (.jks, .keystore of .p12).</string>
+    <string name="play_err_key_size">Dat bestand lijkt geen uploadsleutel te zijn. Voeg je .jks-bestand toe.</string>
+    <string name="play_err_key_missing">Voeg je uploadsleutel toe.</string>
+    <string name="play_err_password_missing">Voer het sleutelwachtwoord in.</string>
+    <string name="play_err_no_host">Publiceer of bekijk de app één keer voordat je hem downloadt voor Google Play.</string>
+    <string name="play_err_busy">Er draait al een andere Android-build. Probeer het over een minuut opnieuw.</string>
+    <string name="play_err_failed">De Google Play-download kon niet worden gemaakt. Probeer het opnieuw.</string>
+</resources>

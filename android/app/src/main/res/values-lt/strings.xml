@@ -647,4 +647,6 @@
     <string name="notif_ready_body">„%1$s“ kūrimas baigtas. Palieskite, kad atidarytumėte.</string>
     <string name="sign_in_idea_saved">Jūsų idėja išsaugota. Prisijunkite ir pradėsime ją kurti.</string>
     <string name="app_deleted_change_not_made">Ši programa buvo ištrinta, todėl pakeitimas nebuvo atliktas.</string>
+    <string name="change_failed_unchanged">Nepavyko atlikti šio pakeitimo. Jūsų projektas nepakeistas, todėl bandykite dar kartą.</string>
+    <string name="build_failed_try_again">Šiuo metu nepavyko sukurti jūsų programos. Bandykite dar kartą.</string>
 </resources>

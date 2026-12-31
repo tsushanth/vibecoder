@@ -67,6 +67,7 @@ import javax.inject.Inject
 private const val KEY_TURNS = "turns"
 /** The version chip's count (the length of the version history), kept so it survives Android closing the app. */
 private const val KEY_VERSIONS = "versions"
+private const val KEY_OUTPUT_KIND = "outputKind"
 /** `via` of a change that answers an open question. */
 const val OPEN_QUESTION_VIA = "open_question"
 private const val DRAFT_SAVE_DELAY_MS = 500L
@@ -175,6 +176,12 @@ data class CreateUiState(
     /** The build in the thread is a deck / carries a document (kept so "Edit prompt" puts them back). */
     val chatSlides: Boolean = false,
     val chatSourceDoc: com.kreativekoala.vibecoder.data.model.SourceDoc? = null,
+    /** "Dashboard" is picked on the Create screen (only while [modes] offers dataDash), and the spreadsheet it is built from. */
+    val dashMode: Boolean = false,
+    val dataFile: com.kreativekoala.vibecoder.data.model.DataFile? = null,
+    /** The build in the thread is a dashboard, and its spreadsheet (kept so "Edit prompt" puts them back). */
+    val chatDash: Boolean = false,
+    val chatDataFile: com.kreativekoala.vibecoder.data.model.DataFile? = null,
 )
 
 @HiltViewModel
@@ -412,7 +419,14 @@ class CreateViewModel @Inject constructor(
             .putString("notesNext", s.buildNotes?.next)
             .putString(KEY_TURNS, TurnStore.write(s.tweakTurns))
             .putInt(KEY_VERSIONS, s.versionNumber)
+            .putString(KEY_OUTPUT_KIND, OutputKind.of(s.chatSlides, s.chatDash).key)
             .apply()
+    }
+
+    /** First draw and restore both settle what was built here, through [OutputKind.decide]. */
+    private fun CreateUiState.withKind(savedKey: String?, dir: java.io.File?): CreateUiState {
+        val kind = OutputKind.decide(savedKey, dir)
+        return copy(chatSlides = kind.isSlides, chatDash = kind.isDash)
     }
 
     /** The changes shown under a finished build outlive the app being closed, including one that is still running. */
@@ -450,6 +464,7 @@ class CreateViewModel @Inject constructor(
         ).takeIf { it.hasContent }
         val turns = TurnStore.read(snapshotPrefs.getString(KEY_TURNS, null))
         val savedVersions = snapshotPrefs.getInt(KEY_VERSIONS, 0)
+        val savedKind = snapshotPrefs.getString(KEY_OUTPUT_KIND, null)
         viewModelScope.launch {
             val project = try {
                 projectRepository.getProject(projectId)
@@ -493,7 +508,7 @@ class CreateViewModel @Inject constructor(
                     buildStartedAtMs = if (timesKnown) savedStart else 0L,
                     buildFinishedAtMs = if (timesKnown) savedFinish else System.currentTimeMillis(),
                     versionNumber = savedVersions
-                )
+                ).withKind(savedKind, dir)
             }
             if (_uiState.value.savedProjectId == projectId) refreshVersionCount(projectId, atLeast = 0)
             turns.lastOrNull { it.done == null }?.let { followInterrupted(projectId, userId, SentChange(it.text, it.sentAtMs)) }
@@ -579,6 +594,7 @@ class CreateViewModel @Inject constructor(
             return
         }
         val prompt = snapshotPrefs.getString("prompt", "") ?: ""
+        val savedKind = snapshotPrefs.getString(KEY_OUTPUT_KIND, null)
         viewModelScope.launch {
             val progress = try {
                 projectRepository.getProgress(projectId)
@@ -593,7 +609,7 @@ class CreateViewModel @Inject constructor(
             if (_uiState.value.chatStage != ChatStage.Idle) return@launch
             val question = progress?.question?.takeIf { progress.status.lowercase() == "question" && it.isUsable }
             if (question == null) { clearChatSnapshot(); return@launch } // answered somewhere else, or gone
-            _uiState.update { it.copy(chatStage = ChatStage.Question, chatPrompt = prompt, buildProjectId = projectId, buildQuestion = question) }
+            _uiState.update { it.copy(chatStage = ChatStage.Question, chatPrompt = prompt, buildProjectId = projectId, buildQuestion = question).withKind(savedKind, null) }
         }
     }
 
@@ -634,7 +650,8 @@ class CreateViewModel @Inject constructor(
                             snapshotPrefs.getString("userId", null) == userId && snapshotPrefs.getString("prompt", null) == pendingPrompt
                     }
                     if (knownId != null) {
-                        _uiState.update { it.copy(buildProjectId = knownId) }
+                        val kind = OutputKind.fromKey(snapshotPrefs.getString(KEY_OUTPUT_KIND, null)) ?: OutputKind.APP
+                        _uiState.update { it.copy(buildProjectId = knownId, chatSlides = kind.isSlides, chatDash = kind.isDash) }
                         startProgressPolling(knownId)
                     } else {
                         pollForCompletedProject(userId)
@@ -727,12 +744,54 @@ class CreateViewModel @Inject constructor(
     fun refreshModes() {
         viewModelScope.launch {
             val m = buildModes.refresh()
-            _uiState.update { it.copy(modes = m, slidesMode = it.slidesMode && m.slides, sourceDoc = if (m.sourceDoc) it.sourceDoc else null) }
+            _uiState.update {
+                it.copy(
+                    modes = m, slidesMode = it.slidesMode && m.slides, sourceDoc = if (m.sourceDoc) it.sourceDoc else null,
+                    dashMode = it.dashMode && m.dataDash, dataFile = if (m.dataDash) it.dataFile else null
+                )
+            }
         }
     }
 
     fun setSlidesMode(on: Boolean) {
-        _uiState.update { it.copy(slidesMode = on && it.modes.slides) }
+        _uiState.update { it.copy(slidesMode = on && it.modes.slides, dashMode = if (on) false else it.dashMode) }
+    }
+
+    /** App, Slides or Dashboard: Dashboard only while the server offers it. */
+    fun setDashMode(on: Boolean) {
+        _uiState.update { it.copy(dashMode = on && it.modes.dataDash, slidesMode = if (on && it.modes.dataDash) false else it.slidesMode) }
+    }
+
+    /** A spreadsheet picked with the system picker: checked (type, 5 MB) and read here; a refusal is said in a dialog. */
+    fun attachDataFile(uri: android.net.Uri) {
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { DataFileReader.read(appContext.contentResolver, uri) }
+            when (r) {
+                is DataFileReader.Read.Ok -> _uiState.update { if (it.modes.dataDash) it.copy(dataFile = r.file) else it }
+                is DataFileReader.Read.Refused -> _uiState.update {
+                    it.copy(errorMessage = appContext.appString(com.kreativekoala.vibecoder.data.repository.DashRules.message(r.problem)), urlBlocked = false)
+                }
+            }
+        }
+    }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun setDataFileForTest(file: com.kreativekoala.vibecoder.data.model.DataFile) {
+        _uiState.update { it.copy(dataFile = file) }
+    }
+
+    fun removeDataFile() {
+        _uiState.update { it.copy(dataFile = null) }
+    }
+
+    /** "Replace data" on the dashboard this thread built: the preview on screen shows the new bundle (as after a quick edit). */
+    fun dashDataReplaced(bundle: String) {
+        viewModelScope.launch {
+            val dir = try {
+                withContext(Dispatchers.IO) { ZipExtractor.extractBundle(base64Bundle = bundle, cacheDir = appContext.cacheDir) }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            if (dir != null) _uiState.update { it.copy(bundleDir = dir, bundleBase64 = bundle) }
+        }
     }
 
     /** A document picked with the system picker: checked (type, 10 MB) and read here; a refusal is said in a dialog. */
@@ -819,6 +878,12 @@ class CreateViewModel @Inject constructor(
             return
         }
 
+        // a dashboard is built from a spreadsheet: without one, say so instead of doing nothing
+        if (currentState.dashMode && currentState.modes.dataDash && currentState.dataFile == null) {
+            _uiState.update { it.copy(errorMessage = appContext.appString(com.kreativekoala.vibecoder.data.repository.DashRules.message(com.kreativekoala.vibecoder.data.repository.DashRules.Problem.MISSING)), urlBlocked = false) }
+            return
+        }
+
         // Hard paywall gate — check at the *action*, not just app launch. Previously
         // the limit was only checked when AppContentWithPaywallGate first mounted,
         // so a user could keep building indefinitely once their session started.
@@ -835,8 +900,10 @@ class CreateViewModel @Inject constructor(
         val userName = authRepository.currentUser?.displayName ?: "VibeBuild User"
 
         val image = currentState.referenceImageBase64
-        val slides = currentState.slidesMode && currentState.modes.slides
-        val doc = currentState.sourceDoc?.takeIf { currentState.modes.sourceDoc }
+        val dash = currentState.dashMode && currentState.modes.dataDash
+        val slides = !dash && currentState.slidesMode && currentState.modes.slides
+        val doc = currentState.sourceDoc?.takeIf { currentState.modes.sourceDoc && !dash }
+        val dataFile = currentState.dataFile?.takeIf { dash }
         val stage = currentState.chatStage
         if (stage == ChatStage.Planning || stage == ChatStage.PlanReady || stage == ChatStage.Building) return
 
@@ -849,6 +916,9 @@ class CreateViewModel @Inject constructor(
                 chatImageBase64 = image,
                 chatSlides = slides,
                 chatSourceDoc = doc,
+                chatDash = dash,
+                chatDataFile = dataFile,
+                dataFile = if (dash) null else it.dataFile,
                 prompt = "",
                 referenceImageBase64 = null,
                 sourceDoc = null,
@@ -885,7 +955,8 @@ class CreateViewModel @Inject constructor(
         forgetDraft() // the description is now the build's (chatPrompt); the next session opens with an empty box
 
         // A short prompt without an image skips the plan step: one tap, straight to the build. A deck always shows its outline first.
-        if (!slides && !PlanPolicy.shouldAskForPlan(prompt, image != null)) {
+        // A dashboard never gets an app outline: its charts come from the data.
+        if (dash || (!slides && !PlanPolicy.shouldAskForPlan(prompt, image != null))) {
             beginBuild()
             return
         }
@@ -949,6 +1020,8 @@ class CreateViewModel @Inject constructor(
                 referenceImageBase64 = it.chatImageBase64,
                 slidesMode = it.chatSlides && it.modes.slides,
                 sourceDoc = it.chatSourceDoc?.takeIf { _ -> it.modes.sourceDoc },
+                dashMode = it.chatDash && it.modes.dataDash,
+                dataFile = it.chatDataFile?.takeIf { _ -> it.modes.dataDash },
                 buildPlan = null,
                 buildFailure = null,
                 buildQuestion = null,
@@ -963,8 +1036,13 @@ class CreateViewModel @Inject constructor(
         val s = _uiState.value
         val prompt = s.chatPrompt
         val image = s.chatImageBase64
-        val outputType = if (s.chatSlides) com.kreativekoala.vibecoder.data.repository.SlidesText.OUTPUT_SLIDES else null
-        val sourceDoc = s.chatSourceDoc
+        val dashFile = s.chatDataFile?.takeIf { s.chatDash }
+        val outputType = when {
+            dashFile != null -> com.kreativekoala.vibecoder.data.repository.DashRules.OUTPUT_DASHBOARD
+            s.chatSlides -> com.kreativekoala.vibecoder.data.repository.SlidesText.OUTPUT_SLIDES
+            else -> null
+        }
+        val sourceDoc = s.chatSourceDoc.takeIf { dashFile == null }
         val userId = authRepository.currentUser?.uid ?: run {
             _uiState.update { it.copy(chatStage = ChatStage.Idle, prompt = prompt, errorMessage = appContext.appString(R.string.err_sign_in_generate)) }
             return
@@ -1005,7 +1083,8 @@ class CreateViewModel @Inject constructor(
                     referenceImage = image,
                     editedPlan = editedPlan,
                     outputType = outputType,
-                    sourceDoc = sourceDoc
+                    sourceDoc = sourceDoc,
+                    dataFile = dashFile
                 ).collect { event ->
                     when (event) {
                         is SseEvent.Queued -> {
@@ -1028,7 +1107,7 @@ class CreateViewModel @Inject constructor(
                             if (event.systemBusy) {
                                 showSystemBusy()
                             } else if (queuedProjectId == null) {
-                                failBuild(event.error)
+                                failBuild(if (event.rawHttp) appContext.appString(R.string.build_failed_try_again) else event.error)
                             }
                             // else: build may still be running; the progress poller decides
                         }
@@ -1109,8 +1188,8 @@ class CreateViewModel @Inject constructor(
                             "ready" -> { finishReady(projectId, null, null, p.notes, NextStepsParser.parse(p.nextSteps), OpenQuestionsParser.parse(p.openQuestions), SelfTestParser.parse(p.selfTest)); return@launch }
                             "failed" -> {
                                 if (p.systemBusy) showSystemBusy() else failBuild(
-                                    p.error?.let { e -> com.kreativekoala.vibecoder.data.repository.SlidesText.resFor(e)?.let { appContext.appString(it) } ?: e }
-                                        ?: appContext.appString(if (_uiState.value.chatSlides) R.string.slides_err_build else R.string.err_build_failed)
+                                    p.error?.let { e -> (com.kreativekoala.vibecoder.data.repository.SlidesText.resFor(e) ?: com.kreativekoala.vibecoder.data.repository.DashRules.resForServerLine(e))?.let { appContext.appString(it) } ?: e }
+                                        ?: appContext.appString(if (_uiState.value.chatSlides) R.string.slides_err_build else if (_uiState.value.chatDash) R.string.dash_err_build else R.string.err_build_failed)
                                 )
                                 return@launch
                             }
@@ -1206,7 +1285,8 @@ class CreateViewModel @Inject constructor(
         clearChatSnapshot()
         _uiState.update {
             it.copy(chatStage = ChatStage.Idle, prompt = it.chatPrompt, referenceImageBase64 = it.chatImageBase64,
-                slidesMode = it.chatSlides && it.modes.slides, sourceDoc = it.chatSourceDoc?.takeIf { _ -> it.modes.sourceDoc }, showSystemBusyDialog = true)
+                slidesMode = it.chatSlides && it.modes.slides, sourceDoc = it.chatSourceDoc?.takeIf { _ -> it.modes.sourceDoc },
+                dashMode = it.chatDash && it.modes.dataDash, dataFile = it.chatDataFile?.takeIf { _ -> it.modes.dataDash }, showSystemBusyDialog = true)
         }
     }
 
@@ -1347,7 +1427,7 @@ class CreateViewModel @Inject constructor(
                 progressPercent = 100.0,
                 buildPhase = "Complete",
                 buildFinishedAtMs = System.currentTimeMillis()
-            )
+            ).withKind(OutputKind.of(it.chatSlides, it.chatDash).key, dir)
         }
         saveChatSnapshot(ChatStage.Ready, projectId)
         refreshVersionCount(projectId)
@@ -1374,7 +1454,7 @@ class CreateViewModel @Inject constructor(
         forgetDraft()
         _uiState.update {
             it.copy(
-                chatStage = ChatStage.Idle, chatPrompt = "", chatImageBase64 = null, chatSlides = false, chatSourceDoc = null, buildPlan = null,
+                chatStage = ChatStage.Idle, chatPrompt = "", chatImageBase64 = null, chatSlides = false, chatSourceDoc = null, chatDash = false, chatDataFile = null, buildPlan = null,
                 buildProjectId = null, buildEvents = emptyList(), buildFailure = null, buildPhase = "",
                 buildDetail = "", progressPercent = 0.0, previewUrl = null, tweakTurns = emptyList(),
                 showPreview = false, bundleDir = null, bundleBase64 = null, savedProjectId = null, tweakDraft = null,
@@ -1434,6 +1514,8 @@ class CreateViewModel @Inject constructor(
                 referenceImageBase64 = it.chatImageBase64,
                 slidesMode = it.chatSlides && it.modes.slides,
                 sourceDoc = it.chatSourceDoc?.takeIf { _ -> it.modes.sourceDoc },
+                dashMode = it.chatDash && it.modes.dataDash,
+                dataFile = it.chatDataFile?.takeIf { _ -> it.modes.dataDash },
                 isGenerating = false,
                 progressPercent = 0.0,
                 buildPhase = "",
@@ -1682,7 +1764,7 @@ class CreateViewModel @Inject constructor(
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = draft,
-                                    errorMessage = if (event.systemBusy) null else event.error,
+                                    errorMessage = if (event.systemBusy) null else if (event.rawHttp) appContext.appString(R.string.change_failed_unchanged) else event.error,
                                     showSystemBusyDialog = it.showSystemBusyDialog || event.systemBusy
                                 ).let(reopen)
                             }

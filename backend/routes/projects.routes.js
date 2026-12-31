@@ -2649,19 +2649,27 @@ router.get('/my', async (req, res) => {
         const { userId, limit = 50, offset = 0 } = req.query;
         if (!userId) return res.status(400).json({ error: 'userId is required' });
 
-        const parsedLimit = Math.min(parseInt(limit) || 50, 100);
-        const parsedOffset = parseInt(offset) || 0;
+        // 1..100 and >= 0: a zero, negative or junk value is the first page, never a database error
+        const parsedLimit = Math.min(Math.max(parseInt(limit) || 50, 1), 100);
+        const parsedOffset = Math.max(parseInt(offset) || 0, 0);
 
-        let query = supabase
-            .from('projects')
-            .select('id, title, description, creator_id, creator_name, project_type, view_count, play_count, fork_count, like_count, created_at, updated_at, is_public, published_url, preview_url, thumbnail_url, github_repo, status, initial_prompt, creation_method, build_question', { count: 'exact' })
-            .eq('creator_id', userId);
-        // a project waiting for an answer has no app yet: a client that cannot show the question does not list it
-        if (!clientCanAsk(req)) query = query.or('status.is.null,status.neq.question');
-        const { data, error, count } = await query
+        const mine = (cols, opts) => {
+            let q = supabase.from('projects').select(cols, opts).eq('creator_id', userId);
+            // a project waiting for an answer has no app yet: a client that cannot show the question does not list it
+            if (!clientCanAsk(req)) q = q.or('status.is.null,status.neq.question');
+            return q;
+        };
+        let { data, error, count } = await mine('id, title, description, creator_id, creator_name, project_type, view_count, play_count, fork_count, like_count, created_at, updated_at, is_public, published_url, preview_url, thumbnail_url, github_repo, status, initial_prompt, creation_method, build_question', { count: 'exact' })
             .order('updated_at', { ascending: false })
             .range(parsedOffset, parsedOffset + parsedLimit - 1);
 
+        // PGRST103 "Requested range not satisfiable": an offset past the last row (load-more after the last page, or a project
+        // deleted meanwhile). That is an empty page, not a server error; the total comes from a head count.
+        if (error?.code === 'PGRST103') {
+            const head = await mine('id', { count: 'exact', head: true });
+            if (head.error) throw head.error;
+            data = []; error = null; count = head.count || 0;
+        }
         if (error) throw error;
 
         const origin = apiOrigin(req);

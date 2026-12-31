@@ -32,8 +32,8 @@ android {
         applicationId = "com.kreativekoala.vibecoder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 121
-        versionName = "2.8.21"
+        versionCode = 122
+        versionName = "2.8.22"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -220,6 +220,7 @@ dependencies {
     implementation(project(":whatsnew"))
     implementation(project(":update"))
     implementation(project(":enjoy"))
+    implementation(project(":notices")) // fix notices: "we're fixing a problem you ran into" card (off until the Worker serves notices)
 
     // ---- Tests ----
     testImplementation("junit:junit:4.13.2")

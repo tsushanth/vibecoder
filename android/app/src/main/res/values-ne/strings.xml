@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” बनाउने काम सकियो। खोल्न ट्याप गर्नुहोस्।</string>
     <string name="sign_in_idea_saved">तपाईंको विचार सुरक्षित गरियो। साइन इन गर्नुहोस् र हामी यसलाई बनाउन सुरु गर्नेछौं।</string>
     <string name="app_deleted_change_not_made">यो एप मेटाइएको छ, त्यसैले परिवर्तन गरिएन।</string>
+    <string name="change_failed_unchanged">हामीले त्यो परिवर्तन गर्न सकेनौं। तपाईंको प्रोजेक्ट परिवर्तन भएको छैन, त्यसैले कृपया फेरि प्रयास गर्नुहोस्।</string>
+    <string name="build_failed_try_again">हामीले अहिले तपाईंको एप बनाउन सकेनौं। कृपया फेरि प्रयास गर्नुहोस्।</string>
 </resources>

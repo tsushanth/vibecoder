@@ -705,4 +705,6 @@
     <string name="notif_ready_body">“%1$s”已构建完成。点按即可打开。</string>
     <string name="sign_in_idea_saved">你的想法已保存。登录后我们就开始构建。</string>
     <string name="app_deleted_change_not_made">此应用已被删除，因此未进行更改。</string>
+    <string name="change_failed_unchanged">我们未能完成该更改。你的项目保持不变，请重试。</string>
+    <string name="build_failed_try_again">我们暂时无法构建你的应用。请重试。</string>
 </resources>

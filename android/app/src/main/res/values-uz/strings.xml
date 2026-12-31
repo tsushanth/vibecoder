@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” yaratib boʻlindi. Ochish uchun bosing.</string>
     <string name="sign_in_idea_saved">Gʻoyangiz saqlandi. Kiring va biz uni yaratishni boshlaymiz.</string>
     <string name="app_deleted_change_not_made">Bu ilova oʻchirilgan, shuning uchun oʻzgarish kiritilmadi.</string>
+    <string name="change_failed_unchanged">Bu o‘zgarishni kirita olmadik. Loyihangiz o‘zgarmadi, shuning uchun qaytadan urinib ko‘ring.</string>
+    <string name="build_failed_try_again">Ilovangizni hozir yarata olmadik. Qaytadan urinib ko‘ring.</string>
 </resources>

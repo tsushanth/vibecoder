@@ -233,6 +233,7 @@ export function supabaseActiveCreatorsLoader(client, { timeoutMs = 3000, maxRows
             const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('count timed out')), Math.max(1, deadline - Date.now())); timer.unref?.(); });
             let r;
             try { r = await Promise.race([q, limit]); } finally { clearTimeout(timer); }
+            if (r?.error?.code === 'PGRST103') break; // past the last row (count is a multiple of 1000): no more rows
             if (r?.error) throw new Error(`count failed: ${r.error.code || r.error.message || 'error'}`);
             const rows = Array.isArray(r?.data) ? r.data : [];
             for (const row of rows) if (row?.user_id) users.add(row.user_id);

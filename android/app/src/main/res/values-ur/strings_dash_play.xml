@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">آپ کی سلائیڈز تیار ہیں</string>
+    <string name="slides_start_new">نئی پریزنٹیشن شروع کریں</string>
+
+    <string name="create_mode_dashboard">ڈیش بورڈ</string>
+    <string name="create_dash_hint">ڈیش بورڈ کیا دکھائے؟ مثال کے طور پر: مہینے اور علاقے کے لحاظ سے آمدنی۔</string>
+    <string name="dash_file_attach">اسپریڈشیٹ منسلک کریں</string>
+    <string name="dash_file_hint">CSV یا Excel (.xlsx)، زیادہ سے زیادہ 5 MB اور 50,000 قطاریں۔ قطاریں آپ کے ڈیش بورڈ کے ساتھ رکھی جاتی ہیں؛ AI کو صرف کالموں کے نام، چند نمونہ قطاریں اور کل میزان بھیجے جاتے ہیں۔</string>
+    <string name="dash_file_err_missing">براہ کرم پہلے اسپریڈشیٹ منسلک کریں۔</string>
+    <string name="dash_file_err_type">براہ کرم CSV یا Excel (.xlsx) فائل منسلک کریں۔</string>
+    <string name="dash_file_err_too_large">یہ فائل بہت بڑی ہے۔ براہ کرم 5 MB سے چھوٹی فائل منسلک کریں۔</string>
+    <string name="dash_file_err_unreadable">اسپریڈشیٹ پڑھی نہیں جا سکی۔ براہ کرم کوئی اور فائل آزمائیں۔</string>
+    <string name="dash_file_err_empty">کوئی قطار نہیں ملی۔ پہلی قطار میں کالموں کے نام ہونے چاہئیں۔</string>
+    <string name="dash_file_err_too_many_rows">اس فائل میں 50,000 سے زیادہ قطاریں ہیں۔ براہ کرم چھوٹی فائل منسلک کریں۔</string>
+    <string name="dash_file_err_too_many_columns">اس فائل میں 50 سے زیادہ کالم ہیں۔ براہ کرم کم کالموں والی فائل منسلک کریں۔</string>
+    <string name="dash_file_err_too_big">اس فائل میں دکھانے کے لیے بہت زیادہ ڈیٹا ہے۔ براہ کرم کم قطاروں یا کالموں والی فائل منسلک کریں۔</string>
+    <string name="dash_file_err_columns_changed">کوئی بھی چارٹ نئی فائل کے کالموں سے میل نہیں کھاتا۔ براہ کرم انہی کالم ناموں والی فائل منسلک کریں۔</string>
+    <string name="dash_open">ڈیش بورڈ کھولیں</string>
+    <string name="dash_replace">ڈیٹا تبدیل کریں</string>
+    <string name="dash_replaced">ڈیٹا %1$s سے اپ ڈیٹ ہو گیا۔ چارٹس اب نئی قطاریں استعمال کر رہے ہیں۔</string>
+    <string name="dash_err_build">ڈیش بورڈ نہیں بن سکا۔ براہ کرم دوبارہ کوشش کریں۔</string>
+    <string name="dash_err_change">ڈیش بورڈ پر تبدیلی لاگو نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔</string>
+    <string name="dash_err_not_dashboard">یہ پروجیکٹ ڈیش بورڈ نہیں ہے</string>
+    <string name="dash_err_save">نیا ڈیٹا محفوظ نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔</string>
+
+    <string name="play_button">Google Play کے لیے ڈاؤن لوڈ کریں</string>
+    <string name="play_intro">Google Play Console پر اپ لوڈ کرنے کے لیے ایپ بنڈل (.aab) حاصل کریں۔ ایپ بناتے وقت Play App Signing آن رکھیں۔</string>
+    <string name="play_package_label">پیکیج کا نام</string>
+    <string name="play_package_hint">Google Play پر آپ کی ایپ کی مستقل ID، جیسے com.yourname.appname۔ پہلے ڈاؤن لوڈ کے بعد آپ اسے تبدیل نہیں کر سکتے۔</string>
+    <string name="play_package_locked">پیکیج کا نام: %1$s</string>
+    <string name="play_first">پہلی ریلیز (ہم آپ کے لیے نئی اپ لوڈ کی بناتے ہیں)</string>
+    <string name="play_update">اپ ڈیٹ (اپنی اپ لوڈ کی منسلک کریں)</string>
+    <string name="play_first_hint">ڈاؤن لوڈ میں آپ کی اپ لوڈ کی اور اس کا پاس ورڈ شامل ہیں۔ انہیں محفوظ رکھیں: VibeBuild ان کی کاپی نہیں رکھتا، اور ہر اپ ڈیٹ کے لیے آپ کو ان کی ضرورت ہوگی۔</string>
+    <string name="play_key_label">اپ لوڈ کی (.jks)</string>
+    <string name="play_password_label">کی کا پاس ورڈ</string>
+    <string name="play_alias_label">کی کا عرف (alias)</string>
+    <string name="play_key_hint">آپ کی کی صرف اس ڈاؤن لوڈ کے لیے استعمال ہوتی ہے۔ اسے محفوظ نہیں کیا جاتا۔</string>
+    <string name="play_download">ڈاؤن لوڈ کریں</string>
+    <string name="play_building">بن رہا ہے... اس میں چند منٹ لگ سکتے ہیں۔</string>
+    <string name="play_cancel">منسوخ کریں</string>
+    <string name="play_done_first">ڈاؤن لوڈ ہو گیا۔ اسے ان زپ کریں، upload-key.jks اور README.txt میں موجود پاس ورڈ کسی محفوظ جگہ رکھیں، پھر app-release.aab کو Play Console پر اپ لوڈ کریں۔</string>
+    <string name="play_done_update">ڈاؤن لوڈ ہو گیا۔ app-release.aab کو نئی ریلیز کے طور پر Play Console پر اپ لوڈ کریں۔</string>
+    <string name="play_err_package_format">com.yourname.appname جیسا پیکیج نام استعمال کریں: چھوٹے حروف، ہندسے اور انڈر اسکور، نقطوں سے الگ کم از کم دو حصے۔</string>
+    <string name="play_err_package_reserved">com.vibebuild سے شروع ہونے والے پیکیج نام محفوظ ہیں۔ براہ کرم اپنا نام استعمال کریں، جیسے com.yourname.appname۔</string>
+    <string name="play_err_package_example">Google Play ایسے پیکیج نام قبول نہیں کرتا جو com.example سے شروع ہوں۔ براہ کرم اپنا نام استعمال کریں۔</string>
+    <string name="play_err_package_locked">اس ایپ کا Google Play کے لیے پہلے سے ایک پیکیج نام ہے۔ اسے تبدیل نہیں کیا جا سکتا۔</string>
+    <string name="play_err_key_invalid">اپ لوڈ کی یا اس کا پاس ورڈ درست نہیں ہے۔ .jks فائل، پاس ورڈ اور کی کا عرف چیک کریں۔</string>
+    <string name="play_err_key_type">براہ کرم اپنی اپ لوڈ کی فائل (.jks، .keystore یا .p12) منسلک کریں۔</string>
+    <string name="play_err_key_size">یہ فائل اپ لوڈ کی جیسی نہیں لگتی۔ براہ کرم اپنی .jks فائل منسلک کریں۔</string>
+    <string name="play_err_key_missing">براہ کرم اپنی اپ لوڈ کی منسلک کریں۔</string>
+    <string name="play_err_password_missing">براہ کرم کی کا پاس ورڈ درج کریں۔</string>
+    <string name="play_err_no_host">Google Play کے لیے ڈاؤن لوڈ کرنے سے پہلے ایپ کو ایک بار شائع کریں یا اس کا پیش منظر دیکھیں۔</string>
+    <string name="play_err_busy">ایک اور Android بلڈ چل رہا ہے۔ براہ کرم ایک منٹ بعد دوبارہ کوشش کریں۔</string>
+    <string name="play_err_failed">Google Play ڈاؤن لوڈ نہیں بن سکا۔ براہ کرم دوبارہ کوشش کریں۔</string>
+</resources>

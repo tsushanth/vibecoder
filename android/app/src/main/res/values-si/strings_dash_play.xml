@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">ඔබේ ස්ලයිඩ සූදානම්</string>
+    <string name="slides_start_new">නව ස්ලයිඩ ඉදිරිපත් කිරීමක් අරඹන්න</string>
+
+    <string name="create_mode_dashboard">උපකරණ පුවරුව</string>
+    <string name="create_dash_hint">උපකරණ පුවරුව පෙන්විය යුත්තේ කුමක්ද? උදාහරණයක් ලෙස: මාසය සහ කලාපය අනුව ආදායම.</string>
+    <string name="dash_file_attach">පැතුරුම්පතක් අමුණන්න</string>
+    <string name="dash_file_hint">CSV හෝ Excel (.xlsx), 5 MB සහ පේළි 50,000 දක්වා. පේළි ඔබේ උපකරණ පුවරුව සමඟ තබා ගනී; AI වෙත යවන්නේ තීරු නම්, නියැදි පේළි කිහිපයක් සහ එකතු පමණි.</string>
+    <string name="dash_file_err_missing">කරුණාකර පළමුව පැතුරුම්පතක් අමුණන්න.</string>
+    <string name="dash_file_err_type">කරුණාකර CSV හෝ Excel (.xlsx) ගොනුවක් අමුණන්න.</string>
+    <string name="dash_file_err_too_large">එම ගොනුව ඉතා විශාලයි. කරුණාකර 5 MB ට අඩු ගොනුවක් අමුණන්න.</string>
+    <string name="dash_file_err_unreadable">පැතුරුම්පත කියවිය නොහැකි විය. කරුණාකර වෙනත් ගොනුවක් උත්සාහ කරන්න.</string>
+    <string name="dash_file_err_empty">පේළි කිසිවක් හමු නොවීය. පළමු පේළියේ තීරු නම් තිබිය යුතුය.</string>
+    <string name="dash_file_err_too_many_rows">එම ගොනුවේ පේළි 50,000 කට වඩා ඇත. කරුණාකර කුඩා ගොනුවක් අමුණන්න.</string>
+    <string name="dash_file_err_too_many_columns">එම ගොනුවේ තීරු 50 කට වඩා ඇත. කරුණාකර අඩු තීරු ඇති ගොනුවක් අමුණන්න.</string>
+    <string name="dash_file_err_too_big">එම ගොනුවේ පෙන්විය හැකි ප්‍රමාණයට වඩා දත්ත ඇත. කරුණාකර අඩු පේළි හෝ තීරු අමුණන්න.</string>
+    <string name="dash_file_err_columns_changed">නව ගොනුවේ තීරුවලට කිසිදු ප්‍රස්තාරයක් නොගැළපේ. කරුණාකර එම තීරු නම් ඇති ගොනුවක් අමුණන්න.</string>
+    <string name="dash_open">උපකරණ පුවරුව විවෘත කරන්න</string>
+    <string name="dash_replace">දත්ත ප්‍රතිස්ථාපනය කරන්න</string>
+    <string name="dash_replaced">%1$s වෙතින් දත්ත යාවත්කාලීන කළා. ප්‍රස්තාර දැන් නව පේළි භාවිත කරයි.</string>
+    <string name="dash_err_build">උපකරණ පුවරුව සෑදිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="dash_err_change">උපකරණ පුවරුවට වෙනස යෙදිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="dash_err_not_dashboard">මෙම ව්‍යාපෘතිය උපකරණ පුවරුවක් නොවේ</string>
+    <string name="dash_err_save">නව දත්ත සුරැකිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+
+    <string name="play_button">Google Play සඳහා බාගන්න</string>
+    <string name="play_intro">Google Play Console වෙත උඩුගත කිරීමට යෙදුම් බණ්ඩලයක් (.aab) ලබා ගන්න. යෙදුම සාදන විට Play App Signing සක්‍රියව තබන්න.</string>
+    <string name="play_package_label">පැකේජ නම</string>
+    <string name="play_package_hint">Google Play හි ඔබේ යෙදුමේ ස්ථිර ID එක, උදා. com.yourname.appname. පළමු බාගැනීමෙන් පසු එය වෙනස් කළ නොහැක.</string>
+    <string name="play_package_locked">පැකේජ නම: %1$s</string>
+    <string name="play_first">පළමු නිකුතුව (අපි ඔබ වෙනුවෙන් නව උඩුගත යතුරක් සාදන්නෙමු)</string>
+    <string name="play_update">යාවත්කාලීනය (ඔබේ උඩුගත යතුර අමුණන්න)</string>
+    <string name="play_first_hint">බාගැනීමේ ඔබේ උඩුගත යතුර සහ එහි මුරපදය ඇතුළත් වේ. ඒවා ආරක්ෂිතව තබා ගන්න: VibeBuild පිටපතක් තබා නොගන්නා අතර, සෑම යාවත්කාලීනයකටම ඔබට ඒවා අවශ්‍ය වේ.</string>
+    <string name="play_key_label">උඩුගත යතුර (.jks)</string>
+    <string name="play_password_label">යතුරු මුරපදය</string>
+    <string name="play_alias_label">යතුරු අන්වර්ථ නාමය</string>
+    <string name="play_key_hint">ඔබේ යතුර භාවිත කරන්නේ මෙම බාගැනීමට පමණි. එය සුරැකෙන්නේ නැත.</string>
+    <string name="play_download">බාගන්න</string>
+    <string name="play_building">සාදමින්... මෙයට මිනිත්තු කිහිපයක් ගත විය හැක.</string>
+    <string name="play_cancel">අවලංගු කරන්න</string>
+    <string name="play_done_first">බාගත කළා. එය දිගහරින්න, upload-key.jks සහ README.txt හි ඇති මුරපදය ආරක්ෂිත තැනක තබන්න, ඉන්පසු app-release.aab Play Console වෙත උඩුගත කරන්න.</string>
+    <string name="play_done_update">බාගත කළා. app-release.aab නව නිකුතුවක් ලෙස Play Console වෙත උඩුගත කරන්න.</string>
+    <string name="play_err_package_format">com.yourname.appname වැනි පැකේජ නමක් භාවිත කරන්න: කුඩා අකුරු, ඉලක්කම් සහ යටි ඉරි, තිත් මගින් වෙන් කළ අවම වශයෙන් කොටස් දෙකක්.</string>
+    <string name="play_err_package_reserved">com.vibebuild වලින් ආරම්භ වන පැකේජ නම් වෙන් කර ඇත. කරුණාකර com.yourname.appname වැනි ඔබේම නමක් භාවිත කරන්න.</string>
+    <string name="play_err_package_example">Google Play com.example වලින් ආරම්භ වන පැකේජ නම් පිළිගන්නේ නැත. කරුණාකර ඔබේම නමක් භාවිත කරන්න.</string>
+    <string name="play_err_package_locked">මෙම යෙදුමට Google Play සඳහා දැනටමත් පැකේජ නමක් ඇත. එය වෙනස් කළ නොහැක.</string>
+    <string name="play_err_key_invalid">උඩුගත යතුර හෝ එහි මුරපදය නිවැරදි නැත. .jks ගොනුව, මුරපදය සහ යතුරු අන්වර්ථ නාමය පරීක්ෂා කරන්න.</string>
+    <string name="play_err_key_type">කරුණාකර ඔබේ උඩුගත යතුරු ගොනුව (.jks, .keystore හෝ .p12) අමුණන්න.</string>
+    <string name="play_err_key_size">එම ගොනුව උඩුගත යතුරක් ලෙස නොපෙනේ. කරුණාකර ඔබේ .jks ගොනුව අමුණන්න.</string>
+    <string name="play_err_key_missing">කරුණාකර ඔබේ උඩුගත යතුර අමුණන්න.</string>
+    <string name="play_err_password_missing">කරුණාකර යතුරු මුරපදය ඇතුළත් කරන්න.</string>
+    <string name="play_err_no_host">Google Play සඳහා බාගැනීමට පෙර යෙදුම එක් වරක් ප්‍රකාශනය කරන්න හෝ පෙරදසුන් කරන්න.</string>
+    <string name="play_err_busy">තවත් Android ගොඩනැගීමක් ක්‍රියාත්මක වෙමින් පවතී. කරුණාකර මිනිත්තුවකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="play_err_failed">Google Play බාගැනීම සෑදිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+</resources>

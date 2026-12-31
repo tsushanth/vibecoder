@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">ስላይዶችዎ ዝግጁ ናቸው</string>
+    <string name="slides_start_new">አዲስ የስላይድ ስብስብ ይጀምሩ</string>
+
+    <string name="create_mode_dashboard">ዳሽቦርድ</string>
+    <string name="create_dash_hint">ዳሽቦርዱ ምን ማሳየት አለበት? ለምሳሌ፦ ገቢ በወር እና በክልል።</string>
+    <string name="dash_file_attach">የተመን ሉህ ያያይዙ</string>
+    <string name="dash_file_hint">CSV ወይም Excel (.xlsx)፣ እስከ 5 MB እና 50,000 ረድፎች። ረድፎቹ ከዳሽቦርድዎ ጋር ይቀመጣሉ፤ ወደ AI የሚላኩት የአምድ ስሞች፣ ጥቂት የናሙና ረድፎች እና ድምሮች ብቻ ናቸው።</string>
+    <string name="dash_file_err_missing">እባክዎ መጀመሪያ የተመን ሉህ ያያይዙ።</string>
+    <string name="dash_file_err_type">እባክዎ CSV ወይም Excel (.xlsx) ፋይል ያያይዙ።</string>
+    <string name="dash_file_err_too_large">ያ ፋይል በጣም ትልቅ ነው። እባክዎ ከ5 MB ያነሰ ፋይል ያያይዙ።</string>
+    <string name="dash_file_err_unreadable">የተመን ሉሁ ሊነበብ አልቻለም። እባክዎ ሌላ ፋይል ይሞክሩ።</string>
+    <string name="dash_file_err_empty">ምንም ረድፍ አልተገኘም። የመጀመሪያው ረድፍ የአምድ ስሞችን መያዝ አለበት።</string>
+    <string name="dash_file_err_too_many_rows">ያ ፋይል ከ50,000 በላይ ረድፎች አሉት። እባክዎ ያነሰ ፋይል ያያይዙ።</string>
+    <string name="dash_file_err_too_many_columns">ያ ፋይል ከ50 በላይ አምዶች አሉት። እባክዎ ያነሱ አምዶች ያሉት ፋይል ያያይዙ።</string>
+    <string name="dash_file_err_too_big">ያ ፋይል ለማሳየት በጣም ብዙ ውሂብ ይዟል። እባክዎ ያነሱ ረድፎች ወይም አምዶች ያያይዙ።</string>
+    <string name="dash_file_err_columns_changed">ከገበታዎቹ አንዱም ከአዲሱ ፋይል አምዶች ጋር አይስማማም። እባክዎ ተመሳሳይ የአምድ ስሞች ያሉት ፋይል ያያይዙ።</string>
+    <string name="dash_open">ዳሽቦርድ ክፈት</string>
+    <string name="dash_replace">ውሂብ ተካ</string>
+    <string name="dash_replaced">ውሂቡ ከ%1$s ተዘምኗል። ገበታዎቹ አሁን አዲሶቹን ረድፎች ይጠቀማሉ።</string>
+    <string name="dash_err_build">ዳሽቦርዱ ሊሠራ አልቻለም። እባክዎ እንደገና ይሞክሩ።</string>
+    <string name="dash_err_change">ለውጡን በዳሽቦርዱ ላይ መተግበር አልተቻለም። እባክዎ እንደገና ይሞክሩ።</string>
+    <string name="dash_err_not_dashboard">ይህ ፕሮጀክት ዳሽቦርድ አይደለም</string>
+    <string name="dash_err_save">አዲሱን ውሂብ ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።</string>
+
+    <string name="play_button">ለGoogle Play አውርድ</string>
+    <string name="play_intro">ወደ Google Play Console የሚሰቀል የመተግበሪያ ጥቅል (.aab) ያግኙ። መተግበሪያውን ሲፈጥሩ Play App Signingን እንደበራ ይተዉት።</string>
+    <string name="play_package_label">የጥቅል ስም</string>
+    <string name="play_package_hint">በGoogle Play ላይ የመተግበሪያዎ ቋሚ መለያ፣ ለምሳሌ com.yourname.appname። ከመጀመሪያው ማውረድ በኋላ መቀየር አይችሉም።</string>
+    <string name="play_package_locked">የጥቅል ስም፦ %1$s</string>
+    <string name="play_first">የመጀመሪያ ልቀት (አዲስ የመስቀያ ቁልፍ እንሠራልዎታለን)</string>
+    <string name="play_update">ዝማኔ (የመስቀያ ቁልፍዎን ያያይዙ)</string>
+    <string name="play_first_hint">ማውረዱ የመስቀያ ቁልፍዎን እና የይለፍ ቃሉን ያካትታል። በደህና ያስቀምጧቸው፦ VibeBuild ቅጂ አያስቀምጥም፣ እና ለእያንዳንዱ ዝማኔ ያስፈልጓቸዋል።</string>
+    <string name="play_key_label">የመስቀያ ቁልፍ (.jks)</string>
+    <string name="play_password_label">የቁልፍ ይለፍ ቃል</string>
+    <string name="play_alias_label">የቁልፍ ተለዋጭ ስም</string>
+    <string name="play_key_hint">ቁልፍዎ ለዚህ ማውረድ ብቻ ጥቅም ላይ ይውላል። አይቀመጥም።</string>
+    <string name="play_download">አውርድ</string>
+    <string name="play_building">በመገንባት ላይ... ይህ ጥቂት ደቂቃዎች ሊወስድ ይችላል።</string>
+    <string name="play_cancel">ይቅር</string>
+    <string name="play_done_first">ወርዷል። ይፍቱት፣ upload-key.jks እና ከREADME.txt ያለውን የይለፍ ቃል ደህንነቱ በተጠበቀ ቦታ ያስቀምጡ፣ ከዚያ app-release.aab ወደ Play Console ይስቀሉ።</string>
+    <string name="play_done_update">ወርዷል። app-release.aab እንደ አዲስ ልቀት ወደ Play Console ይስቀሉ።</string>
+    <string name="play_err_package_format">እንደ com.yourname.appname ያለ የጥቅል ስም ይጠቀሙ፦ ትናንሽ ፊደሎች፣ አሃዞች እና የታች ሰረዞች፣ ቢያንስ በነጥብ የተለዩ ሁለት ክፍሎች።</string>
+    <string name="play_err_package_reserved">በcom.vibebuild የሚጀምሩ የጥቅል ስሞች የተያዙ ናቸው። እባክዎ የራስዎን ይጠቀሙ፣ ለምሳሌ com.yourname.appname።</string>
+    <string name="play_err_package_example">Google Play በcom.example የሚጀምሩ የጥቅል ስሞችን አይቀበልም። እባክዎ የራስዎን ይጠቀሙ።</string>
+    <string name="play_err_package_locked">ይህ መተግበሪያ ለGoogle Play የጥቅል ስም አለው። መቀየር አይቻልም።</string>
+    <string name="play_err_key_invalid">የመስቀያ ቁልፉ ወይም የይለፍ ቃሉ ትክክል አይደለም። የ.jks ፋይሉን፣ የይለፍ ቃሉን እና የቁልፍ ተለዋጭ ስሙን ያረጋግጡ።</string>
+    <string name="play_err_key_type">እባክዎ የመስቀያ ቁልፍ ፋይልዎን ያያይዙ (.jks፣ .keystore ወይም .p12)።</string>
+    <string name="play_err_key_size">ያ ፋይል የመስቀያ ቁልፍ አይመስልም። እባክዎ የ.jks ፋይልዎን ያያይዙ።</string>
+    <string name="play_err_key_missing">እባክዎ የመስቀያ ቁልፍዎን ያያይዙ።</string>
+    <string name="play_err_password_missing">እባክዎ የቁልፍ ይለፍ ቃሉን ያስገቡ።</string>
+    <string name="play_err_no_host">ለGoogle Play ከማውረድዎ በፊት መተግበሪያውን አንድ ጊዜ ያትሙ ወይም ቅድመ እይታ ያድርጉ።</string>
+    <string name="play_err_busy">ሌላ የAndroid ግንባታ በሂደት ላይ ነው። እባክዎ ከአንድ ደቂቃ በኋላ እንደገና ይሞክሩ።</string>
+    <string name="play_err_failed">የGoogle Play ማውረዱ ሊሠራ አልቻለም። እባክዎ እንደገና ይሞክሩ።</string>
+</resources>

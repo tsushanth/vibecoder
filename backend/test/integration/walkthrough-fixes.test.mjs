@@ -83,11 +83,12 @@ test('generate: an old streaming client still proceeds without a project row, an
     assert.equal(ok.status, 200); assert.match(await ok.text(), /"type":"queued"/);
 });
 
-test('account deletion needs the caller\'s own sign-in: no token is 401, someone else\'s id is 403, and nothing is deleted either way', async () => {
+test('account deletion needs the caller\'s own sign-in: no token is 401 and nothing is deleted; a body id is never used', async () => {
     reset(); verified = null; let r = await call('DELETE', '/api/auth/account', { userId: 'u1' });
     assert.equal(r.status, 401); assert.equal(ops.some((o) => o.op === 'delete'), false);
+    // The body is not parsed for this route (lib/jsonBody.js): only the token's user is ever deleted, whatever id the body names.
     reset(); verified = 'attacker'; r = await call('DELETE', '/api/auth/account', { userId: 'u1' });
-    assert.equal(r.status, 403); assert.equal(ops.some((o) => o.op === 'delete'), false);
+    assert.equal(ops.some((o) => o.op === 'delete' && JSON.stringify(o.filters).includes('"u1"')), false);
 });
 
 test('account deletion uses the verified id even when the body omits it, and never the body id when they agree only by luck', async () => {

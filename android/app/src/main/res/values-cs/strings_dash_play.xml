@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Vaše snímky jsou hotové</string>
+    <string name="slides_start_new">Začít novou prezentaci</string>
+
+    <string name="create_mode_dashboard">Přehled</string>
+    <string name="create_dash_hint">Co má přehled zobrazovat? Například: tržby podle měsíců a podle regionů.</string>
+    <string name="dash_file_attach">Připojit tabulku</string>
+    <string name="dash_file_hint">CSV nebo Excel (.xlsx), až 5 MB a 50 000 řádků. Řádky se ukládají s vaším přehledem; AI dostane jen názvy sloupců, několik ukázkových řádků a součty.</string>
+    <string name="dash_file_err_missing">Nejprve prosím připojte tabulku.</string>
+    <string name="dash_file_err_type">Připojte prosím soubor CSV nebo Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Soubor je příliš velký. Připojte prosím soubor menší než 5 MB.</string>
+    <string name="dash_file_err_unreadable">Tabulku se nepodařilo přečíst. Zkuste prosím jiný soubor.</string>
+    <string name="dash_file_err_empty">Nebyly nalezeny žádné řádky. První řádek má obsahovat názvy sloupců.</string>
+    <string name="dash_file_err_too_many_rows">Soubor má více než 50 000 řádků. Připojte prosím menší soubor.</string>
+    <string name="dash_file_err_too_many_columns">Soubor má více než 50 sloupců. Připojte prosím soubor s menším počtem sloupců.</string>
+    <string name="dash_file_err_too_big">Soubor obsahuje příliš mnoho dat na zobrazení. Připojte prosím méně řádků nebo sloupců.</string>
+    <string name="dash_file_err_columns_changed">Žádný z grafů neodpovídá sloupcům nového souboru. Připojte prosím soubor se stejnými názvy sloupců.</string>
+    <string name="dash_open">Otevřít přehled</string>
+    <string name="dash_replace">Nahradit data</string>
+    <string name="dash_replaced">Data byla aktualizována z %1$s. Grafy teď používají nové řádky.</string>
+    <string name="dash_err_build">Přehled se nepodařilo vytvořit. Zkuste to prosím znovu.</string>
+    <string name="dash_err_change">Změnu se nepodařilo použít na přehled. Zkuste to prosím znovu.</string>
+    <string name="dash_err_not_dashboard">Tento projekt není přehled</string>
+    <string name="dash_err_save">Nová data se nepodařilo uložit. Zkuste to prosím znovu.</string>
+
+    <string name="play_button">Stáhnout pro Google Play</string>
+    <string name="play_intro">Získejte balíček aplikace (.aab) k nahrání do Google Play Console. Při vytváření aplikace nechte Play App Signing zapnuté.</string>
+    <string name="play_package_label">Název balíčku</string>
+    <string name="play_package_hint">Trvalé ID vaší aplikace na Google Play, například com.yourname.appname. Po prvním stažení ho nelze změnit.</string>
+    <string name="play_package_locked">Název balíčku: %1$s</string>
+    <string name="play_first">První vydání (vytvoříme vám nový klíč pro nahrávání)</string>
+    <string name="play_update">Aktualizace (připojte svůj klíč pro nahrávání)</string>
+    <string name="play_first_hint">Stažený soubor obsahuje váš klíč pro nahrávání a jeho heslo. Uschovejte je na bezpečném místě: VibeBuild si kopii neuchovává a budete je potřebovat pro každou aktualizaci.</string>
+    <string name="play_key_label">Klíč pro nahrávání (.jks)</string>
+    <string name="play_password_label">Heslo klíče</string>
+    <string name="play_alias_label">Alias klíče</string>
+    <string name="play_key_hint">Váš klíč se použije jen pro toto stažení. Neukládá se.</string>
+    <string name="play_download">Stáhnout</string>
+    <string name="play_building">Sestavuje se... může to trvat několik minut.</string>
+    <string name="play_cancel">Zrušit</string>
+    <string name="play_done_first">Staženo. Rozbalte archiv, uložte upload-key.jks a heslo z README.txt na bezpečné místo a pak nahrajte app-release.aab do Play Console.</string>
+    <string name="play_done_update">Staženo. Nahrajte app-release.aab do Play Console jako nové vydání.</string>
+    <string name="play_err_package_format">Použijte název balíčku jako com.yourname.appname: malá písmena, číslice a podtržítka, alespoň dvě části oddělené tečkami.</string>
+    <string name="play_err_package_reserved">Názvy balíčků začínající com.vibebuild jsou vyhrazené. Použijte prosím vlastní, například com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play nepřijímá názvy balíčků začínající com.example. Použijte prosím vlastní.</string>
+    <string name="play_err_package_locked">Tato aplikace už má název balíčku pro Google Play. Nelze ho změnit.</string>
+    <string name="play_err_key_invalid">Klíč pro nahrávání nebo jeho heslo nejsou správné. Zkontrolujte soubor .jks, heslo a alias klíče.</string>
+    <string name="play_err_key_type">Připojte prosím soubor svého klíče pro nahrávání (.jks, .keystore nebo .p12).</string>
+    <string name="play_err_key_size">Tento soubor nevypadá jako klíč pro nahrávání. Připojte prosím svůj soubor .jks.</string>
+    <string name="play_err_key_missing">Připojte prosím svůj klíč pro nahrávání.</string>
+    <string name="play_err_password_missing">Zadejte prosím heslo klíče.</string>
+    <string name="play_err_no_host">Před stažením pro Google Play aplikaci jednou zveřejněte nebo zobrazte její náhled.</string>
+    <string name="play_err_busy">Probíhá jiné sestavení pro Android. Zkuste to prosím znovu za minutu.</string>
+    <string name="play_err_failed">Stažení pro Google Play se nepodařilo vytvořit. Zkuste to prosím znovu.</string>
+</resources>

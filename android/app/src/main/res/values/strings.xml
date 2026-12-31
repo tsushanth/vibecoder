@@ -711,4 +711,6 @@
     <string name="notif_ready_body">\"%1$s\" finished building. Tap to open it.</string>
     <string name="sign_in_idea_saved">Your idea is saved. Sign in and we\'ll start building it.</string>
     <string name="app_deleted_change_not_made">This app was deleted, so the change wasn\'t made.</string>
+    <string name="change_failed_unchanged">We couldn\'t make that change. Your project is unchanged, so please try again.</string>
+    <string name="build_failed_try_again">We couldn\'t build your app just now. Please try again.</string>
 </resources>

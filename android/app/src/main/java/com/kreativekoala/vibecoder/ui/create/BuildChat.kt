@@ -88,7 +88,9 @@ fun BuildChatThread(
     onPromptChange: (String) -> Unit = {},
     onSendPrompt: () -> Unit = {},
     /** An answer to an open question: (question id, option id or null, own words or null). */
-    onOpenAnswer: (String, String?, String?) -> Unit = { _, _, _ -> }
+    onOpenAnswer: (String, String?, String?) -> Unit = { _, _, _ -> },
+    /** A dashboard's data was replaced: the new bundle, for the preview. */
+    onDashReplaced: (String) -> Unit = {}
 ) {
     val scroll = rememberScrollState()
     val focus = remember { FocusRequester() }
@@ -107,6 +109,8 @@ fun BuildChatThread(
         onTweak(text, NextStep.VIA_CHIP) // the same path as the send button; the change box is left as it is
     }
     var nudge by remember(state.buildProjectId) { mutableStateOf(false) }
+    // a deck or a dashboard is not an app: no app nudge, no "not published yet" line, no change ideas written for apps
+    val notApp = state.chatSlides || state.chatDash
     var leaveAsked by remember(state.buildProjectId) { mutableStateOf(false) }
     var showLeave by remember { mutableStateOf(false) }
     // The name one-tap publish will use, chosen once per build so the link shown on the card and the "publish before you go?"
@@ -124,7 +128,7 @@ fun BuildChatThread(
     }
     LaunchedEffect(state.buildProjectId, stage, state.deployedUrl) {
         // the nudge says "Your app is built": not for a deck
-        if (stage == ChatStage.Ready && state.deployedUrl == null && !state.chatSlides) {
+        if (stage == ChatStage.Ready && state.deployedUrl == null && !notApp) {
             delay(NextStep.NUDGE_AFTER_MS)
             nudge = true
         }
@@ -136,7 +140,7 @@ fun BuildChatThread(
             text = {
                 Column {
                     // "Your app is not published yet": a deck gets the title and the link only
-                    if (!state.chatSlides) {
+                    if (!notApp) {
                         Text(stringResource(R.string.next_step_leave_body), color = TextSecondary)
                         Spacer(Modifier.height(10.dp))
                     }
@@ -263,8 +267,8 @@ fun BuildChatThread(
 
             if (stage == ChatStage.Ready) {
                 AssistantCard {
-                    // a deck is not an app: the neutral "Done" instead of "Your app is ready"
-                    Text(stringResource(if (state.chatSlides) R.string.build_stage_done else R.string.build_chat_ready_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    // a deck is not an app: "Your slides are ready"; a dashboard the neutral "Done" (instead of "Your app is ready")
+                    Text(stringResource(if (state.chatSlides) R.string.slides_ready else if (state.chatDash) R.string.build_stage_done else R.string.build_chat_ready_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(Modifier.height(4.dp))
                     val hasPreview = state.bundleDir != null || state.previewUrl != null
                     Text(
@@ -299,13 +303,29 @@ fun BuildChatThread(
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(stringResource(R.string.telegram_continue), color = VibePurple) }
                     Spacer(Modifier.height(6.dp))
-                    TextButton(onClick = { if (state.deployedUrl == null && !leaveAsked) { leaveAsked = true; showLeave = true } else onNewApp() }) { Text(stringResource(if (state.chatSlides) R.string.tab_create else R.string.build_chat_start_new), color = TextSecondary) }
+                    TextButton(onClick = { if (state.deployedUrl == null && !leaveAsked) { leaveAsked = true; showLeave = true } else onNewApp() }) { Text(stringResource(if (state.chatSlides) R.string.slides_start_new else if (state.chatDash) R.string.tab_create else R.string.build_chat_start_new), color = TextSecondary) }
                 }
 
                 // A deck: Present and the PowerPoint / PDF files (the section draws nothing unless the server says it is a deck)
                 if (state.chatSlides) {
                     (state.savedProjectId ?: state.buildProjectId)?.let { id ->
                         com.kreativekoala.vibecoder.ui.apps.slides.SlidesSection(projectId = id, projectTitle = null, onPresent = onOpenPreview)
+                    }
+                }
+
+                // A dashboard: Open dashboard (the live page once published, else the preview) and Replace data
+                if (state.chatDash) {
+                    state.savedProjectId?.let { id ->
+                        val ctx = androidx.compose.ui.platform.LocalContext.current
+                        com.kreativekoala.vibecoder.ui.apps.dash.DashSection(
+                            projectId = id,
+                            known = true,
+                            onOpen = {
+                                val live = state.deployedUrl
+                                if (live != null) com.kreativekoala.vibecoder.util.TapFeedback.openUrl(ctx, live, "dash_open") else onOpenPreview()
+                            },
+                            onReplaced = onDashReplaced
+                        )
                     }
                 }
 
@@ -341,7 +361,7 @@ fun BuildChatThread(
                     onSecurityFix = if (state.isTweaking) null else { words -> onTweak(words, com.kreativekoala.vibecoder.ui.publish.PublishSafety.VIA_SECURITY_FIX) },
                     // a deck gets no change ideas: the static ones and the server's are written for apps ("Add a clear button and a dark mode").
                     // An empty set hides the whole "Tweak it" part; the change box below stays.
-                    chips = if (state.chatSlides) NextStepChipsSpec(eventKey = "$chipsProject:build", items = emptyList(), enabled = false, onTap = { _, _, _ -> })
+                    chips = if (notApp) NextStepChipsSpec(eventKey = "$chipsProject:build", items = emptyList(), enabled = false, onTap = { _, _, _ -> })
                     else if (state.buildNextSteps.isEmpty()) null else {
                         val key = "$chipsProject:build"
                         NextStepChipsSpec(
@@ -392,7 +412,7 @@ fun BuildChatThread(
                             BuildNotesView(it, isChange = true)
                         }
                         val chipKey = "$chipsProject:turn$i:${turn.sentAtMs}"
-                        if (!state.chatSlides && turn.done == true && i == state.tweakTurns.lastIndex && turn.nextSteps.isNotEmpty() && chipKey !in usedChips) {
+                        if (!notApp && turn.done == true && i == state.tweakTurns.lastIndex && turn.nextSteps.isNotEmpty() && chipKey !in usedChips) {
                             Spacer(Modifier.height(12.dp))
                             NextStepChips(
                                 eventKey = chipKey,

@@ -647,4 +647,6 @@
     <string name="notif_ready_body">«%1$s» s\'ha acabat de compilar. Toca per obrir-lo.</string>
     <string name="sign_in_idea_saved">La teva idea s\'ha desat. Inicia la sessió i començarem a crear-la.</string>
     <string name="app_deleted_change_not_made">Aquesta app s\'ha suprimit, així que el canvi no s\'ha fet.</string>
+    <string name="change_failed_unchanged">No hem pogut fer aquest canvi. El teu projecte no s\'ha modificat, així que torna-ho a provar.</string>
+    <string name="build_failed_try_again">Ara mateix no hem pogut crear la teva app. Torna-ho a provar.</string>
 </resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Ваши слајдови су спремни</string>
+    <string name="slides_start_new">Започни нову презентацију</string>
+
+    <string name="create_mode_dashboard">Контролна табла</string>
+    <string name="create_dash_hint">Шта контролна табла треба да приказује? На пример: приход по месецима и регионима.</string>
+    <string name="dash_file_attach">Приложи табелу</string>
+    <string name="dash_file_hint">CSV или Excel (.xlsx), до 5 MB и 50.000 редова. Редови се чувају уз вашу контролну таблу; AI-ју се шаљу само називи колона, неколико примера редова и збирови.</string>
+    <string name="dash_file_err_missing">Прво приложите табелу.</string>
+    <string name="dash_file_err_type">Приложите CSV или Excel (.xlsx) датотеку.</string>
+    <string name="dash_file_err_too_large">Датотека је превелика. Приложите датотеку мању од 5 MB.</string>
+    <string name="dash_file_err_unreadable">Табела није могла да се прочита. Покушајте са другом датотеком.</string>
+    <string name="dash_file_err_empty">Нису пронађени редови. Први ред треба да садржи називе колона.</string>
+    <string name="dash_file_err_too_many_rows">Датотека има више од 50.000 редова. Приложите мању датотеку.</string>
+    <string name="dash_file_err_too_many_columns">Датотека има више од 50 колона. Приложите датотеку са мање колона.</string>
+    <string name="dash_file_err_too_big">Датотека садржи превише података за приказ. Приложите мање редова или колона.</string>
+    <string name="dash_file_err_columns_changed">Ниједан графикон не одговара колонама нове датотеке. Приложите датотеку са истим називима колона.</string>
+    <string name="dash_open">Отвори контролну таблу</string>
+    <string name="dash_replace">Замени податке</string>
+    <string name="dash_replaced">Подаци су ажурирани из %1$s. Графикони сада користе нове редове.</string>
+    <string name="dash_err_build">Контролна табла није могла да се направи. Покушајте поново.</string>
+    <string name="dash_err_change">Промена на контролној табли није могла да се примени. Покушајте поново.</string>
+    <string name="dash_err_not_dashboard">Овај пројекат није контролна табла</string>
+    <string name="dash_err_save">Нови подаци нису могли да се сачувају. Покушајте поново.</string>
+
+    <string name="play_button">Преузми за Google Play</string>
+    <string name="play_intro">Добијте пакет апликације (.aab) за отпремање у Google Play Console. Оставите Play App Signing укључен када правите апликацију.</string>
+    <string name="play_package_label">Назив пакета</string>
+    <string name="play_package_hint">Трајни ID ваше апликације на Google Play-у, на пример com.yourname.appname. Не можете га променити после првог преузимања.</string>
+    <string name="play_package_locked">Назив пакета: %1$s</string>
+    <string name="play_first">Прво издање (правимо вам нови кључ за отпремање)</string>
+    <string name="play_update">Ажурирање (приложите свој кључ за отпремање)</string>
+    <string name="play_first_hint">Преузимање садржи ваш кључ за отпремање и његову лозинку. Чувајте их на сигурном: VibeBuild не чува копију, а потребни су вам за свако ажурирање.</string>
+    <string name="play_key_label">Кључ за отпремање (.jks)</string>
+    <string name="play_password_label">Лозинка кључа</string>
+    <string name="play_alias_label">Алијас кључа</string>
+    <string name="play_key_hint">Ваш кључ се користи само за ово преузимање. Не чува се.</string>
+    <string name="play_download">Преузми</string>
+    <string name="play_building">Прављење... ово може потрајати неколико минута.</string>
+    <string name="play_cancel">Откажи</string>
+    <string name="play_done_first">Преузето. Распакујте датотеку, сачувајте upload-key.jks и лозинку из README.txt на сигурно место, а затим отпремите app-release.aab у Play Console.</string>
+    <string name="play_done_update">Преузето. Отпремите app-release.aab у Play Console као ново издање.</string>
+    <string name="play_err_package_format">Користите назив пакета као com.yourname.appname: мала слова, цифре и доње црте, најмање два дела одвојена тачкама.</string>
+    <string name="play_err_package_reserved">Називи пакета који почињу са com.vibebuild су резервисани. Користите свој, на пример com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play не прихвата називе пакета који почињу са com.example. Користите свој.</string>
+    <string name="play_err_package_locked">Ова апликација већ има назив пакета за Google Play. Не може да се промени.</string>
+    <string name="play_err_key_invalid">Кључ за отпремање или његова лозинка нису исправни. Проверите .jks датотеку, лозинку и алијас кључа.</string>
+    <string name="play_err_key_type">Приложите датотеку кључа за отпремање (.jks, .keystore или .p12).</string>
+    <string name="play_err_key_size">Ова датотека не изгледа као кључ за отпремање. Приложите своју .jks датотеку.</string>
+    <string name="play_err_key_missing">Приложите свој кључ за отпремање.</string>
+    <string name="play_err_password_missing">Унесите лозинку кључа.</string>
+    <string name="play_err_no_host">Објавите апликацију или је прегледајте бар једном пре преузимања за Google Play.</string>
+    <string name="play_err_busy">Већ се извршава друго Android прављење. Покушајте поново за минут.</string>
+    <string name="play_err_failed">Преузимање за Google Play није могло да се направи. Покушајте поново.</string>
+</resources>

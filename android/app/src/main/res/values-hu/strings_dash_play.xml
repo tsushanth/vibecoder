@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">A diák elkészültek</string>
+    <string name="slides_start_new">Új bemutató indítása</string>
+
+    <string name="create_mode_dashboard">Irányítópult</string>
+    <string name="create_dash_hint">Mit mutasson az irányítópult? Például: bevétel havonta és régiónként.</string>
+    <string name="dash_file_attach">Táblázat csatolása</string>
+    <string name="dash_file_hint">CSV vagy Excel (.xlsx), legfeljebb 5 MB és 50 000 sor. A sorokat az irányítópulttal együtt tároljuk; az MI csak az oszlopneveket, néhány mintasort és az összesítéseket kapja meg.</string>
+    <string name="dash_file_err_missing">Kérjük, először csatoljon egy táblázatot.</string>
+    <string name="dash_file_err_type">Kérjük, csatoljon egy CSV- vagy Excel- (.xlsx) fájlt.</string>
+    <string name="dash_file_err_too_large">Ez a fájl túl nagy. Kérjük, csatoljon 5 MB-nál kisebbet.</string>
+    <string name="dash_file_err_unreadable">A táblázatot nem sikerült beolvasni. Kérjük, próbáljon meg egy másik fájlt.</string>
+    <string name="dash_file_err_empty">Nem található egyetlen sor sem. Az első sornak az oszlopneveket kell tartalmaznia.</string>
+    <string name="dash_file_err_too_many_rows">Ebben a fájlban több mint 50 000 sor van. Kérjük, csatoljon kisebbet.</string>
+    <string name="dash_file_err_too_many_columns">Ebben a fájlban több mint 50 oszlop van. Kérjük, csatoljon kevesebb oszlopot tartalmazó fájlt.</string>
+    <string name="dash_file_err_too_big">Ez a fájl túl sok adatot tartalmaz a megjelenítéshez. Kérjük, csatoljon kevesebb sort vagy oszlopot.</string>
+    <string name="dash_file_err_columns_changed">Egyik diagram sem illeszkedik az új fájl oszlopaihoz. Kérjük, csatoljon ugyanazokkal az oszlopnevekkel rendelkező fájlt.</string>
+    <string name="dash_open">Irányítópult megnyitása</string>
+    <string name="dash_replace">Adatok cseréje</string>
+    <string name="dash_replaced">Az adatok frissítve innen: %1$s. A diagramok most az új sorokat használják.</string>
+    <string name="dash_err_build">Az irányítópultot nem sikerült elkészíteni. Kérjük, próbálja újra.</string>
+    <string name="dash_err_change">A módosítást nem sikerült alkalmazni az irányítópulton. Kérjük, próbálja újra.</string>
+    <string name="dash_err_not_dashboard">Ez a projekt nem irányítópult</string>
+    <string name="dash_err_save">Az új adatokat nem sikerült menteni. Kérjük, próbálja újra.</string>
+
+    <string name="play_button">Letöltés a Google Playhez</string>
+    <string name="play_intro">Szerezzen egy alkalmazáscsomagot (.aab), amelyet feltölthet a Google Play Console-ba. Az alkalmazás létrehozásakor hagyja bekapcsolva a Play App Signing funkciót.</string>
+    <string name="play_package_label">Csomagnév</string>
+    <string name="play_package_hint">Az alkalmazás állandó azonosítója a Google Playen, például com.yourname.appname. Az első letöltés után nem módosítható.</string>
+    <string name="play_package_locked">Csomagnév: %1$s</string>
+    <string name="play_first">Első kiadás (új feltöltési kulcsot készítünk Önnek)</string>
+    <string name="play_update">Frissítés (csatolja a feltöltési kulcsát)</string>
+    <string name="play_first_hint">A letöltés tartalmazza a feltöltési kulcsát és annak jelszavát. Őrizze meg őket biztonságos helyen: a VibeBuild nem tárol róluk másolatot, és minden frissítéshez szüksége lesz rájuk.</string>
+    <string name="play_key_label">Feltöltési kulcs (.jks)</string>
+    <string name="play_password_label">Kulcs jelszava</string>
+    <string name="play_alias_label">Kulcs aliasa</string>
+    <string name="play_key_hint">A kulcsát csak ehhez a letöltéshez használjuk. Nem mentjük el.</string>
+    <string name="play_download">Letöltés</string>
+    <string name="play_building">Készítés... ez néhány percig tarthat.</string>
+    <string name="play_cancel">Mégse</string>
+    <string name="play_done_first">Letöltve. Csomagolja ki, tárolja biztonságos helyen az upload-key.jks fájlt és a README.txt fájlban lévő jelszót, majd töltse fel az app-release.aab fájlt a Play Console-ba.</string>
+    <string name="play_done_update">Letöltve. Töltse fel az app-release.aab fájlt a Play Console-ba új kiadásként.</string>
+    <string name="play_err_package_format">Használjon olyan csomagnevet, mint a com.yourname.appname: kisbetűk, számjegyek és aláhúzásjelek, legalább két, ponttal elválasztott rész.</string>
+    <string name="play_err_package_reserved">A com.vibebuild előtaggal kezdődő csomagnevek foglaltak. Kérjük, használja a sajátját, például com.yourname.appname.</string>
+    <string name="play_err_package_example">A Google Play nem fogadja el a com.example előtaggal kezdődő csomagneveket. Kérjük, használja a sajátját.</string>
+    <string name="play_err_package_locked">Ennek az alkalmazásnak már van csomagneve a Google Playhez. Nem módosítható.</string>
+    <string name="play_err_key_invalid">A feltöltési kulcs vagy a jelszava nem megfelelő. Ellenőrizze a .jks fájlt, a jelszót és a kulcs aliasát.</string>
+    <string name="play_err_key_type">Kérjük, csatolja a feltöltési kulcs fájlját (.jks, .keystore vagy .p12).</string>
+    <string name="play_err_key_size">Ez a fájl nem tűnik feltöltési kulcsnak. Kérjük, csatolja a .jks fájlját.</string>
+    <string name="play_err_key_missing">Kérjük, csatolja a feltöltési kulcsát.</string>
+    <string name="play_err_password_missing">Kérjük, adja meg a kulcs jelszavát.</string>
+    <string name="play_err_no_host">A Google Playhez való letöltés előtt tegye közzé vagy tekintse meg előnézetben egyszer az alkalmazást.</string>
+    <string name="play_err_busy">Egy másik Android-build fut. Kérjük, próbálja újra egy perc múlva.</string>
+    <string name="play_err_failed">A Google Play-letöltést nem sikerült elkészíteni. Kérjük, próbálja újra.</string>
+</resources>

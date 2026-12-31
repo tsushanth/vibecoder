@@ -27,6 +27,7 @@ async function all(table, columns, narrow = (q) => q) {
     const key = columns.split(',')[0].trim();
     for (let page = 0; page < 200; page++) {
         const { data, error } = await narrow(supabase.from(table).select(columns)).order(key).range(page * 1000, page * 1000 + 999);
+        if (error?.code === 'PGRST103') return rows; // past the last row (count is a multiple of 1000): no more rows
         if (error) throw new Error(`could not read ${table}: ${error.code || 'unknown'}`);
         rows.push(...data);
         if (data.length < 1000) return rows;

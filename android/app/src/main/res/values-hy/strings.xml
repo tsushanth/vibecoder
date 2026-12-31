@@ -647,4 +647,6 @@
     <string name="notif_ready_body">«%1$s»-ի կառուցումն ավարտվեց։ Հպեք՝ բացելու համար։</string>
     <string name="sign_in_idea_saved">Ձեր գաղափարը պահպանված է։ Մուտք գործեք, և մենք կսկսենք այն ստեղծել։</string>
     <string name="app_deleted_change_not_made">Այս հավելվածը ջնջվել է, ուստի փոփոխությունը չի կատարվել։</string>
+    <string name="change_failed_unchanged">Մեզ չհաջողվեց կատարել այդ փոփոխությունը։ Ձեր նախագիծը չի փոխվել, ուստի խնդրում ենք նորից փորձել։</string>
+    <string name="build_failed_try_again">Մեզ չհաջողվեց հիմա ստեղծել ձեր հավելվածը։ Խնդրում ենք նորից փորձել։</string>
 </resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">உங்கள் ஸ்லைடுகள் தயார்</string>
+    <string name="slides_start_new">புதிய டெக்கைத் தொடங்கு</string>
+
+    <string name="create_mode_dashboard">டாஷ்போர்டு</string>
+    <string name="create_dash_hint">டாஷ்போர்டு எதைக் காட்ட வேண்டும்? உதாரணமாக: மாதவாரியாகவும் பகுதிவாரியாகவும் வருவாய்.</string>
+    <string name="dash_file_attach">விரிதாளை இணை</string>
+    <string name="dash_file_hint">CSV அல்லது Excel (.xlsx), 5 MB மற்றும் 50,000 வரிசைகள் வரை. வரிசைகள் உங்கள் டாஷ்போர்டுடன் வைக்கப்படும்; நெடுவரிசைப் பெயர்கள், சில மாதிரி வரிசைகள் மற்றும் மொத்தங்கள் மட்டுமே AI-க்கு அனுப்பப்படும்.</string>
+    <string name="dash_file_err_missing">முதலில் ஒரு விரிதாளை இணைக்கவும்.</string>
+    <string name="dash_file_err_type">CSV அல்லது Excel (.xlsx) கோப்பை இணைக்கவும்.</string>
+    <string name="dash_file_err_too_large">அந்தக் கோப்பு மிகப் பெரியது. 5 MB-க்குக் குறைவான ஒன்றை இணைக்கவும்.</string>
+    <string name="dash_file_err_unreadable">விரிதாளைப் படிக்க முடியவில்லை. வேறொரு கோப்பை முயலவும்.</string>
+    <string name="dash_file_err_empty">வரிசைகள் எதுவும் கிடைக்கவில்லை. முதல் வரிசையில் நெடுவரிசைப் பெயர்கள் இருக்க வேண்டும்.</string>
+    <string name="dash_file_err_too_many_rows">அந்தக் கோப்பில் 50,000-க்கும் அதிகமான வரிசைகள் உள்ளன. சிறிய கோப்பை இணைக்கவும்.</string>
+    <string name="dash_file_err_too_many_columns">அந்தக் கோப்பில் 50-க்கும் அதிகமான நெடுவரிசைகள் உள்ளன. குறைவான நெடுவரிசைகள் உள்ள கோப்பை இணைக்கவும்.</string>
+    <string name="dash_file_err_too_big">காட்ட முடியாத அளவுக்கு அந்தக் கோப்பில் தரவு அதிகம். குறைவான வரிசைகள் அல்லது நெடுவரிசைகளை இணைக்கவும்.</string>
+    <string name="dash_file_err_columns_changed">புதிய கோப்பின் நெடுவரிசைகளுக்கு எந்த விளக்கப்படமும் பொருந்தவில்லை. அதே நெடுவரிசைப் பெயர்கள் உள்ள கோப்பை இணைக்கவும்.</string>
+    <string name="dash_open">டாஷ்போர்டைத் திற</string>
+    <string name="dash_replace">தரவை மாற்று</string>
+    <string name="dash_replaced">%1$s இலிருந்து தரவு புதுப்பிக்கப்பட்டது. விளக்கப்படங்கள் இப்போது புதிய வரிசைகளைப் பயன்படுத்துகின்றன.</string>
+    <string name="dash_err_build">டாஷ்போர்டை உருவாக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="dash_err_change">டாஷ்போர்டில் மாற்றத்தைச் செய்ய முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="dash_err_not_dashboard">இந்தத் திட்டம் டாஷ்போர்டு அல்ல</string>
+    <string name="dash_err_save">புதிய தரவைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+
+    <string name="play_button">Google Play-க்காகப் பதிவிறக்கு</string>
+    <string name="play_intro">Google Play Console-இல் பதிவேற்ற ஒரு ஆப் பண்டலை (.aab) பெறுங்கள். ஆப்ஸை உருவாக்கும்போது Play App Signing-ஐ இயக்கத்திலேயே வைத்திருங்கள்.</string>
+    <string name="play_package_label">பேக்கேஜ் பெயர்</string>
+    <string name="play_package_hint">Google Play-இல் உங்கள் ஆப்ஸின் நிரந்தர ID, எ.கா. com.yourname.appname. முதல் பதிவிறக்கத்திற்குப் பிறகு இதை மாற்ற முடியாது.</string>
+    <string name="play_package_locked">பேக்கேஜ் பெயர்: %1$s</string>
+    <string name="play_first">முதல் வெளியீடு (உங்களுக்காகப் புதிய பதிவேற்ற விசையை உருவாக்குவோம்)</string>
+    <string name="play_update">புதுப்பிப்பு (உங்கள் பதிவேற்ற விசையை இணைக்கவும்)</string>
+    <string name="play_first_hint">பதிவிறக்கத்தில் உங்கள் பதிவேற்ற விசையும் அதன் கடவுச்சொல்லும் உள்ளன. அவற்றைப் பாதுகாப்பாக வையுங்கள்: VibeBuild நகல் எதையும் வைத்திருக்காது, ஒவ்வொரு புதுப்பிப்புக்கும் அவை தேவை.</string>
+    <string name="play_key_label">பதிவேற்ற விசை (.jks)</string>
+    <string name="play_password_label">விசைக் கடவுச்சொல்</string>
+    <string name="play_alias_label">விசை மாற்றுப்பெயர்</string>
+    <string name="play_key_hint">உங்கள் விசை இந்தப் பதிவிறக்கத்திற்கு மட்டுமே பயன்படுத்தப்படும். அது சேமிக்கப்படாது.</string>
+    <string name="play_download">பதிவிறக்கு</string>
+    <string name="play_building">உருவாக்குகிறது... இதற்குச் சில நிமிடங்கள் ஆகலாம்.</string>
+    <string name="play_cancel">ரத்து செய்</string>
+    <string name="play_done_first">பதிவிறக்கப்பட்டது. அதை அன்ஜிப் செய்து, upload-key.jks-ஐயும் README.txt-இல் உள்ள கடவுச்சொல்லையும் பாதுகாப்பான இடத்தில் சேமித்து, பிறகு app-release.aab-ஐ Play Console-இல் பதிவேற்றவும்.</string>
+    <string name="play_done_update">பதிவிறக்கப்பட்டது. app-release.aab-ஐப் புதிய வெளியீடாக Play Console-இல் பதிவேற்றவும்.</string>
+    <string name="play_err_package_format">com.yourname.appname போன்ற பேக்கேஜ் பெயரைப் பயன்படுத்தவும்: சிறிய எழுத்துகள், எண்கள் மற்றும் அடிக்கோடுகள், புள்ளிகளால் பிரிக்கப்பட்ட குறைந்தது இரண்டு பகுதிகள்.</string>
+    <string name="play_err_package_reserved">com.vibebuild எனத் தொடங்கும் பேக்கேஜ் பெயர்கள் ஒதுக்கப்பட்டவை. com.yourname.appname போன்ற உங்கள் சொந்தப் பெயரைப் பயன்படுத்தவும்.</string>
+    <string name="play_err_package_example">com.example எனத் தொடங்கும் பேக்கேஜ் பெயர்களை Google Play ஏற்காது. உங்கள் சொந்தப் பெயரைப் பயன்படுத்தவும்.</string>
+    <string name="play_err_package_locked">இந்த ஆப்ஸுக்கு ஏற்கெனவே Google Play-க்கான பேக்கேஜ் பெயர் உள்ளது. அதை மாற்ற முடியாது.</string>
+    <string name="play_err_key_invalid">பதிவேற்ற விசை அல்லது அதன் கடவுச்சொல் சரியில்லை. .jks கோப்பு, கடவுச்சொல் மற்றும் விசை மாற்றுப்பெயரைச் சரிபார்க்கவும்.</string>
+    <string name="play_err_key_type">உங்கள் பதிவேற்ற விசைக் கோப்பை (.jks, .keystore அல்லது .p12) இணைக்கவும்.</string>
+    <string name="play_err_key_size">அந்தக் கோப்பு பதிவேற்ற விசை போலத் தெரியவில்லை. உங்கள் .jks கோப்பை இணைக்கவும்.</string>
+    <string name="play_err_key_missing">உங்கள் பதிவேற்ற விசையை இணைக்கவும்.</string>
+    <string name="play_err_password_missing">விசைக் கடவுச்சொல்லை உள்ளிடவும்.</string>
+    <string name="play_err_no_host">Google Play-க்காகப் பதிவிறக்கும் முன் ஆப்ஸை ஒருமுறை வெளியிடவும் அல்லது முன்னோட்டம் பார்க்கவும்.</string>
+    <string name="play_err_busy">வேறொரு Android பில்ட் இயங்கிக்கொண்டிருக்கிறது. ஒரு நிமிடம் கழித்து மீண்டும் முயலவும்.</string>
+    <string name="play_err_failed">Google Play பதிவிறக்கத்தை உருவாக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+</resources>

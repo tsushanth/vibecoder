@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” បានបង្កើតរួចរាល់។ ចុចដើម្បីបើក។</string>
     <string name="sign_in_idea_saved">គំនិតរបស់អ្នកត្រូវបានរក្សាទុក។ ចូលគណនី ហើយយើងនឹងចាប់ផ្តើមបង្កើតវា។</string>
     <string name="app_deleted_change_not_made">កម្មវិធីនេះត្រូវបានលុប ដូច្នេះការផ្លាស់ប្ដូរមិនត្រូវបានធ្វើទេ។</string>
+    <string name="change_failed_unchanged">យើងមិនអាចធ្វើការផ្លាស់ប្ដូរនោះបានទេ។ គម្រោងរបស់អ្នកមិនបានផ្លាស់ប្ដូរទេ ដូច្នេះសូមព្យាយាមម្ដងទៀត។</string>
+    <string name="build_failed_try_again">យើងមិនអាចបង្កើតកម្មវិធីរបស់អ្នកបានទេនៅពេលនេះ។ សូមព្យាយាមម្ដងទៀត។</string>
 </resources>

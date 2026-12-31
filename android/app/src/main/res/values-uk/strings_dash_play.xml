@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Ваші слайди готові</string>
+    <string name="slides_start_new">Почати нову презентацію</string>
+
+    <string name="create_mode_dashboard">Панель</string>
+    <string name="create_dash_hint">Що має показувати панель? Наприклад: дохід за місяцями та регіонами.</string>
+    <string name="dash_file_attach">Додати таблицю</string>
+    <string name="dash_file_hint">CSV або Excel (.xlsx), до 5 МБ і 50 000 рядків. Рядки зберігаються з вашою панеллю; ШІ отримує лише назви стовпців, кілька зразкових рядків і підсумки.</string>
+    <string name="dash_file_err_missing">Спершу додайте таблицю.</string>
+    <string name="dash_file_err_type">Додайте файл CSV або Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Цей файл завеликий. Додайте файл, менший за 5 МБ.</string>
+    <string name="dash_file_err_unreadable">Не вдалося прочитати таблицю. Спробуйте інший файл.</string>
+    <string name="dash_file_err_empty">Рядків не знайдено. Перший рядок має містити назви стовпців.</string>
+    <string name="dash_file_err_too_many_rows">У цьому файлі понад 50 000 рядків. Додайте менший файл.</string>
+    <string name="dash_file_err_too_many_columns">У цьому файлі понад 50 стовпців. Додайте файл із меншою кількістю стовпців.</string>
+    <string name="dash_file_err_too_big">У цьому файлі забагато даних для показу. Додайте файл із меншою кількістю рядків або стовпців.</string>
+    <string name="dash_file_err_columns_changed">Жодна діаграма не підходить до стовпців нового файлу. Додайте файл із тими самими назвами стовпців.</string>
+    <string name="dash_open">Відкрити панель</string>
+    <string name="dash_replace">Замінити дані</string>
+    <string name="dash_replaced">Дані оновлено з %1$s. Тепер діаграми використовують нові рядки.</string>
+    <string name="dash_err_build">Не вдалося створити панель. Спробуйте ще раз.</string>
+    <string name="dash_err_change">Не вдалося внести зміну в панель. Спробуйте ще раз.</string>
+    <string name="dash_err_not_dashboard">Цей проєкт не є панеллю</string>
+    <string name="dash_err_save">Не вдалося зберегти нові дані. Спробуйте ще раз.</string>
+
+    <string name="play_button">Завантажити для Google Play</string>
+    <string name="play_intro">Отримайте пакет застосунку (.aab) для завантаження в Google Play Console. Під час створення застосунку залиште Play App Signing увімкненим.</string>
+    <string name="play_package_label">Назва пакета</string>
+    <string name="play_package_hint">Постійний ID вашого застосунку в Google Play, наприклад com.yourname.appname. Після першого завантаження його не можна змінити.</string>
+    <string name="play_package_locked">Назва пакета: %1$s</string>
+    <string name="play_first">Перший випуск (ми створимо для вас новий ключ завантаження)</string>
+    <string name="play_update">Оновлення (додайте свій ключ завантаження)</string>
+    <string name="play_first_hint">Завантаження містить ваш ключ завантаження та його пароль. Зберігайте їх у безпеці: VibeBuild не зберігає копії, а вони потрібні для кожного оновлення.</string>
+    <string name="play_key_label">Ключ завантаження (.jks)</string>
+    <string name="play_password_label">Пароль ключа</string>
+    <string name="play_alias_label">Псевдонім ключа</string>
+    <string name="play_key_hint">Ваш ключ використовується лише для цього завантаження. Він не зберігається.</string>
+    <string name="play_download">Завантажити</string>
+    <string name="play_building">Збирання... це може тривати кілька хвилин.</string>
+    <string name="play_cancel">Скасувати</string>
+    <string name="play_done_first">Завантажено. Розпакуйте архів, збережіть upload-key.jks і пароль із README.txt у надійному місці, а потім завантажте app-release.aab у Play Console.</string>
+    <string name="play_done_update">Завантажено. Завантажте app-release.aab у Play Console як новий випуск.</string>
+    <string name="play_err_package_format">Використовуйте назву пакета на зразок com.yourname.appname: малі літери, цифри та підкреслення, щонайменше дві частини, розділені крапками.</string>
+    <string name="play_err_package_reserved">Назви пакетів, що починаються з com.vibebuild, зарезервовано. Використовуйте власну, наприклад com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play не приймає назви пакетів, що починаються з com.example. Використовуйте власну.</string>
+    <string name="play_err_package_locked">Цей застосунок уже має назву пакета для Google Play. Її не можна змінити.</string>
+    <string name="play_err_key_invalid">Ключ завантаження або його пароль неправильні. Перевірте файл .jks, пароль і псевдонім ключа.</string>
+    <string name="play_err_key_type">Додайте файл ключа завантаження (.jks, .keystore або .p12).</string>
+    <string name="play_err_key_size">Цей файл не схожий на ключ завантаження. Додайте свій файл .jks.</string>
+    <string name="play_err_key_missing">Додайте свій ключ завантаження.</string>
+    <string name="play_err_password_missing">Введіть пароль ключа.</string>
+    <string name="play_err_no_host">Опублікуйте застосунок або перегляньте його хоча б раз, перш ніж завантажувати для Google Play.</string>
+    <string name="play_err_busy">Уже виконується інше збирання Android. Спробуйте ще раз за хвилину.</string>
+    <string name="play_err_failed">Не вдалося створити завантаження для Google Play. Спробуйте ще раз.</string>
+</resources>

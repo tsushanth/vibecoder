@@ -647,4 +647,6 @@
     <string name="notif_ready_body">„%1$s“-ის აწყობა დასრულდა. შეეხეთ გასახსნელად.</string>
     <string name="sign_in_idea_saved">თქვენი იდეა შენახულია. შედით და დავიწყებთ მის შექმნას.</string>
     <string name="app_deleted_change_not_made">ეს აპი წაიშალა, ამიტომ ცვლილება არ განხორციელდა.</string>
+    <string name="change_failed_unchanged">ვერ შევძელით ამ ცვლილების შეტანა. თქვენი პროექტი უცვლელია, ამიტომ გთხოვთ, სცადოთ ხელახლა.</string>
+    <string name="build_failed_try_again">ამჯერად ვერ შევძელით თქვენი აპის აწყობა. გთხოვთ, სცადოთ ხელახლა.</string>
 </resources>

@@ -707,4 +707,6 @@
     <string name="notif_ready_body">“%1$s” selesai dibuat. Ketuk untuk membukanya.</string>
     <string name="sign_in_idea_saved">Ide Anda sudah disimpan. Masuk dan kami akan mulai membuatnya.</string>
     <string name="app_deleted_change_not_made">Aplikasi ini telah dihapus, jadi perubahan tidak dilakukan.</string>
+    <string name="change_failed_unchanged">Kami tidak dapat melakukan perubahan itu. Proyek Anda tidak berubah, jadi silakan coba lagi.</string>
+    <string name="build_failed_try_again">Kami tidak dapat membuat aplikasi Anda saat ini. Silakan coba lagi.</string>
 </resources>

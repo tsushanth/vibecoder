@@ -1,5 +1,19 @@
 # Deployed releases (Play)
 
+## 2026-12-30 ~19:31 UTC API v229: paged reads end cleanly at a multiple of 1000 rows (#766 main `b5c0fffe`)
+- PGRST103 (range past the last row) now ends the loop instead of failing it, as `/api/projects/my` does since #764: telegram `GET /stats` (channel_events was a 503, promotion block was dropped), costGuard `supabaseActiveCreatorsLoader` (count read failed), next-step notify store `paged()` (hourly sweep read failed), `scripts/collaborator-report.mjs` `all()`. Other errors unchanged. coinService `getTransactionHistory` deleted (nothing referenced it).
+- Image `registry.fly.io/vibecoder-api:deployment-01MB46XC0XSXHJJ02T6KCJZJPC`, `flyctl deploy --remote-only` from a clean detached worktree of origin/main `b5c0fffe` (no peer deploy since v228). Parity: sha256 over lib/routes/services/middleware/scripts/server.js .js/.mjs files on the machine (/app) = main (`906501899ba1`). Live: /api/health 200, health check passing, `/api/telegram/stats` without the worker secret 401, next-step and autopilot sweeps started.
+- No box change (nothing in worker/ imports these files). No secret changed.
+- Tests: new paging-past-end.test.mjs (3 of 5 fail on main, 5/5 after); backend 2048 pass / 0 fail.
+- **Rollback:** `flyctl releases rollback v228 -a vibecoder-api` (no data change).
+
+## 2026-12-30 ~19:05-19:20 UTC API v227 + v228: body-parser 4xx, My Apps past the last page, account delete without body parse, tolerant next-step parse (#762 main `a9faece7`, #764 main `1bcab50b`)
+- **v227** (#762): `errorHandler` answers body-parser errors with their own 4xx (`entity.parse.failed` 400 INVALID_JSON, `entity.too.large` 413, other 4xx BAD_REQUEST), not a reported 500. Image `registry.fly.io/vibecoder-api:deployment-01MB45MHNZM353YC08VEVPPXJW`, `flyctl deploy --remote-only` from a clean detached worktree of origin/main `a9faece7` (no node_modules). Parity: sha256 over lib/routes/services/middleware/server.js .js files on the machine (/app) = main (`9b54ddcd7fc3`). Live: /api/health 200; POST bad JSON -> 400 INVALID_JSON.
+- **v228** (#764): `GET /api/projects/my` PGRST103 -> 200 empty page + head-count total, limit 1..100, offset >= 0; `DELETE /api/auth/account` skips the global JSON parser (`lib/jsonBody.js`; the body-userId 403 removed, only the token user was ever deleted); `parseTailored` uses `parseIdeaList` (tolerant). Image `registry.fly.io/vibecoder-api:deployment-01MB463DZT7D97R9QH26QCZFC9`, same method from origin/main `1bcab50b`. Parity = main (`af9ded1be7cd`). Live: /api/health 200; `/my` of a 1-project creator with offset 9999 -> 200 `[]`, totalCount 1 (was 500); DELETE account with a broken body and no token -> 401 at once; bad JSON elsewhere still 400.
+- No box change (autopilot / next steps / jsonBody run only on the API). No secret changed.
+- Tests: backend 2036 pass (#762), 2043 pass / 0 fail (#764).
+- **Rollback:** `flyctl releases rollback v227 -a vibecoder-api` (undo #764) or `v226` (undo both; no data change).
+
 ## 2026-12-30 ~17:56 UTC Android 2.8.21 (121): Play production 100% submitted (#727, #729, #732, #753; main `3d2aa510`)
 - Source: origin/main `3d2aa510` (#754 version bump on top of d16ad3b2 #753). 2.8.20 (120, main `6b252a50`) went to the internal track only (edit 01346157151253771955) for a phone check before #753 merged, so the production release is 121. Built with build-slot from a clean detached worktree, `:app:bundleRelease :app:assembleRelease`, R8 as configured, lifecycle app key from the Keychain. AAB sha256 `d4cee1c4d9e2def8775043f5fef8641eb42d97dea30f817a1ac2de8b7cae4f08`.
 - Play edit `11079920160179328783`, production completed 100%, notes "Improvements and fixes.". Rollback: ship 122 from a revert.

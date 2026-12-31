@@ -705,4 +705,6 @@
     <string name="notif_ready_body">「%1$s」已完成建置。輕觸即可開啟。</string>
     <string name="sign_in_idea_saved">你的點子已儲存。登入後我們就開始建構。</string>
     <string name="app_deleted_change_not_made">此應用程式已被刪除，因此未進行變更。</string>
+    <string name="change_failed_unchanged">我們無法完成這項變更。你的專案維持不變，請再試一次。</string>
+    <string name="build_failed_try_again">我們目前無法建置你的應用程式。請再試一次。</string>
 </resources>

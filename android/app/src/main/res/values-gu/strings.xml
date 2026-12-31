@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” બનાવવાનું પૂર્ણ થયું. ખોલવા માટે ટૅપ કરો.</string>
     <string name="sign_in_idea_saved">તમારો આઇડિયા સાચવ્યો છે. સાઇન ઇન કરો અને અમે તેને બનાવવાનું શરૂ કરીશું.</string>
     <string name="app_deleted_change_not_made">આ ઍપ કાઢી નાખવામાં આવી છે, તેથી ફેરફાર કરવામાં આવ્યો નથી.</string>
+    <string name="change_failed_unchanged">અમે તે ફેરફાર કરી શક્યા નથી. તમારો પ્રોજેક્ટ યથાવત છે, તેથી કૃપા કરીને ફરી પ્રયાસ કરો.</string>
+    <string name="build_failed_try_again">અમે અત્યારે તમારી ઍપ બનાવી શક્યા નથી. કૃપા કરીને ફરી પ્રયાસ કરો.</string>
 </resources>

@@ -705,4 +705,6 @@
     <string name="notif_ready_body">A criação de “%1$s” foi concluída. Toque para abrir.</string>
     <string name="sign_in_idea_saved">Sua ideia foi salva. Entre e começaremos a criá-la.</string>
     <string name="app_deleted_change_not_made">Este app foi excluído, então a alteração não foi feita.</string>
+    <string name="change_failed_unchanged">Não conseguimos fazer essa alteração. Seu projeto não foi alterado, então tente novamente.</string>
+    <string name="build_failed_try_again">Não conseguimos criar seu app agora. Tente novamente.</string>
 </resources>

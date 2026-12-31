@@ -647,4 +647,6 @@
     <string name="notif_ready_body">Ndërtimi i “%1$s” përfundoi. Trokit për ta hapur.</string>
     <string name="sign_in_idea_saved">Ideja juaj u ruajt. Hyni dhe do të fillojmë ta ndërtojmë.</string>
     <string name="app_deleted_change_not_made">Ky aplikacion është fshirë, prandaj ndryshimi nuk u bë.</string>
+    <string name="change_failed_unchanged">Nuk mundëm ta bënim atë ndryshim. Projekti juaj është i pandryshuar, prandaj ju lutemi provoni përsëri.</string>
+    <string name="build_failed_try_again">Nuk mundëm ta ndërtonim aplikacionin tuaj tani. Ju lutemi provoni përsëri.</string>
 </resources>

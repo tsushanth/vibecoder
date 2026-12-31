@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">သင့်ဆလိုက်များ အသင့်ဖြစ်ပါပြီ</string>
+    <string name="slides_start_new">တင်ပြချက်အသစ် စတင်ရန်</string>
+
+    <string name="create_mode_dashboard">ဒက်ရှ်ဘုတ်</string>
+    <string name="create_dash_hint">ဒက်ရှ်ဘုတ်တွင် ဘာပြသင့်သလဲ။ ဥပမာ- လအလိုက်နှင့် ဒေသအလိုက် ဝင်ငွေ။</string>
+    <string name="dash_file_attach">စာရင်းဇယား ပူးတွဲရန်</string>
+    <string name="dash_file_hint">CSV သို့မဟုတ် Excel (.xlsx)၊ 5 MB နှင့် အတန်း 50,000 အထိ။ အတန်းများကို သင့်ဒက်ရှ်ဘုတ်နှင့်အတူ သိမ်းထားပါသည်။ ကော်လံအမည်များ၊ နမူနာအတန်းအနည်းငယ်နှင့် စုစုပေါင်းများကိုသာ AI သို့ ပို့ပါသည်။</string>
+    <string name="dash_file_err_missing">စာရင်းဇယားကို အရင်ပူးတွဲပါ။</string>
+    <string name="dash_file_err_type">CSV သို့မဟုတ် Excel (.xlsx) ဖိုင်ကို ပူးတွဲပါ။</string>
+    <string name="dash_file_err_too_large">ထိုဖိုင်သည် အလွန်ကြီးပါသည်။ 5 MB အောက် ဖိုင်ကို ပူးတွဲပါ။</string>
+    <string name="dash_file_err_unreadable">စာရင်းဇယားကို ဖတ်၍ မရပါ။ အခြားဖိုင်ကို စမ်းကြည့်ပါ။</string>
+    <string name="dash_file_err_empty">အတန်းများ မတွေ့ပါ။ ပထမအတန်းတွင် ကော်လံအမည်များ ရှိသင့်ပါသည်။</string>
+    <string name="dash_file_err_too_many_rows">ထိုဖိုင်တွင် အတန်း 50,000 ထက်ပိုရှိပါသည်။ ပိုသေးသောဖိုင်ကို ပူးတွဲပါ။</string>
+    <string name="dash_file_err_too_many_columns">ထိုဖိုင်တွင် ကော်လံ 50 ထက်ပိုရှိပါသည်။ ကော်လံနည်းသောဖိုင်ကို ပူးတွဲပါ။</string>
+    <string name="dash_file_err_too_big">ထိုဖိုင်တွင် ပြသရန် ဒေတာများလွန်းပါသည်။ အတန်း သို့မဟုတ် ကော်လံနည်းသောဖိုင်ကို ပူးတွဲပါ။</string>
+    <string name="dash_file_err_columns_changed">ဖိုင်အသစ်၏ ကော်လံများနှင့် ကိုက်ညီသော ဇယားကွက် မရှိပါ။ ကော်လံအမည်တူသောဖိုင်ကို ပူးတွဲပါ။</string>
+    <string name="dash_open">ဒက်ရှ်ဘုတ် ဖွင့်ရန်</string>
+    <string name="dash_replace">ဒေတာ အစားထိုးရန်</string>
+    <string name="dash_replaced">%1$s မှ ဒေတာကို အပ်ဒိတ်လုပ်ပြီးပါပြီ။ ဇယားကွက်များသည် ယခု အတန်းအသစ်များကို အသုံးပြုပါသည်။</string>
+    <string name="dash_err_build">ဒက်ရှ်ဘုတ်ကို ပြုလုပ်၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="dash_err_change">ဒက်ရှ်ဘုတ်တွင် ပြောင်းလဲမှုကို အသုံးချ၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="dash_err_not_dashboard">ဤပရောဂျက်သည် ဒက်ရှ်ဘုတ် မဟုတ်ပါ</string>
+    <string name="dash_err_save">ဒေတာအသစ်ကို သိမ်း၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+
+    <string name="play_button">Google Play အတွက် ဒေါင်းလုဒ်လုပ်ရန်</string>
+    <string name="play_intro">Google Play Console သို့ အပ်လုဒ်လုပ်ရန် အက်ပ်အစုအဝေး (.aab) ကို ရယူပါ။ အက်ပ်ဖန်တီးသည့်အခါ Play App Signing ကို ဖွင့်ထားပါ။</string>
+    <string name="play_package_label">ပက်ကေ့ဂျ်အမည်</string>
+    <string name="play_package_hint">Google Play ပေါ်ရှိ သင့်အက်ပ်၏ အမြဲတမ်း ID ဖြစ်ပြီး com.yourname.appname ကဲ့သို့ ဖြစ်ပါသည်။ ပထမအကြိမ် ဒေါင်းလုဒ်ပြီးနောက် ပြောင်း၍ မရပါ။</string>
+    <string name="play_package_locked">ပက်ကေ့ဂျ်အမည်- %1$s</string>
+    <string name="play_first">ပထမထုတ်ဝေမှု (သင့်အတွက် အပ်လုဒ်ကီးအသစ် ပြုလုပ်ပေးပါမည်)</string>
+    <string name="play_update">အပ်ဒိတ် (သင့်အပ်လုဒ်ကီးကို ပူးတွဲပါ)</string>
+    <string name="play_first_hint">ဒေါင်းလုဒ်တွင် သင့်အပ်လုဒ်ကီးနှင့် ၎င်း၏ စကားဝှက် ပါဝင်ပါသည်။ ၎င်းတို့ကို လုံခြုံစွာ သိမ်းထားပါ- VibeBuild သည် မိတ္တူမသိမ်းထားပါ၊ အပ်ဒိတ်တိုင်းအတွက် ၎င်းတို့ လိုအပ်ပါသည်။</string>
+    <string name="play_key_label">အပ်လုဒ်ကီး (.jks)</string>
+    <string name="play_password_label">ကီးစကားဝှက်</string>
+    <string name="play_alias_label">ကီးအမည်ဝှက်</string>
+    <string name="play_key_hint">သင့်ကီးကို ဤဒေါင်းလုဒ်အတွက်သာ အသုံးပြုပါသည်။ ၎င်းကို မသိမ်းဆည်းပါ။</string>
+    <string name="play_download">ဒေါင်းလုဒ်လုပ်ရန်</string>
+    <string name="play_building">တည်ဆောက်နေသည်... မိနစ်အနည်းငယ် ကြာနိုင်ပါသည်။</string>
+    <string name="play_cancel">မလုပ်တော့ပါ</string>
+    <string name="play_done_first">ဒေါင်းလုဒ်လုပ်ပြီးပါပြီ။ ၎င်းကို ဇစ်ဖြည်ပြီး upload-key.jks နှင့် README.txt ထဲရှိ စကားဝှက်ကို လုံခြုံသောနေရာတွင် သိမ်းပါ၊ ထို့နောက် app-release.aab ကို Play Console သို့ အပ်လုဒ်လုပ်ပါ။</string>
+    <string name="play_done_update">ဒေါင်းလုဒ်လုပ်ပြီးပါပြီ။ app-release.aab ကို Play Console သို့ ထုတ်ဝေမှုအသစ်အဖြစ် အပ်လုဒ်လုပ်ပါ။</string>
+    <string name="play_err_package_format">com.yourname.appname ကဲ့သို့ ပက်ကေ့ဂျ်အမည်ကို သုံးပါ- စာလုံးအသေး၊ ဂဏန်းနှင့် အောက်မျဉ်းများ၊ အစက်ဖြင့် ခွဲထားသော အနည်းဆုံး အပိုင်းနှစ်ပိုင်း။</string>
+    <string name="play_err_package_reserved">com.vibebuild ဖြင့် စသော ပက်ကေ့ဂျ်အမည်များကို သီးသန့်ထားပါသည်။ com.yourname.appname ကဲ့သို့ သင့်ကိုယ်ပိုင်အမည်ကို သုံးပါ။</string>
+    <string name="play_err_package_example">Google Play သည် com.example ဖြင့် စသော ပက်ကေ့ဂျ်အမည်များကို လက်မခံပါ။ သင့်ကိုယ်ပိုင်အမည်ကို သုံးပါ။</string>
+    <string name="play_err_package_locked">ဤအက်ပ်တွင် Google Play အတွက် ပက်ကေ့ဂျ်အမည် ရှိပြီးသားဖြစ်သည်။ ၎င်းကို ပြောင်း၍ မရပါ။</string>
+    <string name="play_err_key_invalid">အပ်လုဒ်ကီး သို့မဟုတ် ၎င်း၏ စကားဝှက် မမှန်ပါ။ .jks ဖိုင်၊ စကားဝှက်နှင့် ကီးအမည်ဝှက်ကို စစ်ဆေးပါ။</string>
+    <string name="play_err_key_type">သင့်အပ်လုဒ်ကီးဖိုင် (.jks, .keystore သို့မဟုတ် .p12) ကို ပူးတွဲပါ။</string>
+    <string name="play_err_key_size">ထိုဖိုင်သည် အပ်လုဒ်ကီးနှင့် မတူပါ။ သင့် .jks ဖိုင်ကို ပူးတွဲပါ။</string>
+    <string name="play_err_key_missing">သင့်အပ်လုဒ်ကီးကို ပူးတွဲပါ။</string>
+    <string name="play_err_password_missing">ကီးစကားဝှက်ကို ထည့်ပါ။</string>
+    <string name="play_err_no_host">Google Play အတွက် ဒေါင်းလုဒ်မလုပ်မီ အက်ပ်ကို တစ်ကြိမ် ထုတ်ဝေပါ သို့မဟုတ် အစမ်းကြည့်ပါ။</string>
+    <string name="play_err_busy">အခြား Android တည်ဆောက်မှုတစ်ခု လုပ်ဆောင်နေပါသည်။ တစ်မိနစ်အကြာတွင် ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="play_err_failed">Google Play ဒေါင်းလုဒ်ကို ပြုလုပ်၍ မရပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+</resources>

@@ -647,4 +647,6 @@
     <string name="notif_ready_body">ساخت «%1$s» به پایان رسید. برای باز کردن ضربه بزنید.</string>
     <string name="sign_in_idea_saved">ایده شما ذخیره شد. وارد شوید تا ساختن آن را شروع کنیم.</string>
     <string name="app_deleted_change_not_made">این برنامه حذف شده است، بنابراین تغییر اعمال نشد.</string>
+    <string name="change_failed_unchanged">نتوانستیم آن تغییر را اعمال کنیم. پروژه‌تان تغییری نکرده است، پس لطفاً دوباره امتحان کنید.</string>
+    <string name="build_failed_try_again">اکنون نتوانستیم برنامه‌تان را بسازیم. لطفاً دوباره امتحان کنید.</string>
 </resources>

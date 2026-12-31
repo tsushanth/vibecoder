@@ -705,4 +705,6 @@
     <string name="notif_ready_body">Tworzenie „%1$s” zostało zakończone. Kliknij, aby otworzyć.</string>
     <string name="sign_in_idea_saved">Twój pomysł został zapisany. Zaloguj się, a zaczniemy go tworzyć.</string>
     <string name="app_deleted_change_not_made">Ta aplikacja została usunięta, więc zmiana nie została wprowadzona.</string>
+    <string name="change_failed_unchanged">Nie udało nam się wprowadzić tej zmiany. Twój projekt pozostał bez zmian, więc spróbuj ponownie.</string>
+    <string name="build_failed_try_again">Nie udało nam się teraz zbudować Twojej aplikacji. Spróbuj ponownie.</string>
 </resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Trang chiếu của bạn đã sẵn sàng</string>
+    <string name="slides_start_new">Bắt đầu bài trình chiếu mới</string>
+
+    <string name="create_mode_dashboard">Bảng điều khiển</string>
+    <string name="create_dash_hint">Bảng điều khiển nên hiển thị gì? Ví dụ: doanh thu theo tháng và theo khu vực.</string>
+    <string name="dash_file_attach">Đính kèm bảng tính</string>
+    <string name="dash_file_hint">CSV hoặc Excel (.xlsx), tối đa 5 MB và 50.000 hàng. Các hàng được lưu cùng bảng điều khiển của bạn; chỉ tên cột, vài hàng mẫu và các tổng được gửi đến AI.</string>
+    <string name="dash_file_err_missing">Vui lòng đính kèm bảng tính trước.</string>
+    <string name="dash_file_err_type">Vui lòng đính kèm tệp CSV hoặc Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Tệp đó quá lớn. Vui lòng đính kèm tệp dưới 5 MB.</string>
+    <string name="dash_file_err_unreadable">Không thể đọc bảng tính. Vui lòng thử tệp khác.</string>
+    <string name="dash_file_err_empty">Không tìm thấy hàng nào. Hàng đầu tiên phải chứa tên cột.</string>
+    <string name="dash_file_err_too_many_rows">Tệp đó có hơn 50.000 hàng. Vui lòng đính kèm tệp nhỏ hơn.</string>
+    <string name="dash_file_err_too_many_columns">Tệp đó có hơn 50 cột. Vui lòng đính kèm tệp có ít cột hơn.</string>
+    <string name="dash_file_err_too_big">Tệp đó chứa quá nhiều dữ liệu để hiển thị. Vui lòng đính kèm tệp có ít hàng hoặc cột hơn.</string>
+    <string name="dash_file_err_columns_changed">Không biểu đồ nào phù hợp với các cột của tệp mới. Vui lòng đính kèm tệp có cùng tên cột.</string>
+    <string name="dash_open">Mở bảng điều khiển</string>
+    <string name="dash_replace">Thay dữ liệu</string>
+    <string name="dash_replaced">Đã cập nhật dữ liệu từ %1$s. Các biểu đồ giờ dùng các hàng mới.</string>
+    <string name="dash_err_build">Không thể tạo bảng điều khiển. Vui lòng thử lại.</string>
+    <string name="dash_err_change">Không thể áp dụng thay đổi cho bảng điều khiển. Vui lòng thử lại.</string>
+    <string name="dash_err_not_dashboard">Dự án này không phải là bảng điều khiển</string>
+    <string name="dash_err_save">Không thể lưu dữ liệu mới. Vui lòng thử lại.</string>
+
+    <string name="play_button">Tải xuống cho Google Play</string>
+    <string name="play_intro">Nhận gói ứng dụng (.aab) để tải lên Google Play Console. Hãy bật Play App Signing khi bạn tạo ứng dụng.</string>
+    <string name="play_package_label">Tên gói</string>
+    <string name="play_package_hint">ID cố định của ứng dụng trên Google Play, ví dụ com.yourname.appname. Bạn không thể thay đổi sau lần tải xuống đầu tiên.</string>
+    <string name="play_package_locked">Tên gói: %1$s</string>
+    <string name="play_first">Bản phát hành đầu tiên (chúng tôi tạo khóa tải lên mới cho bạn)</string>
+    <string name="play_update">Cập nhật (đính kèm khóa tải lên của bạn)</string>
+    <string name="play_first_hint">Bản tải xuống gồm khóa tải lên và mật khẩu của khóa. Hãy giữ chúng an toàn: VibeBuild không lưu bản sao, và bạn cần chúng cho mọi lần cập nhật.</string>
+    <string name="play_key_label">Khóa tải lên (.jks)</string>
+    <string name="play_password_label">Mật khẩu khóa</string>
+    <string name="play_alias_label">Bí danh khóa</string>
+    <string name="play_key_hint">Khóa của bạn chỉ được dùng cho lần tải xuống này. Khóa không được lưu.</string>
+    <string name="play_download">Tải xuống</string>
+    <string name="play_building">Đang tạo... việc này có thể mất vài phút.</string>
+    <string name="play_cancel">Hủy</string>
+    <string name="play_done_first">Đã tải xuống. Hãy giải nén, cất upload-key.jks và mật khẩu trong README.txt ở nơi an toàn, rồi tải app-release.aab lên Play Console.</string>
+    <string name="play_done_update">Đã tải xuống. Tải app-release.aab lên Play Console dưới dạng bản phát hành mới.</string>
+    <string name="play_err_package_format">Dùng tên gói như com.yourname.appname: chữ thường, chữ số và dấu gạch dưới, ít nhất hai phần cách nhau bằng dấu chấm.</string>
+    <string name="play_err_package_reserved">Tên gói bắt đầu bằng com.vibebuild đã được dành riêng. Vui lòng dùng tên của riêng bạn, như com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play không chấp nhận tên gói bắt đầu bằng com.example. Vui lòng dùng tên của riêng bạn.</string>
+    <string name="play_err_package_locked">Ứng dụng này đã có tên gói cho Google Play. Không thể thay đổi tên này.</string>
+    <string name="play_err_key_invalid">Khóa tải lên hoặc mật khẩu không đúng. Hãy kiểm tra tệp .jks, mật khẩu và bí danh khóa.</string>
+    <string name="play_err_key_type">Vui lòng đính kèm tệp khóa tải lên của bạn (.jks, .keystore hoặc .p12).</string>
+    <string name="play_err_key_size">Tệp đó không giống khóa tải lên. Vui lòng đính kèm tệp .jks của bạn.</string>
+    <string name="play_err_key_missing">Vui lòng đính kèm khóa tải lên của bạn.</string>
+    <string name="play_err_password_missing">Vui lòng nhập mật khẩu khóa.</string>
+    <string name="play_err_no_host">Hãy xuất bản hoặc xem trước ứng dụng một lần trước khi tải xuống cho Google Play.</string>
+    <string name="play_err_busy">Một bản dựng Android khác đang chạy. Vui lòng thử lại sau một phút.</string>
+    <string name="play_err_failed">Không thể tạo bản tải xuống cho Google Play. Vui lòng thử lại.</string>
+</resources>

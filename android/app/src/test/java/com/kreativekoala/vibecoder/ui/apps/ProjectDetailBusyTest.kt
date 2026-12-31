@@ -66,14 +66,15 @@ class ProjectDetailBusyTest {
         com.kreativekoala.vibecoder.data.local.GoneProjects.clear()
     }
 
-    @Test fun any_other_refused_change_still_fails_as_before() = runTest {
+    @Test fun any_other_refused_change_fails_with_our_own_sentence_not_the_http_text() = runTest {
         com.kreativekoala.vibecoder.data.local.GoneProjects.clear()
         every { projects.tweak(any(), any(), any(), any()) } returns flowOf(SseEvent.Error("HTTP 500: boom", httpStatus = 500))
         val vm = ProjectDetailViewModel(context, projects, auth, mockk<DeployRepository>(relaxed = true), mockk<com.kreativekoala.vibecoder.data.repository.SuggestionRepository>(relaxed = true), mockk<com.kreativekoala.vibecoder.data.repository.BuildModes>(relaxed = true))
         vm.loadProject("p1"); advanceUntilIdle()
         vm.tweakProject("make it blue"); advanceUntilIdle()
         assertEquals(false, vm.uiState.value.projectGone)
-        assertEquals("HTTP 500: boom", vm.uiState.value.errorMessage)
+        assertTrue("never the raw HTTP text", vm.uiState.value.errorMessage?.startsWith("HTTP") != true)
+        assertEquals(false, vm.uiState.value.isTweaking)
         assertTrue("p1" !in com.kreativekoala.vibecoder.data.local.GoneProjects)
         assertEquals(false, com.kreativekoala.vibecoder.data.local.GoneProjects.notice.value)
     }

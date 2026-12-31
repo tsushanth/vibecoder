@@ -647,4 +647,6 @@
     <string name="notif_ready_body">«%1$s» eraikitzen amaitu da. Sakatu irekitzeko.</string>
     <string name="sign_in_idea_saved">Zure ideia gorde da. Hasi saioa eta eraikitzen hasiko gara.</string>
     <string name="app_deleted_change_not_made">Aplikazio hau ezabatu egin da, beraz, aldaketa ez da egin.</string>
+    <string name="change_failed_unchanged">Ezin izan dugu aldaketa hori egin. Zure proiektua ez da aldatu; beraz, mesedez, saiatu berriro.</string>
+    <string name="build_failed_try_again">Ezin izan dugu zure aplikazioa sortu oraintxe. Mesedez, saiatu berriro.</string>
 </resources>

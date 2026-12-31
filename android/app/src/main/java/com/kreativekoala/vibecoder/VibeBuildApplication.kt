@@ -82,6 +82,14 @@ class VibeBuildApplication : Application() {
         com.kreativekoala.enjoy.SessionTrail.init(this)
         com.kreativekoala.enjoy.Enjoy.setContextProvider { com.kreativekoala.enjoy.SessionTrail.snapshot() }
 
+        // Fix notices (RatingKit-Android :notices): "we're fixing a problem you ran into" / "it's fixed", from the fix harness via the
+        // failure-reporter Worker. Inert until the Worker serves notices. Ids are hashed on the phone: the lifecycle install id.
+        com.kreativekoala.notices.Notices.init(this, com.kreativekoala.notices.Notices.Config(
+            appId = "vibebuild",
+            ids = { listOf(com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.installId()) },
+            analytics = { name, params -> FirebaseAnalyticsHelper.logRating(name, params) },
+        ))
+
         // Initialize RevenueCat
         Purchases.logLevel = if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.WARN
         Purchases.configure(

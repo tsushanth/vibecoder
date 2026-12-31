@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">As túas diapositivas están listas</string>
+    <string name="slides_start_new">Comezar unha presentación nova</string>
+
+    <string name="create_mode_dashboard">Panel</string>
+    <string name="create_dash_hint">Que debe mostrar o panel? Por exemplo: ingresos por mes e por rexión.</string>
+    <string name="dash_file_attach">Anexar unha folla de cálculo</string>
+    <string name="dash_file_hint">CSV ou Excel (.xlsx), ata 5 MB e 50.000 filas. As filas gárdanse co teu panel; á IA só se envían os nomes das columnas, unhas poucas filas de mostra e os totais.</string>
+    <string name="dash_file_err_missing">Primeiro anexa unha folla de cálculo.</string>
+    <string name="dash_file_err_type">Anexa un ficheiro CSV ou Excel (.xlsx).</string>
+    <string name="dash_file_err_too_large">Ese ficheiro é demasiado grande. Anexa un de menos de 5 MB.</string>
+    <string name="dash_file_err_unreadable">Non se puido ler a folla de cálculo. Proba con outro ficheiro.</string>
+    <string name="dash_file_err_empty">Non se atoparon filas. A primeira fila debe conter os nomes das columnas.</string>
+    <string name="dash_file_err_too_many_rows">Ese ficheiro ten máis de 50.000 filas. Anexa un máis pequeno.</string>
+    <string name="dash_file_err_too_many_columns">Ese ficheiro ten máis de 50 columnas. Anexa un con menos columnas.</string>
+    <string name="dash_file_err_too_big">Ese ficheiro ten demasiados datos para mostrar. Anexa menos filas ou columnas.</string>
+    <string name="dash_file_err_columns_changed">Ningún dos gráficos encaixa coas columnas do ficheiro novo. Anexa un ficheiro cos mesmos nomes de columnas.</string>
+    <string name="dash_open">Abrir o panel</string>
+    <string name="dash_replace">Substituír os datos</string>
+    <string name="dash_replaced">Datos actualizados desde %1$s. Os gráficos usan agora as filas novas.</string>
+    <string name="dash_err_build">Non se puido facer o panel. Téntao de novo.</string>
+    <string name="dash_err_change">Non se puido aplicar o cambio ao panel. Téntao de novo.</string>
+    <string name="dash_err_not_dashboard">Este proxecto non é un panel</string>
+    <string name="dash_err_save">Non se puideron gardar os datos novos. Téntao de novo.</string>
+
+    <string name="play_button">Descargar para Google Play</string>
+    <string name="play_intro">Obtén un paquete de app (.aab) para subir a Google Play Console. Mantén Play App Signing activado cando crees a app.</string>
+    <string name="play_package_label">Nome do paquete</string>
+    <string name="play_package_hint">O ID permanente da túa app en Google Play, como com.yourname.appname. Non o podes cambiar despois da primeira descarga.</string>
+    <string name="play_package_locked">Nome do paquete: %1$s</string>
+    <string name="play_first">Primeira versión (creamos unha clave de carga nova para ti)</string>
+    <string name="play_update">Actualización (anexa a túa clave de carga)</string>
+    <string name="play_first_hint">A descarga inclúe a túa clave de carga e o seu contrasinal. Gárdaos nun lugar seguro: VibeBuild non garda unha copia e necesítalos para cada actualización.</string>
+    <string name="play_key_label">Clave de carga (.jks)</string>
+    <string name="play_password_label">Contrasinal da clave</string>
+    <string name="play_alias_label">Alias da clave</string>
+    <string name="play_key_hint">A túa clave úsase só para esta descarga. Non se garda.</string>
+    <string name="play_download">Descargar</string>
+    <string name="play_building">Compilando... isto pode levar uns minutos.</string>
+    <string name="play_cancel">Cancelar</string>
+    <string name="play_done_first">Descargado. Descomprímeo, garda upload-key.jks e o contrasinal de README.txt nun lugar seguro e despois sube app-release.aab a Play Console.</string>
+    <string name="play_done_update">Descargado. Sube app-release.aab a Play Console como unha versión nova.</string>
+    <string name="play_err_package_format">Usa un nome de paquete como com.yourname.appname: letras minúsculas, díxitos e guións baixos, polo menos dúas partes separadas por puntos.</string>
+    <string name="play_err_package_reserved">Os nomes de paquete que comezan por com.vibebuild están reservados. Usa o teu propio, como com.yourname.appname.</string>
+    <string name="play_err_package_example">Google Play non acepta nomes de paquete que comecen por com.example. Usa o teu propio.</string>
+    <string name="play_err_package_locked">Esta app xa ten un nome de paquete para Google Play. Non se pode cambiar.</string>
+    <string name="play_err_key_invalid">A clave de carga ou o seu contrasinal non son correctos. Revisa o ficheiro .jks, o contrasinal e o alias da clave.</string>
+    <string name="play_err_key_type">Anexa o ficheiro da túa clave de carga (.jks, .keystore ou .p12).</string>
+    <string name="play_err_key_size">Ese ficheiro non parece unha clave de carga. Anexa o teu ficheiro .jks.</string>
+    <string name="play_err_key_missing">Anexa a túa clave de carga.</string>
+    <string name="play_err_password_missing">Introduce o contrasinal da clave.</string>
+    <string name="play_err_no_host">Publica ou previsualiza a app unha vez antes de descargala para Google Play.</string>
+    <string name="play_err_busy">Hai outra compilación de Android en curso. Téntao de novo nun minuto.</string>
+    <string name="play_err_failed">Non se puido facer a descarga para Google Play. Téntao de novo.</string>
+</resources>

@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import express from 'express';
+import { jsonBody } from './lib/jsonBody.js';
 import cors from 'cors';
 import subscriptionsRoutes from './routes/subscriptions.routes.js';
 import revenuecatWebhookRoutes from './routes/revenuecat.routes.js';
@@ -135,15 +136,8 @@ app.use(cors({
     ],
     credentials: true,
 }));
-// Skip JSON parsing for Stripe webhook (needs raw body for signature verification)
-app.use((req, res, next) => {
-    // Slack signs the raw body: Bolt (routes/chatapps.routes.js) reads and verifies it itself.
-    if (req.originalUrl === '/api/subscriptions/stripe-webhook' || req.originalUrl.startsWith('/api/slack/')) {
-        next();
-    } else {
-        express.json({ limit: '50mb' })(req, res, next);
-    }
-});
+// JSON bodies, except where a route must not have them parsed (Stripe/Slack raw-body signatures, account deletion): lib/jsonBody.js
+app.use(jsonBody({ limit: '50mb' }));
 
 // A signed-in write request creates the account's missing users row before the route needs it (every build references it).
 app.use(userRowMiddleware());

@@ -705,4 +705,6 @@
     <string name="notif_ready_body">“%1$s” selesai dibina. Ketik untuk membukanya.</string>
     <string name="sign_in_idea_saved">Idea anda telah disimpan. Log masuk dan kami akan mula membinanya.</string>
     <string name="app_deleted_change_not_made">Apl ini telah dipadamkan, jadi perubahan tidak dibuat.</string>
+    <string name="change_failed_unchanged">Kami tidak dapat membuat perubahan itu. Projek anda tidak berubah, jadi sila cuba lagi.</string>
+    <string name="build_failed_try_again">Kami tidak dapat membina apl anda sekarang. Sila cuba lagi.</string>
 </resources>

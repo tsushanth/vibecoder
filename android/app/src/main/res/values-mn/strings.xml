@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s”-г бүтээж дууслаа. Нээхийн тулд товшино уу.</string>
     <string name="sign_in_idea_saved">Таны санааг хадгаллаа. Нэвтэрвэл бид үүнийг бүтээж эхэлнэ.</string>
     <string name="app_deleted_change_not_made">Энэ апп устгагдсан тул өөрчлөлт хийгдээгүй.</string>
+    <string name="change_failed_unchanged">Бид энэ өөрчлөлтийг хийж чадсангүй. Таны төсөл өөрчлөгдөөгүй тул дахин оролдоно уу.</string>
+    <string name="build_failed_try_again">Бид одоогоор таны аппыг бүтээж чадсангүй. Дахин оролдоно уу.</string>
 </resources>

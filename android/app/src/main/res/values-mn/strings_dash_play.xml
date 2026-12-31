@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slides_ready">Таны слайд бэлэн боллоо</string>
+    <string name="slides_start_new">Шинэ илтгэл эхлүүлэх</string>
+
+    <string name="create_mode_dashboard">Хяналтын самбар</string>
+    <string name="create_dash_hint">Самбар юуг харуулах вэ? Жишээ нь: сар болон бүсээр орлого.</string>
+    <string name="dash_file_attach">Хүснэгт хавсаргах</string>
+    <string name="dash_file_hint">CSV эсвэл Excel (.xlsx), 5 MB болон 50 000 мөр хүртэл. Мөрүүд таны самбартай хамт хадгалагдана; AI руу зөвхөн баганын нэрс, цөөн жишээ мөр болон нийлбэрүүд илгээгдэнэ.</string>
+    <string name="dash_file_err_missing">Эхлээд хүснэгт хавсаргана уу.</string>
+    <string name="dash_file_err_type">CSV эсвэл Excel (.xlsx) файл хавсаргана уу.</string>
+    <string name="dash_file_err_too_large">Энэ файл хэт том байна. 5 MB-аас бага файл хавсаргана уу.</string>
+    <string name="dash_file_err_unreadable">Хүснэгтийг уншиж чадсангүй. Өөр файл оролдоно уу.</string>
+    <string name="dash_file_err_empty">Мөр олдсонгүй. Эхний мөрөнд баганын нэрс байх ёстой.</string>
+    <string name="dash_file_err_too_many_rows">Энэ файлд 50 000-аас олон мөр байна. Илүү жижиг файл хавсаргана уу.</string>
+    <string name="dash_file_err_too_many_columns">Энэ файлд 50-аас олон багана байна. Цөөн баганатай файл хавсаргана уу.</string>
+    <string name="dash_file_err_too_big">Энэ файлд харуулахад хэт их өгөгдөл байна. Цөөн мөр эсвэл баганатай файл хавсаргана уу.</string>
+    <string name="dash_file_err_columns_changed">Шинэ файлын баганад тохирох график алга. Ижил баганын нэртэй файл хавсаргана уу.</string>
+    <string name="dash_open">Самбар нээх</string>
+    <string name="dash_replace">Өгөгдөл солих</string>
+    <string name="dash_replaced">Өгөгдлийг %1$s-аас шинэчиллээ. Графикууд одоо шинэ мөрүүдийг ашиглаж байна.</string>
+    <string name="dash_err_build">Самбарыг бүтээж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="dash_err_change">Самбарт өөрчлөлт оруулж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="dash_err_not_dashboard">Энэ төсөл хяналтын самбар биш байна</string>
+    <string name="dash_err_save">Шинэ өгөгдлийг хадгалж чадсангүй. Дахин оролдоно уу.</string>
+
+    <string name="play_button">Google Play-д зориулж татах</string>
+    <string name="play_intro">Google Play Console руу байршуулах апп багц (.aab) аваарай. Апп үүсгэхдээ Play App Signing-ийг асаалттай үлдээгээрэй.</string>
+    <string name="play_package_label">Багцын нэр</string>
+    <string name="play_package_hint">Google Play дээрх таны аппын байнгын ID, жишээ нь com.yourname.appname. Анх татсаны дараа үүнийг өөрчлөх боломжгүй.</string>
+    <string name="play_package_locked">Багцын нэр: %1$s</string>
+    <string name="play_first">Анхны хувилбар (бид танд шинэ байршуулах түлхүүр үүсгэнэ)</string>
+    <string name="play_update">Шинэчлэл (байршуулах түлхүүрээ хавсаргана уу)</string>
+    <string name="play_first_hint">Татсан файлд таны байршуулах түлхүүр болон нууц үг багтана. Тэдгээрийг аюулгүй хадгалаарай: VibeBuild хуулбар хадгалдаггүй бөгөөд шинэчлэл бүрт танд хэрэгтэй.</string>
+    <string name="play_key_label">Байршуулах түлхүүр (.jks)</string>
+    <string name="play_password_label">Түлхүүрийн нууц үг</string>
+    <string name="play_alias_label">Түлхүүрийн алиас</string>
+    <string name="play_key_hint">Таны түлхүүрийг зөвхөн энэ татахад ашиглана. Хадгалагдахгүй.</string>
+    <string name="play_download">Татах</string>
+    <string name="play_building">Бүтээж байна... хэдэн минут зарцуулж магадгүй.</string>
+    <string name="play_cancel">Цуцлах</string>
+    <string name="play_done_first">Татагдлаа. Задалж, upload-key.jks болон README.txt доторх нууц үгийг аюулгүй газар хадгалаад, app-release.aab-г Play Console руу байршуулна уу.</string>
+    <string name="play_done_update">Татагдлаа. app-release.aab-г Play Console руу шинэ хувилбар болгон байршуулна уу.</string>
+    <string name="play_err_package_format">com.yourname.appname шиг багцын нэр ашиглана уу: жижиг үсэг, тоо, доогуур зураас, цэгээр тусгаарлагдсан дор хаяж хоёр хэсэг.</string>
+    <string name="play_err_package_reserved">com.vibebuild-ээр эхэлсэн багцын нэрс нөөцлөгдсөн. com.yourname.appname шиг өөрийн нэрийг ашиглана уу.</string>
+    <string name="play_err_package_example">Google Play com.example-ээр эхэлсэн багцын нэрийг хүлээн авдаггүй. Өөрийн нэрийг ашиглана уу.</string>
+    <string name="play_err_package_locked">Энэ аппад Google Play-д зориулсан багцын нэр аль хэдийн бий. Үүнийг өөрчлөх боломжгүй.</string>
+    <string name="play_err_key_invalid">Байршуулах түлхүүр эсвэл нууц үг буруу байна. .jks файл, нууц үг болон түлхүүрийн алиасыг шалгана уу.</string>
+    <string name="play_err_key_type">Байршуулах түлхүүрийн файлаа хавсаргана уу (.jks, .keystore эсвэл .p12).</string>
+    <string name="play_err_key_size">Энэ файл байршуулах түлхүүр шиг харагдахгүй байна. .jks файлаа хавсаргана уу.</string>
+    <string name="play_err_key_missing">Байршуулах түлхүүрээ хавсаргана уу.</string>
+    <string name="play_err_password_missing">Түлхүүрийн нууц үгийг оруулна уу.</string>
+    <string name="play_err_no_host">Google Play-д зориулж татахаасаа өмнө аппыг нэг удаа нийтлэх эсвэл урьдчилан харна уу.</string>
+    <string name="play_err_busy">Өөр Android бүтээлт явагдаж байна. Нэг минутын дараа дахин оролдоно уу.</string>
+    <string name="play_err_failed">Google Play-д зориулсан татах файлыг бүтээж чадсангүй. Дахин оролдоно уу.</string>
+</resources>

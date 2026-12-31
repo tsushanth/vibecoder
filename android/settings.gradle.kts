@@ -28,6 +28,8 @@ project(":enjoy").projectDir = file("/Users/sushanthtiruvaipati/Documents/GitHub
 // Test-only: screen geometry check (system bars, gesture insets, dark, German, 1.3x font). testImplementation only.
 include(":screengeometry")
 project(":screengeometry").projectDir = file("/Users/sushanthtiruvaipati/Documents/GitHub/RatingKit-Android/screengeometry")
+include(":notices")
+project(":notices").projectDir = file("/Users/sushanthtiruvaipati/Documents/GitHub/RatingKit-Android/notices")
 
 include(":crosspromokit")
 project(":crosspromokit").projectDir = file("/Users/sushanthtiruvaipati/Documents/GitHub/CrossPromoKit-Android/crosspromokit")
