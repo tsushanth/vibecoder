@@ -707,4 +707,6 @@
     <string name="notif_ready_body">Se terminó de compilar «%1$s». Toca para abrirlo.</string>
     <string name="sign_in_idea_saved">Tu idea está guardada. Inicia sesión y empezaremos a crearla.</string>
     <string name="app_deleted_change_not_made">Esta app se eliminó, así que el cambio no se hizo.</string>
+    <string name="change_failed_unchanged">No pudimos hacer ese cambio. Tu proyecto no se ha modificado, así que vuelve a intentarlo.</string>
+    <string name="build_failed_try_again">No pudimos crear tu app en este momento. Vuelve a intentarlo.</string>
 </resources>

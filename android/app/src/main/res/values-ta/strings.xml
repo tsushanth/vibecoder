@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” உருவாக்கப்பட்டது. திறக்க தட்டவும்.</string>
     <string name="sign_in_idea_saved">உங்கள் யோசனை சேமிக்கப்பட்டது. உள்நுழையுங்கள், நாங்கள் அதை உருவாக்கத் தொடங்குவோம்.</string>
     <string name="app_deleted_change_not_made">இந்த ஆப் நீக்கப்பட்டது, எனவே மாற்றம் செய்யப்படவில்லை.</string>
+    <string name="change_failed_unchanged">அந்த மாற்றத்தை எங்களால் செய்ய முடியவில்லை. உங்கள் திட்டப்பணி மாற்றப்படவில்லை, எனவே தயவுசெய்து மீண்டும் முயலவும்.</string>
+    <string name="build_failed_try_again">இப்போது உங்கள் ஆப்ஸை எங்களால் உருவாக்க முடியவில்லை. தயவுசெய்து மீண்டும் முயலவும்.</string>
 </resources>

@@ -64,5 +64,8 @@ sealed class SseEvent {
     ) : SseEvent() {
         /** A change sent to an app the server no longer has (deleted elsewhere): 404 before the stream started. */
         val projectGone: Boolean get() = httpStatus == 404
+        /** The request was refused before any stream and [error] is the bare "HTTP nnn: ..." form: the screen shows its own sentence
+         *  instead (owner-approved wording 2026-12-30). Refusals come before the server starts any change, so nothing was changed. */
+        val rawHttp: Boolean get() = httpStatus != null && error.startsWith("HTTP ")
     }
 }

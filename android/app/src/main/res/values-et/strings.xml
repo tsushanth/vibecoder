@@ -647,4 +647,6 @@
     <string name="notif_ready_body">„%1$s“ koostamine on lõpetatud. Puudutage avamiseks.</string>
     <string name="sign_in_idea_saved">Sinu idee on salvestatud. Logi sisse ja me hakkame seda ehitama.</string>
     <string name="app_deleted_change_not_made">See rakendus on kustutatud, seega muudatust ei tehtud.</string>
+    <string name="change_failed_unchanged">Me ei saanud seda muudatust teha. Sinu projekt on muutmata, seega proovi palun uuesti.</string>
+    <string name="build_failed_try_again">Me ei saanud sinu rakendust praegu luua. Proovi palun uuesti.</string>
 </resources>

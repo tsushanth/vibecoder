@@ -499,7 +499,7 @@ class ProjectDetailViewModel @Inject constructor(
                             if (!event.connectionLost) UnsentTweak.settled(appContext, projectId)
                             com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.CHANGE, changeStartedAt, when { event.systemBusy -> "system_busy"; event.connectionLost -> "connection_lost"; else -> "change_error" })
                             val busy = if (Monetization.ALL_FREE) R.string.create_busy_body_free else R.string.create_busy_body_pro
-                            val message = if (event.systemBusy) appContext.appString(busy) else event.error
+                            val message = if (event.systemBusy) appContext.appString(busy) else if (event.rawHttp) appContext.appString(R.string.change_failed_unchanged) else event.error
                             _uiState.update {
                                 it.copy(isTweaking = false, tweakPhase = "", errorMessage = message, tweakDraft = desc)
                             }

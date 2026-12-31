@@ -647,4 +647,6 @@
     <string name="notif_ready_body">«%1$s» کی تعمیر مکمل ہو گئی۔ کھولنے کے لیے تھپتھپائیں۔</string>
     <string name="sign_in_idea_saved">آپ کا آئیڈیا محفوظ ہو گیا ہے۔ سائن ان کریں اور ہم اسے بنانا شروع کریں گے۔</string>
     <string name="app_deleted_change_not_made">یہ ایپ حذف کر دی گئی تھی، اس لیے تبدیلی نہیں کی گئی۔</string>
+    <string name="change_failed_unchanged">ہم وہ تبدیلی نہیں کر سکے۔ آپ کا پروجیکٹ تبدیل نہیں ہوا، اس لیے براہ کرم دوبارہ کوشش کریں۔</string>
+    <string name="build_failed_try_again">ہم ابھی آپ کی ایپ نہیں بنا سکے۔ براہ کرم دوبارہ کوشش کریں۔</string>
 </resources>

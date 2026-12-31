@@ -647,4 +647,6 @@
     <string name="notif_ready_body">“%1$s” izveide ir pabeigta. Pieskarieties, lai atvērtu.</string>
     <string name="sign_in_idea_saved">Jūsu ideja ir saglabāta. Pierakstieties, un mēs sāksim to veidot.</string>
     <string name="app_deleted_change_not_made">Šī lietotne tika izdzēsta, tāpēc izmaiņas netika veiktas.</string>
+    <string name="change_failed_unchanged">Mēs nevarējām veikt šīs izmaiņas. Jūsu projekts nav mainīts, tāpēc, lūdzu, mēģiniet vēlreiz.</string>
+    <string name="build_failed_try_again">Mēs pašlaik nevarējām izveidot jūsu lietotni. Lūdzu, mēģiniet vēlreiz.</string>
 </resources>

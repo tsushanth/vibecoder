@@ -659,4 +659,6 @@
     <string name="notif_ready_body">Sestavení „%1$s“ bylo dokončeno. Klepnutím otevřete.</string>
     <string name="sign_in_idea_saved">Váš nápad je uložený. Přihlaste se a začneme ho stavět.</string>
     <string name="app_deleted_change_not_made">Tato aplikace byla smazána, takže změna nebyla provedena.</string>
+    <string name="change_failed_unchanged">Tuto změnu se nám nepodařilo provést. Váš projekt zůstal beze změny, takže to prosím zkuste znovu.</string>
+    <string name="build_failed_try_again">Vaši aplikaci se nám teď nepodařilo sestavit. Zkuste to prosím znovu.</string>
 </resources>

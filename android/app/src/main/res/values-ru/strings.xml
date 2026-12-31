@@ -705,4 +705,6 @@
     <string name="notif_ready_body">Сборка «%1$s» завершена. Нажмите, чтобы открыть.</string>
     <string name="sign_in_idea_saved">Ваша идея сохранена. Войдите, и мы начнём её создавать.</string>
     <string name="app_deleted_change_not_made">Это приложение было удалено, поэтому изменение не внесено.</string>
+    <string name="change_failed_unchanged">Нам не удалось внести это изменение. Ваш проект не изменён, поэтому, пожалуйста, попробуйте ещё раз.</string>
+    <string name="build_failed_try_again">Нам не удалось собрать ваше приложение сейчас. Пожалуйста, попробуйте ещё раз.</string>
 </resources>

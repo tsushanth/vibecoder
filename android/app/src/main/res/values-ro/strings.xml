@@ -659,4 +659,6 @@
     <string name="notif_ready_body">Construirea „%1$s” s-a încheiat. Atingeți pentru a deschide.</string>
     <string name="sign_in_idea_saved">Ideea ta a fost salvată. Conectează-te și vom începe să o construim.</string>
     <string name="app_deleted_change_not_made">Această aplicație a fost ștearsă, așa că modificarea nu a fost făcută.</string>
+    <string name="change_failed_unchanged">Nu am putut face această modificare. Proiectul dvs. nu a fost modificat, așa că vă rugăm să încercați din nou.</string>
+    <string name="build_failed_try_again">Nu am putut crea aplicația dvs. acum. Vă rugăm să încercați din nou.</string>
 </resources>

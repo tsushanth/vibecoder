@@ -647,4 +647,6 @@
     <string name="notif_ready_body">«%1$s» er ferdig bygget. Trykk for å åpne.</string>
     <string name="sign_in_idea_saved">Ideen din er lagret. Logg inn, så begynner vi å bygge den.</string>
     <string name="app_deleted_change_not_made">Denne appen ble slettet, så endringen ble ikke gjort.</string>
+    <string name="change_failed_unchanged">Vi kunne ikke gjøre den endringen. Prosjektet ditt er uendret, så prøv igjen.</string>
+    <string name="build_failed_try_again">Vi kunne ikke bygge appen din akkurat nå. Prøv igjen.</string>
 </resources>

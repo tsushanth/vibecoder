@@ -647,4 +647,6 @@
     <string name="notif_ready_body">«%1$s» түзүлүп бүттү. Ачуу үчүн таптаңыз.</string>
     <string name="sign_in_idea_saved">Идеяңыз сакталды. Кириңиз, биз аны түзө баштайбыз.</string>
     <string name="app_deleted_change_not_made">Бул колдонмо өчүрүлгөн, ошондуктан өзгөртүү киргизилген жок.</string>
+    <string name="change_failed_unchanged">Бул өзгөртүүнү киргизе алган жокпуз. Долбооруңуз өзгөргөн жок, андыктан кайра аракет кылып көрүңүз.</string>
+    <string name="build_failed_try_again">Колдонмоңузду азыр түзө алган жокпуз. Кайра аракет кылып көрүңүз.</string>
 </resources>

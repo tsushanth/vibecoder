@@ -647,4 +647,6 @@
     <string name="notif_ready_body">Ujenzi wa “%1$s” umekamilika. Gusa ili kuifungua.</string>
     <string name="sign_in_idea_saved">Wazo lako limehifadhiwa. Ingia na tutaanza kulijenga.</string>
     <string name="app_deleted_change_not_made">Programu hii imefutwa, kwa hivyo mabadiliko hayakufanywa.</string>
+    <string name="change_failed_unchanged">Hatukuweza kufanya mabadiliko hayo. Mradi wako haujabadilika, kwa hivyo tafadhali jaribu tena.</string>
+    <string name="build_failed_try_again">Hatukuweza kuunda programu yako sasa hivi. Tafadhali jaribu tena.</string>
 </resources>

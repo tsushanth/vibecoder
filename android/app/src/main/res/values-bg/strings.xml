@@ -647,4 +647,6 @@
     <string name="notif_ready_body">Изграждането на „%1$s“ приключи. Докоснете, за да отворите.</string>
     <string name="sign_in_idea_saved">Идеята ви е запазена. Влезте и ще започнем да я изграждаме.</string>
     <string name="app_deleted_change_not_made">Това приложение е изтрито, така че промяната не беше направена.</string>
+    <string name="change_failed_unchanged">Не успяхме да направим тази промяна. Проектът ви е непроменен, така че, моля, опитайте отново.</string>
+    <string name="build_failed_try_again">Не успяхме да създадем приложението ви в момента. Моля, опитайте отново.</string>
 </resources>

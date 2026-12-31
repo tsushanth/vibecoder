@@ -659,4 +659,6 @@
     <string name="notif_ready_body">A(z) „%1$s” elkészült. Koppintson a megnyitáshoz.</string>
     <string name="sign_in_idea_saved">Az ötleted el van mentve. Jelentkezz be, és elkezdjük megépíteni.</string>
     <string name="app_deleted_change_not_made">Ezt az alkalmazást törölték, ezért a módosítás nem történt meg.</string>
+    <string name="change_failed_unchanged">Nem sikerült végrehajtanunk ezt a módosítást. A projektje változatlan, ezért kérjük, próbálja újra.</string>
+    <string name="build_failed_try_again">Most nem sikerült elkészítenünk az alkalmazását. Kérjük, próbálja újra.</string>
 </resources>

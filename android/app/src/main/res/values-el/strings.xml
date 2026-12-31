@@ -659,4 +659,6 @@
     <string name="notif_ready_body">Η δημιουργία του «%1$s» ολοκληρώθηκε. Πατήστε για άνοιγμα.</string>
     <string name="sign_in_idea_saved">Η ιδέα σας αποθηκεύτηκε. Συνδεθείτε και θα αρχίσουμε να τη φτιάχνουμε.</string>
     <string name="app_deleted_change_not_made">Αυτή η εφαρμογή διαγράφηκε, οπότε η αλλαγή δεν έγινε.</string>
+    <string name="change_failed_unchanged">Δεν μπορέσαμε να κάνουμε αυτή την αλλαγή. Το έργο σας παραμένει αμετάβλητο, οπότε παρακαλούμε δοκιμάστε ξανά.</string>
+    <string name="build_failed_try_again">Δεν μπορέσαμε να δημιουργήσουμε την εφαρμογή σας αυτή τη στιγμή. Παρακαλούμε δοκιμάστε ξανά.</string>
 </resources>

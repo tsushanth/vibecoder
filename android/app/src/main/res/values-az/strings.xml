@@ -647,4 +647,6 @@
     <string name="notif_ready_body">«%1$s» qurulması tamamlandı. Açmaq üçün toxunun.</string>
     <string name="sign_in_idea_saved">İdeyanız yadda saxlanıldı. Daxil olun, biz onu qurmağa başlayaq.</string>
     <string name="app_deleted_change_not_made">Bu tətbiq silinib, ona görə də dəyişiklik edilmədi.</string>
+    <string name="change_failed_unchanged">Bu dəyişikliyi edə bilmədik. Layihəniz dəyişməyib, ona görə də zəhmət olmasa yenidən cəhd edin.</string>
+    <string name="build_failed_try_again">Tətbiqinizi hazırda qura bilmədik. Zəhmət olmasa yenidən cəhd edin.</string>
 </resources>

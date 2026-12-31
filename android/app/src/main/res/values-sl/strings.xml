@@ -647,4 +647,6 @@
     <string name="notif_ready_body">Gradnja »%1$s« je končana. Dotaknite se, da odprete.</string>
     <string name="sign_in_idea_saved">Vaša ideja je shranjena. Prijavite se in začeli jo bomo graditi.</string>
     <string name="app_deleted_change_not_made">Ta aplikacija je bila izbrisana, zato sprememba ni bila narejena.</string>
+    <string name="change_failed_unchanged">Te spremembe nismo mogli narediti. Vaš projekt je nespremenjen, zato poskusite znova.</string>
+    <string name="build_failed_try_again">Vaše aplikacije trenutno nismo mogli zgraditi. Poskusite znova.</string>
 </resources>
