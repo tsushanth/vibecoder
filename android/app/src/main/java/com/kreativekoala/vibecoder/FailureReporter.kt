@@ -31,6 +31,9 @@ object FailureReporter {
     @Volatile private var key = ""
     @Volatile private var version = ""
 
+    /** [init] has run; a report made before it is dropped. */
+    val isArmed: Boolean get() = appCtx != null
+
     fun init(context: Context, appName: String, ingestKey: String, versionName: String) {
         appCtx = context.applicationContext
         app = appName; key = ingestKey; version = versionName

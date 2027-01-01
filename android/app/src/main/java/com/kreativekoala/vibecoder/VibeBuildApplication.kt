@@ -39,16 +39,19 @@ class VibeBuildApplication : Application() {
         // Every start below runs one after the other on the main thread: name each one, so a launch ANR can be traced to a step.
         val trace = StartupTrace(SystemClock::uptimeMillis)
         trace.step("hilt")
+        // Reported from a background thread (the main thread may never reach the end of onCreate if Android kills the launch for an
+        // ANR). Started first so a slow Hilt or reporter start is covered too; the report waits until the reporter is armed.
+        trace.watch(limitMs = StartupTrace.SLOW_MS) { step, context ->
+            Log.w("StartupTrace", "still in $step: $context")
+            val giveUp = SystemClock.uptimeMillis() + 60_000
+            while (!FailureReporter.isArmed && SystemClock.uptimeMillis() < giveUp) Thread.sleep(100)
+            FailureReporter.failure("App start", message = "onCreate slow in step $step", context = context)
+        }
         super.onCreate()
         trace.step("failure_reporter")
         // Device facts on every lifecycle heartbeat and signal (robot filtering, owner 2026-12-25). Evaluated on the sender's thread.
         com.kreativekoala.vibecoder.lifecycle.LifecycleSender.extras = { com.kreativekoala.ratingkit.DeviceTags.fields(this) }
         FailureReporter.init(this, "vibebuild", "afr_271ab956be760e9f9b82ef912577ed22", BuildConfig.VERSION_NAME)
-        // Reported from a background thread before Android's 5 s ANR limit; the main thread may never get to the end.
-        trace.watch(limitMs = 4_000) { step, context ->
-            Log.w("StartupTrace", "still in $step: $context")
-            FailureReporter.failure("App start", message = "onCreate slow in step $step", context = context)
-        }
         trace.step("notification_channel")
         NotificationHelper.createChannel(this)
         trace.step("lifecycle")

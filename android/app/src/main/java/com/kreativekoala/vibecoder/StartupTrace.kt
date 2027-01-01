@@ -40,12 +40,17 @@ class StartupTrace(private val clock: () -> Long) {
         }
 
     @Synchronized private fun running(): Pair<String, Map<String, String>>? =
-        current?.let { it to mapOf("step_ms" to (clock() - since).toString(), "done_steps" to timings()) }
+        current?.let { it to mapOf("step" to it, "step_ms" to (clock() - since).toString(), "done_steps" to timings()) }
 
     private fun endCurrent() {
         val now = clock()
         current?.let { done += it to now - since }
         since = now
+    }
+
+    companion object {
+        /** onCreate still running after this long counts as a slow start (as ClearVoice, echonote #174). */
+        const val SLOW_MS = 2_000L
     }
 
     // Slowest first, so a shortened report still has the steps that matter.

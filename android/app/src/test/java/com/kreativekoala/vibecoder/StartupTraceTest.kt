@@ -23,7 +23,7 @@ class StartupTraceTest {
         trace.step("meta"); now.addAndGet(4_000)
         val reports = mutableListOf<Pair<String, Map<String, String>>>()
         trace.watch(limitMs = 1) { step, context -> reports += step to context }.join(5_000)
-        assertEquals(listOf("meta" to mapOf("step_ms" to "4000", "done_steps" to "hilt=20")), reports)
+        assertEquals(listOf("meta" to mapOf("step" to "meta", "step_ms" to "4000", "done_steps" to "hilt=20")), reports)
     }
 
     @Test fun finishedStartReportsNothing() {
@@ -44,6 +44,7 @@ class StartupTraceTest {
             "AppEventsLogger.activateApp(", "FirebaseAnalyticsHelper.initialize(", "TikTokHelper.initialize(", "RatingCounters.init(",
             "RatingKit.init(", "InAppUpdate.init(", "Enjoy.init(", "Notices.init(", "Purchases.configure(", "RegistrationSync(",
         )
+        assertTrue("the watch must start before super.onCreate", body.indexOf("trace.watch(") in 0 until body.indexOf("super.onCreate()"))
         var from = 0
         for (start in starts) {
             val at = body.indexOf(start, from)
