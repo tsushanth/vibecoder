@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BLOG_SLUGS, INDEXABLE_PAGES, NOINDEX_HEADERS, NOINDEX_PATH_PATTERNS, SITE_URL, canonicalUrl } from './seo.ts';
+import { BLOG_SLUGS, HOME_DESCRIPTION, HOME_TITLE, INDEXABLE_PAGES, NOINDEX_HEADERS, NOINDEX_PATH_PATTERNS, SITE_URL, USE_CASE_SLUGS, canonicalUrl, faqJsonLd, homeJsonLd } from './seo.ts';
+import { USE_CASES } from './useCases.ts';
 
 const APP_DIR = fileURLToPath(new URL('../app/', import.meta.url));
 
@@ -91,4 +92,35 @@ test('noindex pages get an X-Robots-Tag header, and indexable pages do not', () 
     assert.ok(noindexed(r), `${r} should be noindex`);
   }
   for (const { path } of INDEXABLE_PAGES) assert.ok(!noindexed(path), `${path} is indexable but matches a noindex pattern`);
+});
+
+test('home and use-case titles and descriptions fit search results (<= 60 / <= 155 chars), ASCII only', () => {
+  const pairs: Array<[string, string]> = [[HOME_TITLE, HOME_DESCRIPTION], ...USE_CASE_SLUGS.map((s) => [USE_CASES[s].metaTitle, USE_CASES[s].metaDescription] as [string, string])];
+  for (const [t, d] of pairs) {
+    assert.ok(t.length <= 60, `title too long (${t.length}): ${t}`);
+    assert.ok(d.length <= 155, `description too long (${d.length}): ${d}`);
+  }
+  assert.equal(new Set(pairs.map((p) => p[0])).size, pairs.length, 'titles must be unique');
+  assert.ok(/^[\x20-\x7E]*$/.test(JSON.stringify(USE_CASES)), 'use-case copy must be ASCII');
+});
+
+test('every use case has its page file and photos that exist', () => {
+  for (const slug of USE_CASE_SLUGS) {
+    assert.equal(USE_CASES[slug].slug, slug);
+    assert.ok(INDEXABLE_PAGES.some((p) => p.path === `/use-cases/${slug}`));
+    for (const img of [USE_CASES[slug].hero, USE_CASES[slug].photo]) {
+      assert.ok(statSync(fileURLToPath(new URL(`../../public${img.src}`, import.meta.url))).size > 10_000, img.src);
+      assert.ok(img.alt.length > 10);
+    }
+  }
+});
+
+test('JSON-LD: publisher is KreativeKoala, the free offer appears only while all-free is on', () => {
+  const free = homeJsonLd(true) as { '@graph': Array<Record<string, unknown>> };
+  const paid = homeJsonLd(false) as { '@graph': Array<Record<string, unknown>> };
+  assert.equal(free['@graph'][0].name, 'KreativeKoala LLC');
+  assert.ok(free['@graph'].some((n) => n['@type'] === 'MobileApplication' && n.operatingSystem === 'Android' && n.offers));
+  assert.ok(paid['@graph'].every((n) => !('offers' in n)));
+  const faq = faqJsonLd([{ q: 'Q?', a: 'A.' }]) as { mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }> };
+  assert.deepEqual(faq.mainEntity.map((e) => [e.name, e.acceptedAnswer.text]), [['Q?', 'A.']]);
 });

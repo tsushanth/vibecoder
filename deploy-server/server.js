@@ -15,7 +15,7 @@ import { createClient } from "@supabase/supabase-js";
 import { requireSecret } from "./requireSecret.js";
 import { requireInternal } from "./internalAuth.js";
 import { BEACON_PATH, EVENT_PATH, createVisitCounter, injectBeacon } from "./visits.js";
-import { siteFor, subdomainFromHost as hostSubdomain } from "./hostRouting.js";
+import { siteFor, subdomainFromHost as hostSubdomain, wwwRedirectTarget } from "./hostRouting.js";
 import { injectPwa, mountPwa, pwaEnabledFor } from "./pwa.js";
 import { DEFAULT_ROBOTS, NOINDEX, canonicalHostFor, canonicalUrl, injectCanonical, isPreviewName, noindexInternal, primaryDomains, unknownInternal } from "./seo.js";
 import { reportFailure, createStreakGate } from "./failureReporter.js";
@@ -536,6 +536,12 @@ const app = express();
 // service answers (deploy, cleanup, serving) is ONE backend_error with the route pattern, never the URL (subdomains).
 httpErrors.wrapAsync(app);
 app.use(httpErrors.track);
+// www.vibebuild.cc -> https://vibebuild.cc (same path): one canonical host for the builder's site (hostRouting.js).
+app.use((req, res, next) => {
+  const target = wwwRedirectTarget(req.headers, BASE_DOMAIN, req.originalUrl);
+  if (target) return res.redirect(301, target);
+  next();
+});
 // Platform paths (/__vb/*, /p/*, /health, /deployments) are never indexed (seo.js).
 app.use(noindexInternal);
 app.use(express.json({ limit: `${Math.ceil(MAX_BUNDLE_SIZE * 1.4)}b` }));

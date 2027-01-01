@@ -42,8 +42,9 @@ function routes(dir: string, prefix = '', group = ''): { path: string; group: st
 }
 
 // Public pages that are deliberately NOT counted: /connect/callback only redirects, /verify-bot is switched off unless VERIFY_BOT_PAGE=on
-// (and counting it would need the privacy list changed first), /admin is ours.
-const NOT_COUNTED = new Set(['/connect/callback', '/verify-bot', '/admin']);
+// (and counting it would need the privacy list changed first), /admin is ours. The /use-cases pages (2027-01-01) are not counted either until the
+// privacy page's list of counted pages names them (Cloudflare Web Analytics in the footer still sees them).
+const NOT_COUNTED = new Set(['/connect/callback', '/verify-bot', '/admin', '/use-cases/ai-app-builder', '/use-cases/build-android-app-without-code', '/use-cases/turn-idea-into-app']);
 
 test('public allowlist: every public page of the site is counted, and nothing else is', () => {
   const all = [{ path: '/', group: '' }, ...routes(APP)];

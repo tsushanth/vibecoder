@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
-import { canonicalUrl } from '@/lib/seo';
+import { canonicalUrl, openGraphFor } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 
-const articles: Record<string, { title: string; date: string; readTime: string; content: string }> = {
+const articles: Record<string, { title: string; seoTitle: string; description: string; date: string; readTime: string; content: string }> = {
   'what-is-vibe-coding': {
+    seoTitle: 'What Is Vibe Coding? A Plain Guide | VibeBuild',
+    description: 'Vibe coding means describing the app you want in plain language and letting AI write it. How it works, who it is for, and how to try it today.',
     title: 'What Is Vibe Coding? The Future of Software Development',
     date: '2026-03-20',
     readTime: '6 min read',
@@ -54,6 +56,8 @@ Whether you're a seasoned developer looking to prototype faster or someone who's
     `,
   },
   'build-web-app-without-coding': {
+    seoTitle: 'How to Build a Web App Without Coding | VibeBuild',
+    description: 'A step-by-step guide to going from an app idea to a live web app without writing code: describe it, test the preview, refine it and publish.',
     title: 'How to Build a Web App Without Writing a Single Line of Code',
     date: '2026-03-18',
     readTime: '8 min read',
@@ -128,6 +132,8 @@ The barrier between having an idea and having a live app has never been lower. W
     `,
   },
   'vibebuild-vs-bolt-vs-lovable': {
+    seoTitle: 'VibeBuild vs Bolt vs Lovable: AI App Builders Compared',
+    description: 'Comparing three AI app builders, VibeBuild, Bolt and Lovable: how each one works, who it suits, and what to look for when you choose one.',
     title: 'VibeBuild vs Bolt vs Lovable: Which AI App Builder Should You Use?',
     date: '2026-03-15',
     readTime: '10 min read',
@@ -200,6 +206,8 @@ The best way to decide? Try all three with their free tiers and see which workfl
     `,
   },
   '5-apps-you-can-build-with-ai': {
+    seoTitle: '5 Apps You Can Build With AI in Minutes | VibeBuild',
+    description: 'Five example apps you can build by describing them to an AI app builder, from a budget tracker to a quiz, with the prompts to try yourself.',
     title: '5 Impressive Apps You Can Build with AI in Under 10 Minutes',
     date: '2026-03-12',
     readTime: '5 min read',
@@ -273,6 +281,8 @@ Browse the [VibeBuild community gallery](/browse) to see hundreds more examples,
     `,
   },
   'ai-app-development-best-practices': {
+    seoTitle: 'AI App Builder Best Practices and Prompts | VibeBuild',
+    description: 'How to get better results from an AI app builder: write clear prompts, build in small steps, test the preview and ask for focused changes.',
     title: 'Best Practices for AI-Assisted App Development',
     date: '2026-03-10',
     readTime: '7 min read',
@@ -360,8 +370,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const article = articles[slug];
   if (!article) return { title: 'Post Not Found' };
   return {
-    title: `${article.title} - VibeBuild Blog`,
-    description: article.content.slice(0, 160).replace(/[#\n]/g, '').trim(),
+    // Written per post (<= 60 / <= 155 chars); the old ones cut the first 160 characters of the markdown, headings run together.
+    title: article.seoTitle,
+    description: article.description,
+    openGraph: openGraphFor(`/blog/${slug}`, article.seoTitle, article.description, 'article'),
     alternates: { canonical: canonicalUrl(`/blog/${slug}`) },
   };
 }
