@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## 2027-01-01 web v86: Explore no longer crashes on Safari before 16.4 (#782 main `f9242a05`)
+- The Explore category matcher (`web/src/lib/projectCategory.ts`, was in `ProjectCard.tsx`) used a regex lookbehind. Safari before 16.4 throws "Invalid regular expression: invalid group specifier name" when it builds one, so the page failed (fix-harness h-38db6480e1). The left word edge is now `(?:^|[^\p{L}\p{N}])`, which gives the same matches. A new test fails on any lookbehind in non-test `web/src` code.
+- **vibebuild-web v86**, image `deployment-01MB92YTE3CY1753Q800B2YVPY` (prev v85 `deployment-01MB3XWSW2TH454W1XSNYDSPZ8`), `flyctl deploy --remote-only` from a clean detached worktree of origin/main `f9242a05` (web tree `d94bc9a4e5` = main). The only web change since v85. claudevin deploy-notes: nothing riding. No secret changed.
+- Live: /community, /browse, /dashboard 200. All 14 chunks they load have 0 lookbehinds, and the category chunks carry the new regex. Tests: web 742/742, CI green.
+- Not verified: an actual Safari 15 load (no such device or browser here).
+- **Rollback:** `flyctl releases rollback v85 -a vibebuild-web`.
+
 ## 2026-12-31 ~23:45 UTC vibe-proxy v43, vibecoder-deploy v35, vibebuild-sms-bot v5: every 5xx and thrown handler error is one backend_error (#777 main `f19bd847`)
 - vibe-proxy: central 5xx hook (method + route template), thrown error -> `{error:'internal', request_id}` + `x-request-id`; coded 5xx bodies keep their shape; unhandledRejection -> backend_error (keeps serving), uncaughtException -> crash then exit 1; failed jobs tick -> `cron jobs_tick`. Connector upstream 5xx passed through are reported, labelled "connector upstream status passed through".
 - vibecoder-deploy: `deploy-server/httpErrors.js` reports one backend_error per 5xx with the route pattern (was: only 500/502/504, matched routes, kind `failure`); async handler failures now reach a central handler (generic 500 + request id) instead of exiting the server.
