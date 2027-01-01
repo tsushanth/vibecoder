@@ -52,6 +52,8 @@ class VibeBuildApplication : Application() {
         // Device facts on every lifecycle heartbeat and signal (robot filtering, owner 2026-12-25). Evaluated on the sender's thread.
         com.kreativekoala.vibecoder.lifecycle.LifecycleSender.extras = { com.kreativekoala.ratingkit.DeviceTags.fields(this) }
         FailureReporter.init(this, "vibebuild", "afr_271ab956be760e9f9b82ef912577ed22", BuildConfig.VERSION_NAME)
+        // The previous run's native crash (abort message, thread name), which the Java crash handler cannot see. Background thread.
+        NativeExitReporter.reportPrevious(this)
         trace.step("notification_channel")
         NotificationHelper.createChannel(this)
         trace.step("lifecycle")
