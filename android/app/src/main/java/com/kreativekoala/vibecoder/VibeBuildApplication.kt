@@ -1,6 +1,8 @@
 package com.kreativekoala.vibecoder
 
 import android.app.Application
+import android.os.SystemClock
+import android.util.Log
 import com.facebook.appevents.AppEventsLogger
 import com.kreativekoala.vibecoder.service.FacebookSDKHelper
 import com.kreativekoala.vibecoder.service.FirebaseAnalyticsHelper
@@ -34,11 +36,25 @@ class VibeBuildApplication : Application() {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onCreate() {
+        // Every start below runs one after the other on the main thread: name each one, so a launch ANR can be traced to a step.
+        val trace = StartupTrace(SystemClock::uptimeMillis)
+        trace.step("hilt")
+        // Reported from a background thread (the main thread may never reach the end of onCreate if Android kills the launch for an
+        // ANR). Started first so a slow Hilt or reporter start is covered too; the report waits until the reporter is armed.
+        trace.watch(limitMs = StartupTrace.SLOW_MS) { step, context ->
+            Log.w("StartupTrace", "still in $step: $context")
+            val giveUp = SystemClock.uptimeMillis() + 60_000
+            while (!FailureReporter.isArmed && SystemClock.uptimeMillis() < giveUp) Thread.sleep(100)
+            FailureReporter.failure("App start", message = "onCreate slow in step $step", context = context) // i18n-ok: report wire value
+        }
         super.onCreate()
+        trace.step("failure_reporter")
         // Device facts on every lifecycle heartbeat and signal (robot filtering, owner 2026-12-25). Evaluated on the sender's thread.
         com.kreativekoala.vibecoder.lifecycle.LifecycleSender.extras = { com.kreativekoala.ratingkit.DeviceTags.fields(this) }
         FailureReporter.init(this, "vibebuild", "afr_271ab956be760e9f9b82ef912577ed22", BuildConfig.VERSION_NAME)
+        trace.step("notification_channel")
         NotificationHelper.createChannel(this)
+        trace.step("lifecycle")
         // Install lifecycle record + short questions: inert unless the switch, endpoint, key and the person's Allow are all present (default OFF).
         com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.init(this)
         com.kreativekoala.vibecoder.ui.telegram.PromoEvents.init(api) // Telegram promotion usage counts
@@ -46,20 +62,25 @@ class VibeBuildApplication : Application() {
         com.kreativekoala.vibecoder.ui.nextstep.NextStepEvents.init(api) // next-step card (publish, tweak) usage counts
 
         // Initialize Facebook SDK for Meta Ads attribution
+        trace.step("meta")
         AppEventsLogger.activateApp(this)
         FacebookSDKHelper.initialize(this)
 
         // Initialize Firebase Analytics for Google Ads conversion tracking
+        trace.step("firebase")
         FirebaseAnalyticsHelper.initialize(this)
 
         // Initialize TikTok Events SDK for install attribution
+        trace.step("tiktok")
         TikTokHelper.initialize(this)
 
         // Initialize RatingKit. Its events go to Firebase Analytics like MeetingMind's, and also to id-free daily counters in
         // Supabase app_lifecycle.prompt_counters (lifecycle/RatingCounters.kt, as GymLog and SurfSense): is the review card ever reached?
+        trace.step("counters")
         com.kreativekoala.vibecoder.lifecycle.RatingCounters.init(this)
         // Steps a new install takes to its first app, before and after sign-in (id-free counters, same store; analytics/ActivationSteps.kt).
         com.kreativekoala.vibecoder.analytics.ActivationSteps.start(this)
+        trace.step("rating_kit")
         RatingKit.setEventListener { FirebaseAnalyticsHelper.logRating(it.analyticsName, it.analyticsParams); com.kreativekoala.vibecoder.lifecycle.RatingCounters.onRating(it); com.kreativekoala.vibecoder.util.RatingFallback.onRating(this, it) }
         RatingKit.init(this, appId = "vibebuild", config = RatingConfig.VIBEBUILD)
 
@@ -67,11 +88,13 @@ class VibeBuildApplication : Application() {
         // export, then back on the main screen), behind the remote flag kreativekoala.llc/app-flags/<pkg>.json (missing = off),
         // and the "Update available / What's new" card from the per-app changelog feed (:whatsnew, started here).
         // Events (update_prompt_shown, ...: version codes and surface only) go to Firebase Analytics.
+        trace.step("in_app_update")
         com.kreativekoala.update.InAppUpdate.init(this, com.kreativekoala.update.InAppUpdate.Config(
             analytics = { name, params -> FirebaseAnalyticsHelper.logRating(name, params) },
         ))
 
         // "Enjoying VibeBuild?" (RatingKit-Android :enjoy): feedback for us only, never decides whether Play's review card shows.
+        trace.step("enjoy")
         com.kreativekoala.enjoy.Enjoy.init(this, com.kreativekoala.vibecoder.util.EnjoyPrompt.config(getString(R.string.app_name)))
         com.kreativekoala.enjoy.Enjoy.setEventListener { name, params ->
             FirebaseAnalyticsHelper.logEnjoyEvent(name, params)
@@ -84,6 +107,7 @@ class VibeBuildApplication : Application() {
 
         // Fix notices (RatingKit-Android :notices): "we're fixing a problem you ran into" / "it's fixed", from the fix harness via the
         // failure-reporter Worker. Inert until the Worker serves notices. Ids are hashed on the phone: the lifecycle install id.
+        trace.step("notices")
         com.kreativekoala.notices.Notices.init(this, com.kreativekoala.notices.Notices.Config(
             appId = "vibebuild",
             ids = { listOf(com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.installId()) },
@@ -91,6 +115,7 @@ class VibeBuildApplication : Application() {
         ))
 
         // Initialize RevenueCat
+        trace.step("revenuecat")
         Purchases.logLevel = if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.WARN
         Purchases.configure(
             PurchasesConfiguration.Builder(this, "goog_ukOquwcrZdyypGtQDKkJDEeoBuY")
@@ -98,6 +123,7 @@ class VibeBuildApplication : Application() {
         )
 
         // Register the signed-in account on the server at every launch and sign-in, then give it this device's push token.
+        trace.step("account_sync")
         val registration = RegistrationSync(
             register = authRepository::register,
             onRegistered = fcmTokenManager::registerTokenForUser,
@@ -111,5 +137,6 @@ class VibeBuildApplication : Application() {
         appScope.launch {
             authRepository.observeUserId().collectLatest { uid -> identity.apply(uid) }
         }
+        Log.i("StartupTrace", "onCreate ms: ${trace.finish()}")
     }
 }
