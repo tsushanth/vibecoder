@@ -59,6 +59,11 @@ object FailureReporter {
         send("failure", flow, message ?: t?.toString() ?: "failure", t?.stackTraceToString().orEmpty(), context)
     }
 
+    /** The previous run died in native code (NativeExitReporter); message is the system's abort text. */
+    fun nativeCrash(message: String, context: Map<String, String> = emptyMap()) {
+        send("crash", "native", message, "", context)
+    }
+
     /** A backend call returned 5xx. Used by the OkHttp interceptor. */
     fun backendError(flow: String, message: String, context: Map<String, String> = emptyMap()) {
         send("backend_error", flow, message, "", context)
