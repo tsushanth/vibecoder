@@ -151,7 +151,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
 
     // Navigation
-    implementation("androidx.navigation:navigation-compose:2.8.5")
+    implementation("androidx.navigation:navigation-compose:2.9.8") // 2.9.x fixes the NavHost predictive-back IndexOutOfBounds crash (h-9bdb8a51c1)
 
     // Hilt DI
     implementation("com.google.dagger:hilt-android:2.60.1")
