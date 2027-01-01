@@ -1,7 +1,5 @@
 package com.kreativekoala.vibecoder.ui.apps.domain
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -145,7 +143,7 @@ private fun DomainDetails(s: CustomDomainState, c: CustomDomainController) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         if (live) {
             Button(
-                onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://${s.domain}"))) },
+                onClick = { com.kreativekoala.vibecoder.util.TapFeedback.openUrl(context, "https://${s.domain}", "custom_domain_open") },
                 colors = ButtonDefaults.buttonColors(containerColor = VibePurple),
                 shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1f)
             ) { Text(stringResource(R.string.open)) }

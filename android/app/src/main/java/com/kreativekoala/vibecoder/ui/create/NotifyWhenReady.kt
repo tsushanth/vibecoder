@@ -54,6 +54,23 @@ private fun hasPermission(context: Context): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
 /**
+ * "Notify me" pressed while the permission is missing: ask again, or, once Android will not ask any more (refused for good),
+ * open the app's notification settings (a message when the phone has no settings page for it). Never silent.
+ */
+internal fun notifyButtonTap(context: Context, askedBefore: Boolean, canExplain: Boolean, ask: () -> Unit) {
+    if (NotificationPromptPolicy.mustUseSettings(askedBefore, canExplain)) {
+        com.kreativekoala.vibecoder.util.TapFeedback.open(
+            context,
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+            "notification_settings",
+            R.string.tap_no_settings
+        )
+    } else {
+        ask()
+    }
+}
+
+/**
  * Shown under a running build. Asks for the notification permission at the first build, and offers a button while it is still
  * missing. [onAllowed] runs when it is granted, so the server learns this phone can show notices.
  */
@@ -96,16 +113,7 @@ fun NotifyWhenReady(onAllowed: () -> Unit) {
                 onClick = {
                     val activity = context as? Activity
                     val canExplain = activity?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == true
-                    if (NotificationPromptPolicy.mustUseSettings(prefs.getBoolean(KEY_ASKED, false), canExplain)) {
-                        com.kreativekoala.vibecoder.util.TapFeedback.open(
-                            context,
-                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
-                            "notification_settings",
-                            com.kreativekoala.vibecoder.R.string.tap_no_settings
-                        )
-                    } else {
-                        ask()
-                    }
+                    notifyButtonTap(context, askedBefore = prefs.getBoolean(KEY_ASKED, false), canExplain = canExplain, ask = ::ask)
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = VibePurple)
             ) { Text(stringResource(R.string.generation_btn_notify)) }

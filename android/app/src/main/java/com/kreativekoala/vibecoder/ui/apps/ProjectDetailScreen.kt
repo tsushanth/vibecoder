@@ -687,6 +687,12 @@ private fun StatItem(label: String, value: String) {
     }
 }
 
+internal fun loadProblemText(problem: ProjectLoadProblem): Int = when (problem) {
+    ProjectLoadProblem.MISSING -> R.string.tap_project_gone
+    ProjectLoadProblem.SIGN_IN -> R.string.err_sign_in_changes
+    ProjectLoadProblem.FAILED -> R.string.tap_project_load_failed
+}
+
 /** The project page's "no app" state: [ProjectLoadProblem.FAILED] offers Retry, [ProjectLoadProblem.MISSING] only Back. */
 @Composable
 internal fun ProjectLoadProblemView(problem: ProjectLoadProblem, onRetry: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -696,7 +702,7 @@ internal fun ProjectLoadProblemView(problem: ProjectLoadProblem, onRetry: () -> 
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = stringResource(if (problem == ProjectLoadProblem.MISSING) R.string.tap_project_gone else R.string.tap_project_load_failed),
+            text = stringResource(loadProblemText(problem)),
             style = MaterialTheme.typography.bodyLarge,
             color = TextSecondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center

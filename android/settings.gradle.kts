@@ -30,6 +30,11 @@ include(":screengeometry")
 project(":screengeometry").projectDir = file("/Users/sushanthtiruvaipati/Documents/GitHub/RatingKit-Android/screengeometry")
 include(":notices")
 project(":notices").projectDir = file("/Users/sushanthtiruvaipati/Documents/GitHub/RatingKit-Android/notices")
+// Bad-state kit (release-process item 7): lint rules (lintChecks) and the BadStateMatrix test helpers (testImplementation only).
+include(":lint-checks")
+project(":lint-checks").projectDir = file("/Users/sushanthtiruvaipati/Documents/GitHub/RatingKit-Android/lint-checks")
+include(":badstate-testing")
+project(":badstate-testing").projectDir = file("/Users/sushanthtiruvaipati/Documents/GitHub/RatingKit-Android/badstate-testing")
 
 include(":crosspromokit")
 project(":crosspromokit").projectDir = file("/Users/sushanthtiruvaipati/Documents/GitHub/CrossPromoKit-Android/crosspromokit")

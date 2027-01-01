@@ -172,7 +172,8 @@ class SseStreamReader @Inject constructor(
         } catch (e: Exception) {
             Log.e("SSE", "Stream error: ${e.message}", e)
             if (!call.isCanceled()) {
-                trySend(SseEvent.Error(e.message ?: appContext.appString(R.string.err_stream_error), connectionLost = SseHttpErrors.lostConnection(e)))
+                // never e.message ("Unable to resolve host ...", "timeout"): offline says check the connection (FailureText)
+                trySend(SseEvent.Error(com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e), connectionLost = SseHttpErrors.lostConnection(e)))
             }
         }
 

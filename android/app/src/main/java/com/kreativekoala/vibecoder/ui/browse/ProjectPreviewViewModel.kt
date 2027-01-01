@@ -64,7 +64,7 @@ class ProjectPreviewViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(isLoading = false, errorMessage = e.message?.takeIf { m -> m.isNotBlank() } ?: appContext.appString(R.string.tap_project_load_failed), loadFinished = true)
+                    it.copy(isLoading = false, errorMessage = appContext.appString(R.string.tap_project_load_failed), loadFinished = true)
                 }
             }
         }
@@ -101,7 +101,7 @@ class ProjectPreviewViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isForkingProject = false,
-                        errorMessage = appContext.appString(R.string.err_fork_failed, serverSays ?: e.message ?: "")
+                        errorMessage = appContext.appString(R.string.err_fork_failed, serverSays ?: com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e))
                     )
                 }
             }

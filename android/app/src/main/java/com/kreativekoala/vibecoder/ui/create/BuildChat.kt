@@ -57,6 +57,14 @@ private fun stepLabel(step: BuildStages.Step): Int = when (step) {
 }
 
 /** Replit-Agent-style chat thread: prompt bubble, plan, streaming build progress, preview card, tweak composer. */
+/** The finished card's title: a deck is not an app ("Your slides are ready"), a dashboard the neutral "Done". Kept after a relaunch. */
+internal fun readyTitle(state: CreateUiState): Int =
+    if (state.chatSlides) R.string.slides_ready else if (state.chatDash) R.string.build_stage_done else R.string.build_chat_ready_title
+
+/** The finished card's "start over" button, in the same terms as [readyTitle]. */
+internal fun startNewLabel(state: CreateUiState): Int =
+    if (state.chatSlides) R.string.slides_start_new else if (state.chatDash) R.string.tab_create else R.string.build_chat_start_new
+
 @Composable
 fun BuildChatThread(
     state: CreateUiState,
@@ -268,7 +276,7 @@ fun BuildChatThread(
             if (stage == ChatStage.Ready) {
                 AssistantCard {
                     // a deck is not an app: "Your slides are ready"; a dashboard the neutral "Done" (instead of "Your app is ready")
-                    Text(stringResource(if (state.chatSlides) R.string.slides_ready else if (state.chatDash) R.string.build_stage_done else R.string.build_chat_ready_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(stringResource(readyTitle(state)), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(Modifier.height(4.dp))
                     val hasPreview = state.bundleDir != null || state.previewUrl != null
                     Text(
@@ -303,7 +311,7 @@ fun BuildChatThread(
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(stringResource(R.string.telegram_continue), color = VibePurple) }
                     Spacer(Modifier.height(6.dp))
-                    TextButton(onClick = { if (state.deployedUrl == null && !leaveAsked) { leaveAsked = true; showLeave = true } else onNewApp() }) { Text(stringResource(if (state.chatSlides) R.string.slides_start_new else if (state.chatDash) R.string.tab_create else R.string.build_chat_start_new), color = TextSecondary) }
+                    TextButton(onClick = { if (state.deployedUrl == null && !leaveAsked) { leaveAsked = true; showLeave = true } else onNewApp() }) { Text(stringResource(startNewLabel(state)), color = TextSecondary) }
                 }
 
                 // A deck: Present and the PowerPoint / PDF files (the section draws nothing unless the server says it is a deck)

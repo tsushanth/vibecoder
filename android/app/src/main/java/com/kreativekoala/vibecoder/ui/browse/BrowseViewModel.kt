@@ -138,7 +138,7 @@ class BrowseViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isForkingId = null,
-                        errorMessage = appContext.appString(R.string.err_fork_failed, e.message ?: "")
+                        errorMessage = appContext.appString(R.string.err_fork_failed, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e))
                     )
                 }
             }

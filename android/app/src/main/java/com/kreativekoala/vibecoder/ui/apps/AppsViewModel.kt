@@ -98,12 +98,19 @@ class AppsViewModel @Inject constructor(
                         _uiState.update { it.copy(visits = visits) }
                     }
                 }
+            } catch (e: CancellationException) {
+                // the screen went away mid-read: not a failure, and no "connection failed" for it
+                _uiState.update { it.copy(isLoading = false, isRefreshing = false) }
+                throw e
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
                         isRefreshing = false,
-                        errorMessage = appContext.appString(R.string.app_data_error_network)
+                        // an expired session says sign in (Retry alone would fail the same way); anything else, the connection
+                        errorMessage = appContext.appString(
+                            if ((e as? retrofit2.HttpException)?.code() == 401) R.string.err_sign_in_changes else R.string.app_data_error_network
+                        )
                     )
                 }
             }
@@ -215,8 +222,11 @@ class AppsViewModel @Inject constructor(
             val failure = try {
                 projectRepository.deleteProject(projectId, userId)
                 null
+            } catch (e: CancellationException) {
+                deleting -= projectId
+                throw e
             } catch (e: Exception) {
-                appContext.appString(R.string.err_delete_failed, e.message ?: "")
+                appContext.appString(R.string.err_delete_failed, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e))
             }
             deleting -= projectId
             // The reload clears errors when it works, so a failed delete is reported after it.

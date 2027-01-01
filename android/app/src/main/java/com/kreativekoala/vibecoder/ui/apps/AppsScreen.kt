@@ -153,7 +153,7 @@ fun AppsScreen(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = stringResource(R.string.app_data_error_network),
+                        text = uiState.errorMessage ?: stringResource(R.string.app_data_error_network),
                         style = MaterialTheme.typography.bodyLarge,
                         color = TextSecondary,
                         textAlign = TextAlign.Center

@@ -82,7 +82,8 @@ data class ProjectDetailUiState(
 )
 
 /** A load that left the screen with no app: [FAILED] (network, server) can be retried; [MISSING] is gone for good. */
-enum class ProjectLoadProblem { FAILED, MISSING }
+/** FAILED: offline or a server error (Retry). MISSING: deleted (Back). SIGN_IN: the server refused the session (401), Retry cannot fix it. */
+enum class ProjectLoadProblem { FAILED, MISSING, SIGN_IN }
 
 @HiltViewModel
 class ProjectDetailViewModel @Inject constructor(
@@ -129,12 +130,19 @@ class ProjectDetailViewModel @Inject constructor(
 
                 // Load version count after project is available
                 if (project != null) loadVersionNumber()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _uiState.update { it.copy(isLoading = false) } // the screen went away: not a failure
+                throw e
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "Failed to load project: ${e.message}", e)
                 // With no app on screen the failure is shown in place, with Retry (the old dialog left a blank page behind it).
                 _uiState.update {
-                    if (it.project == null) it.copy(isLoading = false, loadProblem = if ((e as? retrofit2.HttpException)?.code() == 404) ProjectLoadProblem.MISSING else ProjectLoadProblem.FAILED)
-                    else it.copy(isLoading = false, errorMessage = e.message?.takeIf { m -> m.isNotBlank() } ?: appContext.appString(R.string.tap_project_load_failed))
+                    if (it.project == null) it.copy(isLoading = false, loadProblem = when ((e as? retrofit2.HttpException)?.code()) {
+                        404 -> ProjectLoadProblem.MISSING
+                        401 -> ProjectLoadProblem.SIGN_IN
+                        else -> ProjectLoadProblem.FAILED
+                    })
+                    else it.copy(isLoading = false, errorMessage = appContext.appString(R.string.tap_project_load_failed))
                 }
             }
         }
@@ -201,7 +209,7 @@ class ProjectDetailViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "Auto-deploy preview failed: ${e.message}", e)
                 _uiState.update {
-                    it.copy(isLoadingPreview = false, errorMessage = appContext.appString(R.string.err_preview_failed, e.message ?: ""))
+                    it.copy(isLoadingPreview = false, errorMessage = appContext.appString(R.string.err_preview_failed, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e)))
                 }
                 RiskPrompts.onMoment(appContext, Moment.PREVIEW_FAILED)
             }
@@ -321,11 +329,11 @@ class ProjectDetailViewModel @Inject constructor(
                     RiskPrompts.onMoment(appContext, Moment.PUBLISH_FAILED)
                 }
             } catch (e: Exception) {
-                Log.e("ProjectDetail", appContext.appString(R.string.err_deploy_failed, e.message ?: ""), e)
+                Log.e("ProjectDetail", appContext.appString(R.string.err_deploy_failed, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e)), e)
                 _uiState.update {
                     it.copy(
                         isDeploying = false,
-                        errorMessage = appContext.appString(R.string.err_deploy_failed, e.message ?: "")
+                        errorMessage = appContext.appString(R.string.err_deploy_failed, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e))
                     )
                 }
                 com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.PUBLISH, publishStartedAt, com.kreativekoala.vibecoder.util.Trail.code(e))
@@ -499,7 +507,7 @@ class ProjectDetailViewModel @Inject constructor(
                             if (!event.connectionLost) UnsentTweak.settled(appContext, projectId)
                             com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.CHANGE, changeStartedAt, when { event.systemBusy -> "system_busy"; event.connectionLost -> "connection_lost"; else -> "change_error" })
                             val busy = if (Monetization.ALL_FREE) R.string.create_busy_body_free else R.string.create_busy_body_pro
-                            val message = if (event.systemBusy) appContext.appString(busy) else if (event.rawHttp) appContext.appString(R.string.change_failed_unchanged) else event.error
+                            val message = if (event.systemBusy) appContext.appString(busy) else if (event.httpStatus == 401) appContext.appString(R.string.err_sign_in_tweak) else if (event.rawHttp) appContext.appString(R.string.change_failed_unchanged) else event.error
                             _uiState.update {
                                 it.copy(isTweaking = false, tweakPhase = "", errorMessage = message, tweakDraft = desc)
                             }
@@ -512,7 +520,7 @@ class ProjectDetailViewModel @Inject constructor(
                 UnsentTweak.settled(appContext, projectId)
                 com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.CHANGE, changeStartedAt, com.kreativekoala.vibecoder.util.Trail.code(e))
                 _uiState.update {
-                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_failed_reason, e.message ?: ""), tweakDraft = desc)
+                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_failed_reason, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e)), tweakDraft = desc)
                 }
             }
         }
@@ -636,7 +644,7 @@ class ProjectDetailViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(isReverting = false, errorMessage = appContext.appString(R.string.err_restore_failed, e.message ?: ""))
+                    it.copy(isReverting = false, errorMessage = appContext.appString(R.string.err_restore_failed, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e)))
                 }
             }
         }
@@ -654,7 +662,7 @@ class ProjectDetailViewModel @Inject constructor(
                 _uiState.update { it.copy(adsEnabled = response.adsEnabled) }
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "Toggle ads failed: ${e.message}")
-                _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_ads_update, e.message ?: "")) }
+                _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_ads_update, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e))) }
             }
         }
     }
@@ -701,7 +709,7 @@ class ProjectDetailViewModel @Inject constructor(
                     it.copy(
                         isExportingApk = false,
                         apkExportProgress = "",
-                        errorMessage = appContext.appString(R.string.err_export_failed, e.message ?: "")
+                        errorMessage = appContext.appString(R.string.err_export_failed, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e))
                     )
                 }
             }
@@ -715,7 +723,8 @@ class ProjectDetailViewModel @Inject constructor(
             true
         } catch (e: Exception) {
             Log.e("ProjectDetail", "Opening the export link failed: ${e.message}", e)
-            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_export_failed, e.message ?: "")) }
+            // no browser on the phone (or the system refused): say so, never the exception's text
+            _uiState.update { it.copy(errorMessage = appContext.appString(R.string.tap_no_browser)) }
             false
         }
     }
