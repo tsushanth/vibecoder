@@ -16,7 +16,7 @@ enum class SlidesFormat(val mime: String, val ext: String) {
 }
 
 /** How a deck download ended, in the terms the screen needs. */
-enum class SlidesResult { OK, NOT_DECK, PDF_FAILED, NETWORK, FAILED }
+enum class SlidesResult { OK, NOT_DECK, PDF_FAILED, NETWORK, FAILED, SIGN_IN }
 
 /** Seam for unit tests. */
 interface SlidesApi {
@@ -61,6 +61,7 @@ class SlidesRepository @Inject constructor(private val api: VibeBuildApi) : Slid
             val code = PlanRetry.codeOf(body)
             return when {
                 code == "not_a_deck" -> SlidesResult.NOT_DECK
+                status == 401 -> SlidesResult.SIGN_IN // the session ended: "Try again" would fail the same way
                 format == SlidesFormat.PDF -> SlidesResult.PDF_FAILED
                 else -> SlidesResult.FAILED
             }

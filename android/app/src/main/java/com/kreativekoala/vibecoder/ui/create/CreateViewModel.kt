@@ -1107,7 +1107,7 @@ class CreateViewModel @Inject constructor(
                             if (event.systemBusy) {
                                 showSystemBusy()
                             } else if (queuedProjectId == null) {
-                                failBuild(if (event.rawHttp) appContext.appString(R.string.build_failed_try_again) else event.error)
+                                failBuild(if (event.httpStatus == 401) appContext.appString(R.string.err_sign_in_changes) else if (event.rawHttp) appContext.appString(R.string.build_failed_try_again) else event.error)
                             }
                             // else: build may still be running; the progress poller decides
                         }
@@ -1565,7 +1565,7 @@ class CreateViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isSaving = false,
-                        errorMessage = appContext.getString(R.string.create_error_save_failed, e.message ?: "")
+                        errorMessage = appContext.getString(R.string.create_error_save_failed, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e))
                     )
                 }
             }
@@ -1676,7 +1676,7 @@ class CreateViewModel @Inject constructor(
                     )
                     _uiState.update { it.copy(savedProjectId = projectId) }
                 } catch (e: Exception) {
-                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_before_tweak, e.message ?: ""), tweakDraft = draft) }
+                    _uiState.update { it.copy(errorMessage = appContext.appString(R.string.err_save_before_tweak, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e)), tweakDraft = draft) }
                     return@launch
                 }
             }
@@ -1764,7 +1764,7 @@ class CreateViewModel @Inject constructor(
                             _uiState.update {
                                 it.copy(
                                     isTweaking = false, tweakPhase = "", tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = draft,
-                                    errorMessage = if (event.systemBusy) null else if (event.rawHttp) appContext.appString(R.string.change_failed_unchanged) else event.error,
+                                    errorMessage = if (event.systemBusy) null else if (event.httpStatus == 401) appContext.appString(R.string.err_sign_in_tweak) else if (event.rawHttp) appContext.appString(R.string.change_failed_unchanged) else event.error,
                                     showSystemBusyDialog = it.showSystemBusyDialog || event.systemBusy
                                 ).let(reopen)
                             }
@@ -1773,12 +1773,14 @@ class CreateViewModel @Inject constructor(
                     }
                 }
             } catch (e: CancellationException) {
+                // no spinner left behind ("Applying changes..." forever); the change itself stays to be asked about (UnsentTweak)
+                _uiState.update { it.copy(isTweaking = false, tweakPhase = "") }
                 throw e
             } catch (e: Exception) {
                 UnsentTweak.settled(appContext, projectId)
                 com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.CHANGE, lastTweakSentAt(), com.kreativekoala.vibecoder.util.Trail.code(e))
                 _uiState.update {
-                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_tweak_failed, e.message ?: ""), tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = draft).let(reopen)
+                    it.copy(isTweaking = false, tweakPhase = "", errorMessage = appContext.appString(R.string.err_tweak_failed, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e)), tweakTurns = markLastTweak(it.tweakTurns, false), tweakDraft = draft).let(reopen)
                 }
                 saveTurns()
             }
@@ -1973,7 +1975,7 @@ class CreateViewModel @Inject constructor(
                     it.copy(
                         isDeploying = false,
                         isSaving = false,
-                        errorMessage = appContext.getString(R.string.create_error_publish_failed, e.message ?: "")
+                        errorMessage = appContext.getString(R.string.create_error_publish_failed, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e))
                     )
                 }
                 com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.PUBLISH, publishStartedAt, com.kreativekoala.vibecoder.util.Trail.code(e))

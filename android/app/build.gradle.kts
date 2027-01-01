@@ -230,6 +230,10 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     // Screen geometry kit (RatingKit-Android/screengeometry): fails on a tappable or text under a system bar, or clipped text.
     testImplementation(project(":screengeometry"))
+    // RatingKit-Android bad-state kit: lint rules (UnguardedStartActivity, RawHttpTextInUi, ExceptionMessageInUi,
+    // SilentCatchInTapHandler) and the BadStateMatrix test helpers (src/test/.../badstate).
+    lintChecks(project(":lint-checks"))
+    testImplementation(project(":badstate-testing"))
     testImplementation("io.mockk:mockk:1.13.13")
     // Real org.json for plain-JVM unit tests (the Android SDK copy is a "not mocked" stub); the lifecycle payload tests build and parse JSON.
     testImplementation("org.json:json:20231013")

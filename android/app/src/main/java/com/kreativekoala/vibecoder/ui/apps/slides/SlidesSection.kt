@@ -69,4 +69,5 @@ internal fun resultText(r: SlidesResult): Int = when (r) {
     SlidesResult.PDF_FAILED -> R.string.slides_err_pdf
     SlidesResult.NETWORK -> R.string.code_error_network
     SlidesResult.FAILED -> R.string.code_error_unknown
+    SlidesResult.SIGN_IN -> R.string.err_sign_in_changes
 }
