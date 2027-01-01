@@ -95,6 +95,12 @@ android {
         buildConfig = true
     }
 
+    lint {
+        // RatingKit-Android :lint-checks: raw "HTTP 500" / "HTTP $code" text shown to people is an error here (0 findings on
+        // 2026-12-31, #779), so lintDebug and :app:checkNoRawHttpText fail on a new one. The other kit rules stay warnings.
+        error += "RawHttpTextInUi"
+    }
+
     testOptions {
         // android.util.Log etc. return defaults instead of throwing in JVM unit tests.
         unitTests.isReturnDefaultValues = true
@@ -255,3 +261,19 @@ dependencies {
 kapt {
     correctErrorTypes = true
 }
+
+// Fails when lintDebug reports RawHttpTextInUi (raw "HTTP <code>" text shown to the user), like ScribeAI. Part of `check`.
+val checkNoRawHttpText by tasks.registering {
+    group = "verification"
+    description = "Fails if lint found raw HTTP status text in the UI (RawHttpTextInUi)."
+    dependsOn("lintDebug")
+    val report = layout.buildDirectory.file("reports/lint-results-debug.xml")
+    doLast {
+        val file = report.get().asFile
+        if (!file.exists()) throw GradleException("lint report missing: ${file.path}")
+        val hits = Regex("id=\"RawHttpTextInUi\"").findAll(file.readText()).count()
+        if (hits > 0) throw GradleException("RawHttpTextInUi: $hits place(s) show raw HTTP text to users. See ${file.path}")
+        logger.lifecycle("RawHttpTextInUi: 0 findings")
+    }
+}
+tasks.named("check") { dependsOn(checkNoRawHttpText) }
