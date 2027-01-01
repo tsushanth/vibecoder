@@ -45,7 +45,7 @@ class VibeBuildApplication : Application() {
             Log.w("StartupTrace", "still in $step: $context")
             val giveUp = SystemClock.uptimeMillis() + 60_000
             while (!FailureReporter.isArmed && SystemClock.uptimeMillis() < giveUp) Thread.sleep(100)
-            FailureReporter.failure("App start", message = "onCreate slow in step $step", context = context)
+            FailureReporter.failure("App start", message = "onCreate slow in step $step", context = context) // i18n-ok: report wire value
         }
         super.onCreate()
         trace.step("failure_reporter")
