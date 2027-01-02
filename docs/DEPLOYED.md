@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## 2027-01-02 ~00:50 UTC web v88: Gaugemint counts /use-cases/*, privacy list names them; legal name in JSON-LD (#788 main `d0d4706e`)
+- `COUNTED_PATHS` (Gaugemint `data-include`) += `/use-cases/*`. Privacy page list of counted public pages: "(home, about, FAQ, blog, browse, terms, privacy, SMS and delete-account, and the Telegram start page)" -> "(home, about, FAQ, blog, use cases, browse, terms, privacy, SMS and delete-account, the app-from-a-screenshot page, and the Telegram start page)" (/from-screenshot was already counted but not named); last updated January 1, 2027. Organization JSON-LD name "KreativeKoala LLC" -> "KreativeKoalaSolutions LLC" (+ legalName). Visible branding unchanged.
+- **vibebuild-web v88** `deployment-01MB9XW15FNTQ6HTPP45EVTNJH` (prev v87 `deployment-01MB9V6MR8XH3V9XRAF94AVBJQ`), `flyctl deploy --remote-only` from a clean detached worktree of origin/main `d0d4706e` (web tree `4149c0b5` = main). claudevin deploy-notes: #776 and #513 riding, both Android-only (no web effect). No secret changed.
+- Live: home JSON-LD legalName KreativeKoalaSolutions LLC; /privacy shows the new list; tag chunk carries `/use-cases/*`. Tests: seo/analytics/posthog 35/35; CI green.
+- **Rollback:** `flyctl releases rollback v87 -a vibebuild-web`.
+
 ## 2027-01-02 ~00:03 UTC web v87 + vibecoder-deploy v36: getting-found SEO (#786 main `ccddf8f9`)
 - web: 3 use-case pages (/use-cases/ai-app-builder, /use-cases/build-android-app-without-code, /use-cases/turn-idea-into-app) linked from home + footer; home title/description around "AI app builder"; JSON-LD (home: Organization KreativeKoala LLC, WebSite, WebApplication, MobileApplication; FAQPage on /faq and the use-case pages); 1200x630 /opengraph-image + /twitter-image on every page; blog titles <= 60 and real descriptions; robots names AI crawlers, disallows /api/admin; llms.txt updated; IndexNow key file `/2756544edbe07d98f8ee51f3522a6104.txt`.
 - vibecoder-deploy: `www.vibebuild.cc` now 301 to `https://vibebuild.cc` (same path); it answered "Project Not Found" 404 before.
