@@ -23,6 +23,8 @@
 - AI app builder (no code): https://vibebuild.cc/use-cases/ai-app-builder
 - Build an Android app without code: https://vibebuild.cc/use-cases/build-android-app-without-code
 - Turn an idea into an app: https://vibebuild.cc/use-cases/turn-idea-into-app
+- Build a booking app without code: https://vibebuild.cc/use-cases/build-booking-app
+- Make your own habit tracker app: https://vibebuild.cc/use-cases/habit-tracker-app
 - Screenshot to app: https://vibebuild.cc/from-screenshot
 - Browse community apps: https://vibebuild.cc/browse
 - Frequently asked questions: https://vibebuild.cc/faq

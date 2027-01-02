@@ -49,6 +49,8 @@ export function MarketingFooter() {
           <Link href="/use-cases/ai-app-builder" className="transition hover:text-foreground">AI app builder</Link>
           <Link href="/use-cases/build-android-app-without-code" className="transition hover:text-foreground">Android apps</Link>
           <Link href="/use-cases/turn-idea-into-app" className="transition hover:text-foreground">Idea to app</Link>
+          <Link href="/use-cases/build-booking-app" className="transition hover:text-foreground">Booking apps</Link>
+          <Link href="/use-cases/habit-tracker-app" className="transition hover:text-foreground">Habit trackers</Link>
           <Link href="/terms" className="transition hover:text-foreground">Terms</Link>
           <Link href="/privacy" className="transition hover:text-foreground">Privacy</Link>
           <Link href="/delete-account" className="transition hover:text-foreground">Delete account</Link>
