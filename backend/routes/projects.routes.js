@@ -2793,7 +2793,7 @@ router.post('/:id/export-apk', async (req, res) => {
         // Get project
         const { data: project, error } = await supabase
             .from('projects')
-            .select('id, title, github_repo, creator_id, preview_url, published_url')
+            .select('id, title, github_repo, creator_id, preview_url, published_url, status')
             .eq('id', id)
             .single();
 
@@ -2822,6 +2822,10 @@ router.post('/:id/export-apk', async (req, res) => {
             }
         }
 
+        // Opened while it is still being built: no code yet is not a failure (same cause and answer as the preview deploy, 409 not_ready).
+        if (!bundle && ['building', 'question', 'queued'].includes(project.status)) {
+            return res.status(409).json({ error: 'This app is still being built. You can export it when the build finishes.', code: 'not_ready' });
+        }
         if (!bundle) {
             return fail(400, 'Could not retrieve project bundle. Try previewing the project first.', 'NO_RESULT');
         }
