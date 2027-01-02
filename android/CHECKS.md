@@ -46,4 +46,13 @@ Filled in by the release agent from the PRs since the last Play release (`git lo
 
 | id | PR | Change | Steps | Pass |
 |---|---|---|---|---|
-| X1 | # | | | |
+2.8.24 (124), since 2.8.22 (122) `0f3560b7` (123 was never uploaded):
+
+| id | PR | Change | Steps | Pass |
+|---|---|---|---|---|
+| X1 | #794 | Preview/Publish on an app still building | Start a build, go to My Apps while it is building, open that app, tap Preview and Publish | no "Couldn't create preview" / error dialog: the "Building your app..." card with OK shows; after the build finishes, Preview opens |
+| X2 | #785 | navigation-compose 2.9.8 (predictive back crash) | Cancelled (start and release back) and full back swipes on project page, Account, a sheet, the preview | no crash; cancelled swipes stay on the screen |
+| X3 | #776, #784 | Startup timing + watchdog, native-crash report | Cold start and relaunch | no visible change; app starts normally |
+| X4 | #771, #779 | Failures shown in words (Create/change, Publish, delete) | Offline Create, offline Publish, delete with a dead session | our own sentence ("We couldn't build your app just now...", "check your connection", "sign in"), never "Unable to resolve host" / "HTTP 401" / "HTTP 500" |
+| X5 | #513 | My Apps empty state has a Create button | New account with no apps: My Apps | empty message + Create button, which opens the Create tab |
+| X6 | #770 | Fix-notice card (inert) | Whole run | no notice card shows |
