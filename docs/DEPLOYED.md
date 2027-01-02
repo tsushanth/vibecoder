@@ -1,5 +1,10 @@
 # Deployed releases (Play)
 
+## 2027-01-02 ~05:11 UTC web v91: sign-in no longer fails after 10 s on an orphaned Supabase auth lock (#802 main `e9aad0e5`)
+- **vibebuild-web v91** `deployment-01MBACTD47BMJD6QR6N6B91H8X` (image sha256 `199b9ded...4d85f`; prev v90 `deployment-01MBAAH6M9YF5NJ8EP5W3C600X`), `flyctl deploy --remote-only` from a clean detached worktree of origin/main `e9aad0e5` (web tree `810e673d` = main). Only #802 changed `web/` since v90. claudevin deploy-notes: nothing riding. No secret changed.
+- Fix run h-67706da3e1 (web_error unhandledrejection "Acquiring an exclusive Navigator LockManager lock ... timed out waiting 10000ms"). Checked in headless Chrome with a second same-origin tab holding `lock:sb-owvvrljdfnhntwedepkl-auth-token` forever: v90 logged 3 unhandled rejections (the reported error), v91 logged 0 and one "taking it over to recover" warning.
+- Rollback: `flyctl deploy --image registry.fly.io/vibebuild-web:deployment-01MBAAH6M9YF5NJ8EP5W3C600X -a vibebuild-web` (v90), then revert #802 on main.
+
 ## 2027-01-02 ~04:45 UTC Android 2.8.24 (124): Play production 100% submitted (#794, #785, #784, #776, #779, #771, #770, #513, #796, #797; main `4cc8f742`)
 - Source: origin/main `4cc8f742` (#795 version bump, then #797 fix found in the phone check). 123 (#772) was bumped but never uploaded; Play production was 122. Built with build-slot from a clean detached worktree, `:app:bundleRelease` + `.prtest` `:app:assembleRelease` (prtest.init.gradle, temporary release google-services client, removed), R8 as configured, upload key SHA1 `FB:0E:F9:...:70:9D` (= previous AABs). AAB sha256 `7f701eddf29a13fcdc402571faf5b2faa8af9e534a99f125ca0dab65c6fe7a44`. Unit tests 960/960.
 - Play edit `14545960181734533058`, production 100%, committed (sent for review). Track read back: production 2.8.24 ['124'] completed. Notes from the feed (kreative-koala-legal #521). Rollback: ship 125 from a revert.
