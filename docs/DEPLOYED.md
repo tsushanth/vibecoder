@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## 2027-01-02 ~01:50 UTC web v89: use-case pages for booking apps and habit trackers (#791 main `07617cd7`)
+- /use-cases/build-booking-app and /use-cases/habit-tracker-app (existing UseCasePage: canonical, FAQPage JSON-LD, og image), linked from the home grid, footer, sitemap (20 URLs) and llms.txt. Getting-found work, owner 2027-01-01.
+- **vibebuild-web v89** `deployment-01MBA047TCX4FE1TQWJ6MJVAM7` (prev v88 `deployment-01MB9XW15FNTQ6HTPP45EVTNJH`), `flyctl deploy --remote-only` from a clean detached worktree of origin/main `07617cd7` (web tree `72474393` = main). No secret changed.
+- Live: both pages 200 with title, canonical, og:image, FAQPage JSON-LD; home links them; a published app still 200. IndexNow POST (2 pages + llms.txt) -> 200. Tests: web 745/745, CI green.
+- **Rollback:** `flyctl releases rollback v88 -a vibebuild-web`.
+
 ## 2027-01-02 ~00:50 UTC web v88: Gaugemint counts /use-cases/*, privacy list names them; legal name in JSON-LD (#788 main `d0d4706e`)
 - `COUNTED_PATHS` (Gaugemint `data-include`) += `/use-cases/*`. Privacy page list of counted public pages: "(home, about, FAQ, blog, browse, terms, privacy, SMS and delete-account, and the Telegram start page)" -> "(home, about, FAQ, blog, use cases, browse, terms, privacy, SMS and delete-account, the app-from-a-screenshot page, and the Telegram start page)" (/from-screenshot was already counted but not named); last updated January 1, 2027. Organization JSON-LD name "KreativeKoala LLC" -> "KreativeKoalaSolutions LLC" (+ legalName). Visible branding unchanged.
 - **vibebuild-web v88** `deployment-01MB9XW15FNTQ6HTPP45EVTNJH` (prev v87 `deployment-01MB9V6MR8XH3V9XRAF94AVBJQ`), `flyctl deploy --remote-only` from a clean detached worktree of origin/main `d0d4706e` (web tree `4149c0b5` = main). claudevin deploy-notes: #776 and #513 riding, both Android-only (no web effect). No secret changed.
