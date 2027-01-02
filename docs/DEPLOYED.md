@@ -1,5 +1,12 @@
 # Deployed releases (Play)
 
+## 2027-01-02 ~00:03 UTC web v87 + vibecoder-deploy v36: getting-found SEO (#786 main `ccddf8f9`)
+- web: 3 use-case pages (/use-cases/ai-app-builder, /use-cases/build-android-app-without-code, /use-cases/turn-idea-into-app) linked from home + footer; home title/description around "AI app builder"; JSON-LD (home: Organization KreativeKoala LLC, WebSite, WebApplication, MobileApplication; FAQPage on /faq and the use-case pages); 1200x630 /opengraph-image + /twitter-image on every page; blog titles <= 60 and real descriptions; robots names AI crawlers, disallows /api/admin; llms.txt updated; IndexNow key file `/2756544edbe07d98f8ee51f3522a6104.txt`.
+- vibecoder-deploy: `www.vibebuild.cc` now 301 to `https://vibebuild.cc` (same path); it answered "Project Not Found" 404 before.
+- **vibebuild-web v87** `deployment-01MB9V6MR8XH3V9XRAF94AVBJQ` (prev v86 `deployment-01MB92YTE3CY1753Q800B2YVPY`); **vibecoder-deploy v36** `deployment-01MB9VA7MMGYBH28STF3R5YPRF` (prev v35 `deployment-01MB787AJ9PDG3FRS96GNN5FWN`). `flyctl deploy --remote-only` from a clean detached worktree of origin/main `ccddf8f9`; web tree `a7fe964c22`, deploy-server tree `b4216c198b` = main. No secret changed.
+- Live: all new pages 200, titles/canonicals/og:image/JSON-LD parse checked, sitemap 18 URLs, www 301, published apps still 200, /health ok. IndexNow POST (18 URLs) -> 202.
+- **Rollback:** `flyctl releases rollback v86 -a vibebuild-web`; `flyctl deploy -a vibecoder-deploy --image registry.fly.io/vibecoder-deploy:deployment-01MB787AJ9PDG3FRS96GNN5FWN`.
+
 ## 2027-01-01 web v86: Explore no longer crashes on Safari before 16.4 (#782 main `f9242a05`)
 - The Explore category matcher (`web/src/lib/projectCategory.ts`, was in `ProjectCard.tsx`) used a regex lookbehind. Safari before 16.4 throws "Invalid regular expression: invalid group specifier name" when it builds one, so the page failed (fix-harness h-38db6480e1). The left word edge is now `(?:^|[^\p{L}\p{N}])`, which gives the same matches. A new test fails on any lookbehind in non-test `web/src` code.
 - **vibebuild-web v86**, image `deployment-01MB92YTE3CY1753Q800B2YVPY` (prev v85 `deployment-01MB3XWSW2TH454W1XSNYDSPZ8`), `flyctl deploy --remote-only` from a clean detached worktree of origin/main `f9242a05` (web tree `d94bc9a4e5` = main). The only web change since v85. claudevin deploy-notes: nothing riding. No secret changed.
