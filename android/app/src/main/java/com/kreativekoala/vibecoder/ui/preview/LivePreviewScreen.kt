@@ -234,10 +234,10 @@ fun LivePreviewScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = deployedUrl,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = VibePurple
+                // the address itself opens it too, like the button below (a link that ignored taps)
+                PublishedLink(
+                    url = deployedUrl,
+                    onOpen = { com.kreativekoala.vibecoder.util.TapFeedback.openUrl(context, openUrl ?: deployedUrl, "publish_sheet_link") }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
