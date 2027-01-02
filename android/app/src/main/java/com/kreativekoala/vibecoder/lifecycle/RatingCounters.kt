@@ -61,7 +61,23 @@ object RatingCounters {
     fun countersFor(event: RatingEvent, firstBlockThisSession: (RatingEvent.BlockReason) -> Boolean = { true }): List<Pair<String, String>> {
         if (event is RatingEvent.Blocked && !firstBlockThisSession(event.reason)) return emptyList()
         val main = forRating(event) ?: return emptyList()
+        if (event is RatingEvent.Blocked) causeCounter(event.reason, event.analyticsParams["error_code"])?.let { return listOf(main, it) }
         return if (event is RatingEvent.FlowResult) listOf(main, (FLOW_MS_PREFIX + flowBucket(event.elapsedMs)) to "shown") else listOf(main)
+    }
+
+    const val ERROR_CAUSE_PREFIX = "rating_err."
+    private val ERROR_CODE = Regex("^[a-z0-9_]{1,18}$")
+
+    /**
+     * The split of rating_blocked_recent_error by cause (2027-01-01): "rating_err.<code>", sent with that total and under the same
+     * once-per-session rule, so the split adds up to it. [errorCode] is RatingKit's `error_code` param on the block (RatingKit
+     * ErrorCause: the code given to RatingKit.reportError or noted just before/after it); "unknown" when there is none. Null for
+     * other reasons. Same prefix and code rule as RatingKit's Blocked.causeTrigger (read from the params so this builds against
+     * any RatingKit checkout). 11 + 18 chars, plus at most 19 of robot/test tags, fits the server's 48.
+     */
+    fun causeCounter(reason: RatingEvent.BlockReason, errorCode: String?): Pair<String, String>? {
+        if (reason != RatingEvent.BlockReason.RECENT_ERROR) return null
+        return (ERROR_CAUSE_PREFIX + (errorCode?.takeIf { ERROR_CODE.matches(it) } ?: "unknown")) to "ignored"
     }
 
     /** Block reasons already counted in this process (one app session). */

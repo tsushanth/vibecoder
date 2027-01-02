@@ -482,7 +482,7 @@ class ProjectDetailViewModel @Inject constructor(
 
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         followJob?.cancel()
-        if (runtimeErrors.isNotEmpty()) com.kreativekoala.ratingkit.RatingKit.reportError() // a broken app: no rating prompt now
+        if (runtimeErrors.isNotEmpty()) com.kreativekoala.vibecoder.util.RatingQuiet.error("runtime_errors") // a broken app: no rating prompt now
         val changeStartedAt = System.currentTimeMillis()
         viewModelScope.launch {
             _uiState.update { it.copy(isTweaking = true, tweakPhase = appContext.appString(R.string.progress_applying_changes), tweakDraft = null, tweakOutcome = null) }

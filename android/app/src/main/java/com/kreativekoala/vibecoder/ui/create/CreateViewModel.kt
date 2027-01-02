@@ -1269,7 +1269,7 @@ class CreateViewModel @Inject constructor(
             failed = it.chatStage != ChatStage.Ready
             if (!failed) it
             else {
-                com.kreativekoala.ratingkit.RatingKit.reportError() // stay quiet for a while after a failed build
+                com.kreativekoala.vibecoder.util.RatingQuiet.error(category) // stay quiet for a while after a failed build
                 FirebaseAnalyticsHelper.logGenerationFailed(category)
                 com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.BUILD, it.buildStartedAtMs, category)
                 it.copy(chatStage = ChatStage.Failed, buildFailure = message, buildFinishedAtMs = System.currentTimeMillis())
@@ -1641,7 +1641,7 @@ class CreateViewModel @Inject constructor(
         NextStepPrefs.markTweaked(appContext) // the next-day reminder is only for people who have not changed their first app
         // someone fixing a broken app is not asked to rate this one
         if (runtimeErrors.isNotEmpty()) {
-            com.kreativekoala.ratingkit.RatingKit.reportError()
+            com.kreativekoala.vibecoder.util.RatingQuiet.error("runtime_errors")
             _uiState.update { it.copy(pendingEnjoy = null) }
         }
         followJob?.cancel()
@@ -1835,7 +1835,7 @@ class CreateViewModel @Inject constructor(
     }
 
     private fun markLastTweak(turns: List<TweakTurn>, ok: Boolean, reply: String? = null, notes: BuildNotes? = null, nextSteps: List<NextStepItem> = emptyList()): List<TweakTurn> {
-        if (!ok) com.kreativekoala.ratingkit.RatingKit.reportError() // visible "tweak didn't go through": stay quiet for a while
+        if (!ok) com.kreativekoala.vibecoder.util.RatingQuiet.error("tweak_failed") // visible "tweak didn't go through": stay quiet for a while
         val i = turns.indexOfLast { it.done == null }
         return if (i < 0) turns else turns.toMutableList().also { it[i] = it[i].copy(done = ok, reply = reply, notes = notes, nextSteps = nextSteps) }
     }
