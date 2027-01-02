@@ -63,8 +63,10 @@ class SseStreamReader @Inject constructor(
     @ApplicationContext private val appContext: Context
 ) {
 
+    // Connect timeout and the no-network check: see NetworkConfig. The long read timeout is what builds and changes need.
     private val sseClient = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
+        .addInterceptor(OfflineInterceptor.forContext(appContext))
+        .connectTimeout(NetworkConfig.CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
         .readTimeout(Constants.SSE_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .pingInterval(20, TimeUnit.SECONDS) // Send HTTP/2 PING frames to keep connection alive through load balancers

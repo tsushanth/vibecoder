@@ -20,7 +20,7 @@ class PreviewIsolationSourceTest {
         val server = MockWebServer().also { it.start() }
         try {
             server.enqueue(MockResponse())
-            val client = AppModule.provideOkHttpClient(AuthInterceptor(object : AccessTokenProvider { override fun tokenFor(host: String): String? = null }))
+            val client = AppModule.buildOkHttpClient(AuthInterceptor(object : AccessTokenProvider { override fun tokenFor(host: String): String? = null }), com.kreativekoala.vibecoder.data.remote.OfflineInterceptor { false }, debug = true)
             client.newCall(Request.Builder().url(server.url("/")).build()).execute().close()
             val sent = server.takeRequest()
             assertEquals("1", sent.getHeader("x-preview-isolated"))

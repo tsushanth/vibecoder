@@ -22,7 +22,7 @@ import java.net.UnknownHostException
 
 /** What the change stream reports when the connection, not the server, ends it. */
 class SseTweakStreamTest {
-    private val context = mockk<Context>(relaxed = true) { every { getString(any<Int>()) } returns "stream error" }
+    private val context = mockk<Context>(relaxed = true) { every { getString(any<Int>()) } returns "stream error"; every { getSystemService(any<String>()) } returns null }
     private val server = MockWebServer()
 
     @Before fun setUp() = server.start()
