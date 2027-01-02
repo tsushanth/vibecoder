@@ -25,6 +25,9 @@ class AuthInterceptor @Inject constructor(
             val token = try { tokens.tokenFor(original.url.host) } catch (e: Exception) { null }
             if (token != null) builder.header("Authorization", "Bearer $token")
         }
-        return chain.proceed(builder.build())
+        val response = chain.proceed(builder.build())
+        // a 401 from our API: the session is dead, the app takes the person to sign-in (SessionExpiry)
+        SessionExpiry.onResponse(response.code, original.url.host, original.url.encodedPath)
+        return response
     }
 }

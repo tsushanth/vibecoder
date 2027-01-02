@@ -42,6 +42,10 @@ class AuthViewModel @Inject constructor(
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
+    /** Sign-ins completed on this screen. Signing in again over a session the server refused waits for a new one (SignInScreen). */
+    private val _signInsCompleted = MutableStateFlow(0)
+    val signInsCompleted: StateFlow<Int> = _signInsCompleted.asStateFlow()
+
     private val _errorMessage = MutableStateFlow<AuthUiError?>(null)
     val errorMessage: StateFlow<AuthUiError?> = _errorMessage.asStateFlow()
 
@@ -74,6 +78,7 @@ class AuthViewModel @Inject constructor(
                 userPreferences.saveUser(user.userId, user.displayName)
                 fcmTokenManager.registerTokenForUser(user.userId)
                 FirebaseAnalyticsHelper.logLogin("google")
+                _signInsCompleted.value++
                 // FacebookSDKHelper.logSignUp dedupes per install — safe to call
                 // on every Google sign-in; only fires for first-time users.
                 FacebookSDKHelper.logSignUp("google")
@@ -97,6 +102,7 @@ class AuthViewModel @Inject constructor(
                 userPreferences.saveUser(user.userId, user.displayName)
                 fcmTokenManager.registerTokenForUser(user.userId)
                 FirebaseAnalyticsHelper.logLogin("email")
+                _signInsCompleted.value++
             } catch (e: Exception) {
                 AuthErrors.rethrowIfCancelled(e)
                 Log.d(TAG, "Email sign-in failed: ${AuthErrors.logSummary(e)}")
@@ -117,6 +123,7 @@ class AuthViewModel @Inject constructor(
                 userPreferences.saveUser(user.userId, user.displayName)
                 fcmTokenManager.registerTokenForUser(user.userId)
                 FirebaseAnalyticsHelper.logSignUp("email")
+                _signInsCompleted.value++
                 FacebookSDKHelper.logSignUp("email")
             } catch (e: Exception) {
                 AuthErrors.rethrowIfCancelled(e)
