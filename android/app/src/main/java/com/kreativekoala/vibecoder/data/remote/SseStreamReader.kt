@@ -101,6 +101,7 @@ class SseStreamReader @Inject constructor(
             Log.d("SSE", "Response code: ${response.code}, content-type: ${response.header("Content-Type")}")
 
             if (!response.isSuccessful) {
+                SessionExpiry.onResponse(response.code, request.url.host, request.url.encodedPath)
                 val errorBody = response.body?.string() ?: "Unknown error"
                 Log.e("SSE", "HTTP error ${response.code}: $errorBody")
                 // a refused document (400/413 { code: source_* }) is said in the app's language

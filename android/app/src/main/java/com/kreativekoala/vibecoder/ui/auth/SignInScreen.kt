@@ -37,6 +37,8 @@ import com.kreativekoala.vibecoder.ui.theme.*
 @Composable
 fun SignInScreen(
     onSignInSuccess: () -> Unit,
+    /** True when the server refused the saved session: the phone still holds it, so only a new sign-in on this screen counts. */
+    reauthenticate: Boolean = false,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -51,8 +53,9 @@ fun SignInScreen(
     var displayName by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
-    LaunchedEffect(isAuthenticated) {
-        if (isAuthenticated) {
+    val signInsCompleted by viewModel.signInsCompleted.collectAsState()
+    LaunchedEffect(isAuthenticated, signInsCompleted) {
+        if (SignInGate.done(isAuthenticated, signInsCompleted, reauthenticate)) {
             onSignInSuccess()
         }
     }
@@ -347,4 +350,10 @@ fun SignInScreen(
             Spacer(modifier = Modifier.height(32.dp))
         }
     }
+}
+
+/** When the sign-in screen is finished. Signing in again (a refused session) needs a sign-in made here, not the saved session. */
+object SignInGate {
+    fun done(isAuthenticated: Boolean, signInsCompleted: Int, reauthenticate: Boolean): Boolean =
+        isAuthenticated && (!reauthenticate || signInsCompleted > 0)
 }

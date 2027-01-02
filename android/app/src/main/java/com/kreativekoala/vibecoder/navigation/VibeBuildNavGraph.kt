@@ -47,6 +47,20 @@ private val beforeTheApp = setOf(
     Screen.Landing.route, Screen.SignIn.route, Screen.Onboarding.route, Screen.Paywall.route, Screen.HardPaywall.route
 )
 
+/**
+ * What to do about a session our server refused (SessionExpiry): nothing yet (no refusal, or no screen yet), drop it (the person
+ * is already on sign-in or the first-run screens, where a 401 is expected), or take the person to sign-in on top of where they are.
+ */
+internal object SessionRoute {
+    enum class Action { NONE, DROP, SIGN_IN }
+
+    fun action(pending: Boolean, currentRoute: String?): Action = when {
+        !pending || currentRoute == null -> Action.NONE
+        currentRoute in beforeTheApp -> Action.DROP
+        else -> Action.SIGN_IN
+    }
+}
+
 @Composable
 fun VibeBuildNavGraph() {
     val navController = rememberNavController()
@@ -100,6 +114,26 @@ fun VibeBuildNavGraph() {
         // The main route is skipped: its tabs report themselves (create, apps, browse, account).
         if (currentRoute != null && currentRoute != Screen.Main.route) com.kreativekoala.vibecoder.lifecycle.LifecycleReporter.onScreen(currentRoute)
     }
+    // A dead session (the server answered 401): sign-in opens on top of the current screen, so nothing typed or open is lost, and
+    // a new sign-in goes back to it. The saved session is kept until the new one replaces it.
+    var reauthenticating by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val sessionRefused by com.kreativekoala.vibecoder.data.remote.SessionExpiry.pending.collectAsState()
+    LaunchedEffect(sessionRefused, currentRoute) {
+        when (SessionRoute.action(sessionRefused, currentRoute)) {
+            SessionRoute.Action.NONE -> Unit
+            SessionRoute.Action.DROP -> com.kreativekoala.vibecoder.data.remote.SessionExpiry.consume()
+            SessionRoute.Action.SIGN_IN -> {
+                com.kreativekoala.vibecoder.data.remote.SessionExpiry.consume()
+                reauthenticating = true
+                navController.navigate(Screen.SignIn.route) { launchSingleTop = true }
+            }
+        }
+    }
+    // Leaving sign-in any other way (Back) ends the re-sign-in, so a later ordinary sign-in takes its usual path.
+    LaunchedEffect(currentRoute) {
+        if (currentRoute != null && currentRoute != Screen.SignIn.route) reauthenticating = false
+    }
+
     val inApp = isAuthenticated && currentRoute != null && currentRoute !in beforeTheApp
     com.kreativekoala.vibecoder.ui.lifecycle.LifecycleDialogs(inApp = inApp)
     com.kreativekoala.vibecoder.ui.lifecycle.LifecycleNotice(inApp = inApp)
@@ -130,7 +164,14 @@ fun VibeBuildNavGraph() {
 
         composable(Screen.SignIn.route) {
             SignInScreen(
+                reauthenticate = reauthenticating,
                 onSignInSuccess = {
+                    if (reauthenticating) {
+                        reauthenticating = false
+                        com.kreativekoala.vibecoder.data.remote.SessionExpiry.signedIn()
+                        // back to the screen the person was on; if nothing is under sign-in, fall through to the usual route
+                        if (navController.previousBackStackEntry != null && navController.popBackStack()) return@SignInScreen
+                    }
                     com.kreativekoala.vibecoder.analytics.ActivationSteps.step(com.kreativekoala.vibecoder.analytics.ActivationSteps.SIGNED_IN)
                     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     // Someone who already described an app goes straight to its build: the intro pages are skipped (Create starts it).
