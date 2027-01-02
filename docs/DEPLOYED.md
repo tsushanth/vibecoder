@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## 2027-01-02 ~04:31 UTC web v90: home page build animation no longer crashes on a translated page (#799 main `7c3aaf3c`)
+- Fix harness h-b6cf650a00: `window.onerror` "Failed to execute 'removeChild' on 'Node'" on `/` (3 events). LiveBuild swapped the last step's bare text "Live" for a `<span>` on a timer; on a page the browser had translated (text nodes wrapped in `<font>`) React's removeChild threw and unmounted the page. Step labels now each sit in their own element and only gain elements; same wrap for the labels next to spinners in Publish, Download PPTX/PDF and Replace data (insertBefore fails the same way). No new user text.
+- **vibebuild-web v90** `deployment-01MBAAH6M9YF5NJ8EP5W3C600X` (prev v89 `deployment-01MBA047TCX4FE1TQWJ6MJVAM7`), `flyctl deploy --remote-only` from a clean detached worktree of origin/main `7c3aaf3c` (web tree `f966b51e` = main). Only #799 changed `web/` since v89. claudevin deploy-notes: #776 and #513 riding, both Android-only (no web effect), left for their own check. No secret changed.
+- Live: headless Chromium on https://vibebuild.cc/ with every text node wrapped in `<font><font>` after load (what Google Translate does): before the deploy the removeChild error and an empty step list; after it, 0 page errors and all 4 steps ending "Live at habit-tracker.vibebuild.cc". `/`, `/about`, `/faq`, `/signup`, `/login` 200. Tests: web 748/748, CI green.
+- **Rollback:** `flyctl releases rollback v89 -a vibebuild-web`.
+
 ## 2027-01-02 ~01:42 UTC API v232: plan takes ideas up to 2000 chars; deploy/export of an app still building answers 409 not_ready (#790 main `5fe02a4f`)
 - `/api/projects/plan` limit 1000 -> 2000 (the build's limit). 28 Dec - 1 Jan: 18 real users sent 1001-2000 char ideas, got a bare 400 and were built with no plan. The 400 over 2000 now carries `code: text_too_long`.
 - `POST /api/deploy/:id/deploy` and `POST /api/projects/:id/export-apk` on an app with no code that is building/question/queued: 409 `{ code: not_ready }` with a plain sentence (was 400 "No bundle" / "Try previewing first", shown as an error on Android). The Android side is a separate PR, main only, not released.
