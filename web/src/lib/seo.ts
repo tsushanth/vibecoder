@@ -89,14 +89,15 @@ export const NOINDEX_HEADERS = NOINDEX_PATH_PATTERNS.map((source) => ({
   headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
 }));
 
-// Structured data (JSON-LD). Only facts that are true today: VibeBuild is published by KreativeKoala LLC, runs on the web and on
+// Structured data (JSON-LD). Only facts that are true today: VibeBuild is published by KreativeKoalaSolutions LLC (the Texas legal name), runs on the web and on
 // Android, and costs nothing while `allFree` is on (pass ALL_FREE from lib/pricing; no offer is claimed when it is off).
 export const PLAY_LISTING_URL = 'https://play.google.com/store/apps/details?id=com.kreativekoala.vibecoder';
 
 export const ORGANIZATION_JSONLD = {
   '@type': 'Organization',
   '@id': 'https://kreativekoala.llc/#organization',
-  name: 'KreativeKoala LLC',
+  name: 'KreativeKoalaSolutions LLC',
+  legalName: 'KreativeKoalaSolutions LLC',
   url: 'https://kreativekoala.llc',
 } as const;
 

@@ -118,7 +118,8 @@ test('every use case has its page file and photos that exist', () => {
 test('JSON-LD: publisher is KreativeKoala, the free offer appears only while all-free is on', () => {
   const free = homeJsonLd(true) as { '@graph': Array<Record<string, unknown>> };
   const paid = homeJsonLd(false) as { '@graph': Array<Record<string, unknown>> };
-  assert.equal(free['@graph'][0].name, 'KreativeKoala LLC');
+  assert.equal(free['@graph'][0].name, 'KreativeKoalaSolutions LLC');
+  assert.equal(free['@graph'][0].legalName, 'KreativeKoalaSolutions LLC');
   assert.ok(free['@graph'].some((n) => n['@type'] === 'MobileApplication' && n.operatingSystem === 'Android' && n.offers));
   assert.ok(paid['@graph'].every((n) => !('offers' in n)));
   const faq = faqJsonLd([{ q: 'Q?', a: 'A.' }]) as { mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }> };
