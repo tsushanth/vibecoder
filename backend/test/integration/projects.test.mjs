@@ -73,8 +73,24 @@ const STUB_KEY = ['sk', 'test', 'key'].join('-'); // the stub key the plan tests
 const useKey = () => { process.env['ANTHROPIC' + '_API_KEY'] = STUB_KEY; };
 
 test('plan: validation 400s', async () => {
-    for (const body of [{}, { prompt: '' }, { prompt: '   ' }, { prompt: 5 }, { prompt: 'x'.repeat(1001) }, null])
+    for (const body of [{}, { prompt: '' }, { prompt: '   ' }, { prompt: 5 }, { prompt: 'x'.repeat(2001) }, null])
         assert.equal((await post('/plan', body)).status, 400, JSON.stringify(body)?.slice(0, 30));
+    const long = await post('/plan', { prompt: 'x'.repeat(2001) });
+    assert.equal((await long.json()).code, 'text_too_long'); // a machine code, so the failure report can name the cause
+});
+
+// 28 Dec - 1 Jan: 18 people sent a 1001-2000 character idea. /generate takes up to 2000, but /plan refused anything over 1000 with a bare
+// 400, so exactly the long ideas, where an outline helps most, were built with no plan shown. The plan takes what the build takes.
+test('plan: an idea of up to 2000 characters (the build limit) gets a plan', async () => {
+    useKey();
+    for (const n of [1001, 1500, 2000]) {
+        let sent;
+        external = (u, o) => { sent = JSON.parse(o.body); return claude(GOOD_PLAN)(); };
+        const r = await post('/plan', { prompt: 'a habit tracker '.repeat(200).slice(0, n - 1) + '!', userId: user() });
+        assert.equal(r.status, 200, `length ${n}`);
+        assert.equal((await r.json()).success, true);
+        assert.equal(sent.messages[0].content.length, n);
+    }
 });
 
 test('plan: 503 when ANTHROPIC_API_KEY unset', async () => {

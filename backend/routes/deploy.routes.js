@@ -63,6 +63,9 @@ router.post('/preview', async (req, res) => {
     }
 });
 
+const BUILDING_STATES = new Set(['building', 'question', 'queued']);
+const NOT_READY = 'This app is still being built. It will open here when it is ready.';
+
 router.post('/:projectId/deploy', async (req, res) => {
     try {
         const { projectId } = req.params;
@@ -99,12 +102,15 @@ router.post('/:projectId/deploy', async (req, res) => {
         // Get project
         const { data: project, error: projectError } = await supabase
             .from('projects')
-            .select('bundle, creator_id, github_repo, preview_url, published_url')
+            .select('bundle, creator_id, github_repo, preview_url, published_url, status')
             .eq('id', projectId)
             .single();
 
         if (projectError || !project) return res.status(404).json({ error: 'Project not found' });
         if (project.creator_id !== userId) return res.status(403).json({ error: 'Not authorized' });
+        // Opened from My Apps while it is still being built (29 Dec, 1 Jan): no code yet is not a failure. 409 not_ready, the same code the
+        // security check answers, with a sentence the app can show as it is. Checked before any name is looked up or anything is deployed.
+        if (!project.bundle && !project.github_repo && BUILDING_STATES.has(project.status)) return res.status(409).json({ error: NOT_READY, code: 'not_ready' });
 
         // Confirming a schema change that needs it (dropping tables or columns, or letting more people read a table) needs more than
         // the body's userId: the caller's verified Supabase token must belong to the project's owner. Refused before anything is deployed.

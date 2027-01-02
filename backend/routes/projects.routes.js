@@ -611,7 +611,9 @@ setInterval(() => sweepProgress(), 10 * 60 * 1000).unref();
 // ============================================
 // Plan rate limit (in-memory, per user or IP)
 // ============================================
-const PLAN_MAX_PROMPT_CHARS = 1000;
+// The plan takes every idea the build takes (POST /generate refuses only over 2000). It was 1000 until 2 Jan 2027: 28 Dec - 1 Jan, 18
+// people sent a 1001-2000 character idea, got a bare 400 here, and were built with no plan, exactly the long ideas an outline helps most.
+const PLAN_MAX_PROMPT_CHARS = 2000;
 // Pure: validate/normalise the model's plan JSON. Returns null if unusable.
 function normalizePlan(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -2349,7 +2351,7 @@ router.post('/plan', async (req, res) => {
             return res.status(400).json({ error: 'prompt is required' });
         }
         if (prompt.length > PLAN_MAX_PROMPT_CHARS) {
-            return res.status(400).json({ error: `prompt must be under ${PLAN_MAX_PROMPT_CHARS} characters` });
+            return res.status(400).json({ error: `prompt must be under ${PLAN_MAX_PROMPT_CHARS} characters`, code: 'text_too_long' });
         }
         // The limit key is the id the access token proves, never the body's userId (a made-up id per request used to be a fresh quota).
         // No valid token = a small per-IP allowance of its own. Plan is optional for the clients, so a refusal never blocks a build.
