@@ -90,7 +90,7 @@ fun ProjectDetailScreen(
         previewVisible = uiState.showPreview && (uiState.previewUrl != null || uiState.bundleDir != null),
         resultVisible = uiState.project != null,
         busy = uiState.isLoading || uiState.isLoadingPreview || uiState.isTweaking || uiState.isDeploying || uiState.isExportingApk || uiState.isReverting,
-        dialogOpen = uiState.showDeployDialog || uiState.errorMessage != null || uiState.showVersionHistory,
+        dialogOpen = uiState.showDeployDialog || uiState.errorMessage != null || uiState.stillBuilding || uiState.showVersionHistory,
         onResumed = { viewModel.onScreenResumed() },
         onHandled = { viewModel.enjoyMomentHandled() },
     )
@@ -137,6 +137,21 @@ fun ProjectDetailScreen(
             dismissButton = {
                 TextButton(onClick = { viewModel.dismissDeployDialog() }) {
                     Text(stringResource(R.string.cancel))
+                }
+            },
+            containerColor = DarkSurfaceVariant
+        )
+    }
+
+    // Still building (not an error: no rating hold, no failure moment). The card's own words, already in every app language.
+    if (uiState.stillBuilding) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissStillBuilding() },
+            title = { Text(stringResource(R.string.project_card_building)) },
+            text = { Text(stringResource(R.string.project_card_takes_5_min)) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.dismissStillBuilding() }) {
+                    Text(stringResource(R.string.ok), color = VibePurple)
                 }
             },
             containerColor = DarkSurfaceVariant

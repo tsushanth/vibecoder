@@ -39,6 +39,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
+import okhttp3.ResponseBody.Companion.toResponseBody
 
 data class ProjectDetailUiState(
     val project: Project? = null,
@@ -78,7 +79,9 @@ data class ProjectDetailUiState(
     /** The server offers quick edit (GET api/projects/modes); off = visual edit as before. */
     val quickEdit: Boolean = false,
     /** Why the screen has no app to show after a load: the screen says so with a way out instead of staying blank. */
-    val loadProblem: ProjectLoadProblem? = null
+    val loadProblem: ProjectLoadProblem? = null,
+    /** Preview or publish was tapped while the app is still being built: a calm "still building" note, not an error (see [StillBuilding]). */
+    val stillBuilding: Boolean = false
 )
 
 /** A load that left the screen with no app: [FAILED] (network, server) can be retried; [MISSING] is gone for good. */
@@ -187,10 +190,22 @@ class ProjectDetailViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingPreview = true) }
 
+            // Opened while it was building: ask again first (it may have finished since the list was read); still building = say so.
+            if (StillBuilding.of(project)) {
+                val fresh = try { projectRepository.getProject(project.id) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+                val url = fresh?.let { it.publishedUrl ?: it.previewUrl }
+                when {
+                    fresh != null && url != null -> { _uiState.update { it.copy(project = fresh, isLoadingPreview = false, previewUrl = url, showPreview = true) }; return@launch }
+                    fresh != null && StillBuilding.of(fresh) -> { _uiState.update { it.copy(isLoadingPreview = false, stillBuilding = true) }; return@launch }
+                    fresh != null -> _uiState.update { it.copy(project = fresh) }
+                    // not reachable: the deploy below asks the server, which answers 409 not_ready if it is still building
+                }
+            }
+
             try {
                 // Deploy to a temp preview subdomain
                 val previewSubdomain = "preview-${project.id.take(12)}"
-                val response = deployRepository.deploy(project.id, userId, previewSubdomain)
+                val response = deployChecked { deployRepository.deploy(project.id, userId, previewSubdomain) }
                 if (response.success && response.url != null) {
                     // a preview is not a publish: the published address is left alone
                     _uiState.update {
@@ -206,6 +221,8 @@ class ProjectDetailViewModel @Inject constructor(
                     }
                     RiskPrompts.onMoment(appContext, Moment.PREVIEW_FAILED)
                 }
+            } catch (e: StillBuildingException) {
+                _uiState.update { it.copy(isLoadingPreview = false, stillBuilding = true) }
             } catch (e: Exception) {
                 Log.e("ProjectDetail", "Auto-deploy preview failed: ${e.message}", e)
                 _uiState.update {
@@ -274,7 +291,7 @@ class ProjectDetailViewModel @Inject constructor(
         var attempts = 0
         while (true) {
             try {
-                return deployRepository.deploy(projectId, userId, name, via)
+                return deployChecked { deployRepository.deploy(projectId, userId, name, via) }
             } catch (e: retrofit2.HttpException) {
                 if (autoNameFrom != null && e.code() == 409 && ++attempts <= 3) name = NextStepSubdomain.candidate(autoNameFrom) else throw e
             }
@@ -296,9 +313,24 @@ class ProjectDetailViewModel @Inject constructor(
         _uiState.update { it.copy(showDeployDialog = false) }
     }
 
+    /** A deploy call; a 409 `not_ready` (the app is still being built) becomes [StillBuildingException], any other error is rethrown as it was. */
+    private suspend fun <T> deployChecked(call: suspend () -> T): T = try {
+        call()
+    } catch (e: retrofit2.HttpException) {
+        if (e.code() != 409) throw e
+        val body = try { e.response()?.errorBody()?.string() } catch (_: Exception) { null }
+        if (StillBuilding.isNotReady(e.code(), body)) throw StillBuildingException()
+        throw retrofit2.HttpException(retrofit2.Response.error<Any>(409, (body ?: "").toResponseBody(null)))
+    }
+
+    fun dismissStillBuilding() {
+        _uiState.update { it.copy(stillBuilding = false) }
+    }
+
     fun deployProject(subdomain: String, via: String? = NextStep.VIA_MANUAL, autoNameFrom: String? = null) {
         val project = _uiState.value.project ?: return
         val userId = authRepository.currentUser?.uid ?: run { signedOut(); return }
+        if (StillBuilding.of(project)) { _uiState.update { it.copy(showDeployDialog = false, stillBuilding = true) }; return }
 
         val publishStartedAt = System.currentTimeMillis()
         viewModelScope.launch {
@@ -328,6 +360,8 @@ class ProjectDetailViewModel @Inject constructor(
                     com.kreativekoala.vibecoder.util.Trail.failed(com.kreativekoala.vibecoder.util.Trail.PUBLISH, publishStartedAt, "not_published")
                     RiskPrompts.onMoment(appContext, Moment.PUBLISH_FAILED)
                 }
+            } catch (e: StillBuildingException) {
+                _uiState.update { it.copy(isDeploying = false, stillBuilding = true) }
             } catch (e: Exception) {
                 Log.e("ProjectDetail", appContext.appString(R.string.err_deploy_failed, com.kreativekoala.vibecoder.util.FailureText.reason(appContext, e)), e)
                 _uiState.update {
