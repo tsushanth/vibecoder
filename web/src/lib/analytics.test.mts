@@ -97,7 +97,7 @@ const gaugemintMatch = (pattern: string, path: string) => !!path.match(new RegEx
 const counted = (path: string) => COUNTED_PATHS.some((g) => gaugemintMatch(g, path));
 
 test('only public pages are counted: signed-in routes, auth pages and the callback send nothing', () => {
-  for (const p of ['/', '/about', '/faq', '/blog', '/blog/some-post', '/browse', '/terms', '/privacy', '/sms', '/delete-account', '/connect']) assert.equal(counted(p), true, p);
+  for (const p of ['/', '/about', '/faq', '/blog', '/blog/some-post', '/browse', '/terms', '/privacy', '/sms', '/delete-account', '/connect', '/from-screenshot', '/use-cases/ai-app-builder', '/use-cases/turn-idea-into-app']) assert.equal(counted(p), true, p);
   for (const p of ['/project/3f0c1d2e-aaaa-bbbb-cccc-1234567890ab', '/project/new', '/dashboard', '/settings', '/community', '/callback', '/signup', '/login', '/welcome', '/admin', '/upgrade', '/api/x']) assert.equal(counted(p), false, p);
 });
 
