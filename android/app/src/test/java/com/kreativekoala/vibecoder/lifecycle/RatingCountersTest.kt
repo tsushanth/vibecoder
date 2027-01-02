@@ -47,12 +47,30 @@ class RatingCountersTest {
         val err = RatingEvent.Blocked(Source.TRACK_ACTION, RatingEvent.BlockReason.RECENT_ERROR)
         assertEquals(listOf("rating_blocked_retry_later" to "ignored"), RatingCounters.countersFor(retry, first))
         assertEquals(emptyList<Pair<String, String>>(), RatingCounters.countersFor(retry, first))
-        assertEquals(listOf("rating_blocked_recent_error" to "ignored"), RatingCounters.countersFor(err, first))
+        assertEquals(listOf("rating_blocked_recent_error" to "ignored", "rating_err.unknown" to "ignored"), RatingCounters.countersFor(err, first))
         assertEquals(emptyList<Pair<String, String>>(), RatingCounters.countersFor(err, first))
         // Moments are never de-duplicated.
         val m = RatingEvent.MomentRecorded(Source.TRACK_ACTION, 3)
         assertEquals(listOf("rating_moment" to "shown"), RatingCounters.countersFor(m, first))
         assertEquals(listOf("rating_moment" to "shown"), RatingCounters.countersFor(m, first))
+    }
+
+    @Test fun aRecentErrorBlockAlsoCountsItsErrorCode() {
+        // 2027-01-01: 34 rating_blocked_recent_error (Dec 28 to Jan 1) could not be tied to any failure. The total stays; a
+        // rating_err.<code> counter goes out with it under the same once-per-session rule, so the split adds up to the total.
+        val seen = mutableSetOf<RatingEvent.BlockReason>()
+        val first: (RatingEvent.BlockReason) -> Boolean = { seen.add(it) }
+        val err = RatingEvent.Blocked(Source.TRACK_ACTION, RatingEvent.BlockReason.RECENT_ERROR)
+        assertEquals(listOf("rating_blocked_recent_error" to "ignored", "rating_err.unknown" to "ignored"), RatingCounters.countersFor(err, first))
+        assertEquals(emptyList<Pair<String, String>>(), RatingCounters.countersFor(err, first))
+        // The code is RatingKit's error_code param on the block (RatingKit ErrorCause, already short snake case).
+        assertEquals("rating_err.build_failed" to "ignored", RatingCounters.causeCounter(RatingEvent.BlockReason.RECENT_ERROR, "build_failed"))
+        assertEquals("rating_err.unknown" to "ignored", RatingCounters.causeCounter(RatingEvent.BlockReason.RECENT_ERROR, null))
+        assertEquals("rating_err.unknown" to "ignored", RatingCounters.causeCounter(RatingEvent.BlockReason.RECENT_ERROR, "bad code!"))
+        assertNull(RatingCounters.causeCounter(RatingEvent.BlockReason.COOLDOWN, "build_failed"))
+        assertEquals(listOf("rating_blocked_cooldown" to "ignored"), RatingCounters.countersFor(RatingEvent.Blocked(Source.TRACK_ACTION, RatingEvent.BlockReason.COOLDOWN)))
+        val t = RatingCounters.tag("rating_err." + "x".repeat(18), "model_maybe", true)
+        assertTrue(t, Regex("^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$").matches(t))
     }
 
     @Test fun enjoyAnswersBecomeCounters() {
