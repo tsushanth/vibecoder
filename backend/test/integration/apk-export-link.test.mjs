@@ -9,11 +9,11 @@ const { supabase } = await import('../../config/database.js');
 
 // Android export as a download link: the stored bundle only, a private short-lived copy, links only when switched on, events by name.
 const PID = '01234567-89ab-cdef-0123-456789abcdef';
-let events = []; let storedBundle = 'U1RPUkVE'; const rpcs = [];
+let events = []; let storedBundle = 'U1RPUkVE'; let storedStatus = 'ready'; const rpcs = [];
 stubSupabase(supabase, (q) => {
     if (q.table === 'app_events') { if (q.op === 'insert') events.push(q.payload); return { data: null, error: null }; }
     if (q.table === 'users') return { data: { email: 'owner@example.com' }, error: null };
-    if (q.table === 'projects' && q.single) return { data: { id: PID, title: 'Zażółć My App!', creator_id: 'owner', bundle: storedBundle, github_repo: null, preview_url: 'https://preview-abc123def456.vibebuild.cc', published_url: null }, error: null };
+    if (q.table === 'projects' && q.single) return { data: { id: PID, title: 'Zażółć My App!', creator_id: 'owner', bundle: storedBundle, github_repo: null, preview_url: 'https://preview-abc123def456.vibebuild.cc', published_url: null, status: storedStatus }, error: null };
     return q.single ? { data: null, error: { code: 'PGRST116' } } : { data: [], error: null, count: 0 };
 });
 supabase.auth.getUser = async (t) => (String(t).startsWith('tok-') ? { data: { user: { id: String(t).slice(4) } }, error: null } : { data: { user: null }, error: { message: 'bad token' } });
@@ -184,4 +184,16 @@ test('an inline APK counts one download for the project', async () => {
         await until(() => rpcs.length > 0);
         assert.deepEqual(rpcs, [['vibebuild_record_apk_download', { p_project: PID }]]);
     } finally { supabase.rpc = orig; }
+});
+
+// Same cause as the preview (29 Dec, 1 Jan): an app opened while still building has no code. Not "try previewing first": 409 not_ready.
+test('export of an app still being built: 409 not_ready with a plain sentence, nothing sent to the worker', async () => {
+    const keep = storedBundle; storedBundle = null; storedStatus = 'building';
+    try {
+        const r = await exportApk();
+        assert.equal(r.status, 409);
+        assert.equal(r.json.code, 'not_ready');
+        assert.match(r.json.error, /still being built/);
+        assert.equal(forwarded, null);
+    } finally { storedBundle = keep; storedStatus = 'ready'; }
 });

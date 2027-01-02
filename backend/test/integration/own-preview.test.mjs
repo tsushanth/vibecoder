@@ -107,3 +107,20 @@ test('own preview: a failed deploy writes nothing', async () => {
     assert.equal((await preview()).status, 500);
     assert.deepEqual([writes, registered], [[], []]);
 });
+
+// 29 Dec and 1 Jan: people opened an app from My Apps while it was still being built and tapped Preview. The build had no code yet, the
+// answer was a bare 400 "No bundle available", and the app said the preview could not be made (a failure that was not one).
+test('own preview / publish: an app still being built answers 409 not_ready with a plain sentence, and nothing is deployed', async () => {
+    for (const status of ['building', 'question']) {
+        reset({ bundle: null, status });
+        const r = await preview();
+        assert.equal(r.status, 409, status);
+        assert.equal(r.body.code, 'not_ready');
+        assert.match(r.body.error, /still being built/);
+        assert.deepEqual(deployed, []);
+        assert.equal((await ask({ userId: 'owner', subdomain: 'my-new-app' }, 'tok-owner')).body.code, 'not_ready');
+    }
+    // a finished app with no code at all is still the old 400
+    reset({ bundle: null, status: 'ready' });
+    assert.equal((await preview()).status, 400);
+});
