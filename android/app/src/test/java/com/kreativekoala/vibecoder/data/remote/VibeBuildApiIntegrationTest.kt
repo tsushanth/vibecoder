@@ -26,7 +26,7 @@ class VibeBuildApiIntegrationTest {
     private var testToken: String? = null
 
     private fun buildApi(readTimeoutMs: Long? = null): VibeBuildApi {
-        var client: OkHttpClient = AppModule.provideOkHttpClient(AuthInterceptor(object : AccessTokenProvider { override fun tokenFor(host: String): String? = testToken }))
+        var client: OkHttpClient = AppModule.buildOkHttpClient(AuthInterceptor(object : AccessTokenProvider { override fun tokenFor(host: String): String? = testToken }), com.kreativekoala.vibecoder.data.remote.OfflineInterceptor { false }, debug = true)
         if (readTimeoutMs != null) client = client.newBuilder().readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)
             .retryOnConnectionFailure(false).build()
         return AppModule.provideRetrofit(client, gson).newBuilder().baseUrl(server.url("/")).build()

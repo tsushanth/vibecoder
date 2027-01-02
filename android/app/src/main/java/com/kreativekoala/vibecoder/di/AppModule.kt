@@ -6,8 +6,11 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import com.kreativekoala.vibecoder.BuildConfig
 import com.kreativekoala.vibecoder.data.remote.AccessTokenProvider
 import com.kreativekoala.vibecoder.data.remote.AuthInterceptor
+import com.kreativekoala.vibecoder.data.remote.NetworkConfig
+import com.kreativekoala.vibecoder.data.remote.OfflineInterceptor
 import com.kreativekoala.vibecoder.data.remote.SuggestionApi
 import com.kreativekoala.vibecoder.data.remote.VibeBuildApi
 import com.kreativekoala.vibecoder.util.Constants
@@ -21,7 +24,7 @@ import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
+import okhttp3.Interceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -58,22 +61,21 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(authInterceptor: AuthInterceptor): OkHttpClient {
-        val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.HEADERS
-            redactHeader("Authorization")
-        }
+    fun provideOkHttpClient(authInterceptor: AuthInterceptor, @ApplicationContext context: Context): OkHttpClient =
+        buildOkHttpClient(authInterceptor, OfflineInterceptor.forContext(context), BuildConfig.DEBUG)
 
-        return OkHttpClient.Builder()
+    /** See [NetworkConfig]: no request log in release, a 10 s connect timeout, read and write timeouts as before. */
+    internal fun buildOkHttpClient(authInterceptor: Interceptor, offline: Interceptor, debug: Boolean): OkHttpClient =
+        OkHttpClient.Builder()
+            .addInterceptor(offline)
             .addInterceptor(authInterceptor)
-            .addInterceptor(logging)
+            .addInterceptor(NetworkConfig.loggingInterceptor(debug))
             .addInterceptor(com.kreativekoala.vibecoder.FailureReporterInterceptor())
-            .connectTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(NetworkConfig.CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
             .readTimeout(180, TimeUnit.SECONDS)
             .writeTimeout(60, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .build()
-    }
 
     @Provides
     @Singleton

@@ -20,7 +20,7 @@ import org.junit.Test
 
 /** Answers in words and the builder's notes, as the server sends them, and replies from a server that has neither. */
 class CollaboratorRepliesTest {
-    private val context = mockk<Context>(relaxed = true) { every { getString(any<Int>()) } returns "unknown error" }
+    private val context = mockk<Context>(relaxed = true) { every { getString(any<Int>()) } returns "unknown error"; every { getSystemService(any<String>()) } returns null }
     private val server = MockWebServer()
     private val gson = AppModule.provideGson()
 

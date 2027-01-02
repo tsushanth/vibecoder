@@ -19,7 +19,7 @@ class ExploreListingApiTest {
 
     @Before fun setUp() {
         server = MockWebServer().also { it.start() }
-        val client = AppModule.provideOkHttpClient(AuthInterceptor(object : AccessTokenProvider { override fun tokenFor(host: String): String? = "tok-123" }))
+        val client = AppModule.buildOkHttpClient(AuthInterceptor(object : AccessTokenProvider { override fun tokenFor(host: String): String? = "tok-123" }), com.kreativekoala.vibecoder.data.remote.OfflineInterceptor { false }, debug = true)
         api = AppModule.provideRetrofit(client, AppModule.provideGson()).newBuilder().baseUrl(server.url("/")).build()
             .create(VibeBuildApi::class.java)
     }
