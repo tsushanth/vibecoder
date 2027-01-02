@@ -1,5 +1,11 @@
 # Deployed releases (Play)
 
+## 2027-01-02 ~01:42 UTC API v232: plan takes ideas up to 2000 chars; deploy/export of an app still building answers 409 not_ready (#790 main `5fe02a4f`)
+- `/api/projects/plan` limit 1000 -> 2000 (the build's limit). 28 Dec - 1 Jan: 18 real users sent 1001-2000 char ideas, got a bare 400 and were built with no plan. The 400 over 2000 now carries `code: text_too_long`.
+- `POST /api/deploy/:id/deploy` and `POST /api/projects/:id/export-apk` on an app with no code that is building/question/queued: 409 `{ code: not_ready }` with a plain sentence (was 400 "No bundle" / "Try previewing first", shown as an error on Android). The Android side is a separate PR, main only, not released.
+- **vibecoder-api v232**, image `registry.fly.io/vibecoder-api:deployment-01MBA0Y1B3ECA42TSNRWBCN8X5`, `flyctl deploy --remote-only` from a clean detached worktree of origin/main `5fe02a4f`. Parity: sha256 over lib/routes/services/middleware/scripts/server.js .js/.mjs on the machine (/app) = main (`6cc1f59826e2`). v231 (Dec 31 23:51, a peer's deploy) was already on main, so nothing was rolled back. Live: /api/health 200; a 2001-char plan -> 400 `text_too_long` (no model call). Not exercised live: a 1001-2000 char plan (it would spend a production model call; covered by the integration test) and not_ready (needs a building project). No secret changed.
+- **Rollback:** `flyctl releases rollback v231 -a vibecoder-api` (no data change).
+
 ## 2027-01-02 ~01:50 UTC web v89: use-case pages for booking apps and habit trackers (#791 main `07617cd7`)
 - /use-cases/build-booking-app and /use-cases/habit-tracker-app (existing UseCasePage: canonical, FAQPage JSON-LD, og image), linked from the home grid, footer, sitemap (20 URLs) and llms.txt. Getting-found work, owner 2027-01-01.
 - **vibebuild-web v89** `deployment-01MBA047TCX4FE1TQWJ6MJVAM7` (prev v88 `deployment-01MB9XW15FNTQ6HTPP45EVTNJH`), `flyctl deploy --remote-only` from a clean detached worktree of origin/main `07617cd7` (web tree `72474393` = main). No secret changed.
