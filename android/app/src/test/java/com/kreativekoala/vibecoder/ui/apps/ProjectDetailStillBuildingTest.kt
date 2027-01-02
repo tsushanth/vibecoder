@@ -79,7 +79,7 @@ class ProjectDetailStillBuildingTest {
 
     @Test fun a_server_not_ready_answer_is_the_same_calm_note_not_an_error() = runTest {
         coEvery { projects.getProject("p1") } returns Project(id = "p1", title = "T", status = "ready")
-        coEvery { deploy.deploy(any(), any(), any(), any()) } throws notReady()
+        coEvery { deploy.deploy(any(), any(), any(), any()) } answers { throw notReady() } // a fresh answer per call: an error body can be read once
         val vm = vm()
         vm.loadProject("p1"); advanceUntilIdle()
         vm.loadPreview(); advanceUntilIdle()
