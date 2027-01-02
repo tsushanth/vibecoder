@@ -46,11 +46,17 @@ export function MarketingFooter() {
           <Link href="/blog" className="transition hover:text-foreground">Blog</Link>
           <Link href="/about" className="transition hover:text-foreground">About</Link>
           <Link href="/faq" className="transition hover:text-foreground">FAQ</Link>
+          <Link href="/use-cases/ai-app-builder" className="transition hover:text-foreground">AI app builder</Link>
+          <Link href="/use-cases/build-android-app-without-code" className="transition hover:text-foreground">Android apps</Link>
+          <Link href="/use-cases/turn-idea-into-app" className="transition hover:text-foreground">Idea to app</Link>
           <Link href="/terms" className="transition hover:text-foreground">Terms</Link>
           <Link href="/privacy" className="transition hover:text-foreground">Privacy</Link>
           <Link href="/delete-account" className="transition hover:text-foreground">Delete account</Link>
         </div>
-        <p className="text-sm text-subtle">&copy; {new Date().getFullYear()} VibeBuild</p>
+        <p className="text-sm text-subtle">
+          &copy; {new Date().getFullYear()} VibeBuild. More from{' '}
+          <a href="https://kreativekoala.llc" className="underline transition hover:text-foreground">KreativeKoala</a>
+        </p>
       </div>
       {/* Cloudflare Web Analytics, public pages only (same placement rule as the Gaugemint tag above). The footer is the last element of
           every public page, so this sits right before </body>. */}

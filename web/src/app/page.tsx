@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { canonicalUrl } from '@/lib/seo';
+import { canonicalUrl, openGraphFor, homeJsonLd, HOME_TITLE, HOME_DESCRIPTION, USE_CASE_SLUGS } from '@/lib/seo';
+import { jsonLdString } from '@/lib/browseSeo';
+import { USE_CASES } from '@/lib/useCases';
 import { FreeForNowCTA } from '@/components/landing/FreeForNowCTA';
 import { ALL_FREE } from '@/lib/pricing';
 import { PricingCTA } from '@/components/landing/PricingCTA';
@@ -12,8 +14,11 @@ import { MobileCtaBar } from '@/components/landing/MobileCtaBar';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 import { SUBSCRIPTION_TIERS } from '@/lib/constants';
 
-// Title and description come from the root layout. The canonical drops ?ref=, ?lang= and utm variants of the home page.
+// The canonical drops ?ref=, ?lang= and utm variants of the home page.
 export const metadata: Metadata = {
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  openGraph: openGraphFor('/', HOME_TITLE, HOME_DESCRIPTION),
   alternates: { canonical: canonicalUrl('/') },
 };
 
@@ -28,6 +33,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <MarketingHeader />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(homeJsonLd(ALL_FREE)) }} />
 
       <main>
         <section className="px-5 pb-20 pt-12 sm:px-6 lg:pb-28 lg:pt-20">
@@ -62,6 +68,26 @@ export default function LandingPage() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        <section className="border-t border-border px-5 py-20 sm:px-6">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="font-display text-3xl font-bold sm:text-4xl">Ways people use VibeBuild</h2>
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {USE_CASE_SLUGS.map((slug) => {
+                const uc = USE_CASES[slug];
+                return (
+                  <Link key={slug} href={`/use-cases/${slug}`} className="group overflow-hidden rounded-2xl border border-border bg-card transition hover:bg-surface-hover">
+                    <img src={uc.hero.src} alt={uc.hero.alt} width={1200} height={800} loading="lazy" className="aspect-[3/2] w-full object-cover" />
+                    <div className="p-5">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#FFB547]">{uc.eyebrow}</p>
+                      <h3 className="mt-1.5 font-display text-lg font-semibold group-hover:text-accent-hover">{uc.h1}</h3>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </section>
 

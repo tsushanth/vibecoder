@@ -5,7 +5,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import "./globals.css";
 import WebFailureReporter from '@/components/WebFailureReporter'
-import { SITE_URL } from '@/lib/seo';
+import { SITE_URL, HOME_TITLE, HOME_DESCRIPTION } from '@/lib/seo';
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -27,11 +27,12 @@ const bricolage = Bricolage_Grotesque({
 });
 
 // No canonical here: a layout canonical would be inherited by every page without its own. Each indexable page sets its own.
+// The title and description below are the home page's (and the fallback for pages without their own), written around "AI app builder".
+// The share image is app/opengraph-image.tsx (1200x630), used by every page that does not name its own.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "VibeBuild - Describe Your App, We Build It",
-  description:
-    "Build fully functional web apps by describing what you want. AI builds your app, checks it, and publishes it in minutes. Free for now, every feature, no credit card.",
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -41,11 +42,13 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "VibeBuild - Describe Your App, We Build It",
-    description:
-      "Build fully functional web apps by describing what you want. AI-powered app builder. Free for now, no credit card.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     siteName: "VibeBuild",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
   },
 };
 

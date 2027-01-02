@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
-import { canonicalUrl } from '@/lib/seo';
+import { canonicalUrl, faqJsonLd, openGraphFor } from '@/lib/seo';
+import { jsonLdString } from '@/lib/browseSeo';
 import Link from 'next/link';
 import { MarketingHeader, MarketingFooter } from '@/components/landing/MarketingChrome';
 import { ALL_FREE } from '@/lib/pricing';
 
 export const metadata: Metadata = {
-  title: 'FAQ - VibeBuild | Frequently Asked Questions',
-  description: 'Frequently asked questions about VibeBuild, the AI-powered app builder. Learn about features, deployment, and more. VibeBuild is free for now.',
+  title: 'VibeBuild FAQ: AI App Builder Questions Answered',
+  description: 'Answers about VibeBuild, the AI app builder: what you can build, how publishing works, Android export, who can see your apps, and daily limits.',
+  openGraph: openGraphFor('/faq', 'VibeBuild FAQ: AI App Builder Questions Answered', 'Answers about VibeBuild, the AI app builder: what you can build, how publishing works, Android export, who can see your apps, and daily limits.'),
   alternates: { canonical: canonicalUrl('/faq') },
 };
 
@@ -17,7 +19,7 @@ const faqs = [
   },
   {
     q: 'Do I need to know how to code?',
-    a: 'Not at all. VibeBuild is designed for everyone — whether you\'re a seasoned developer or someone who has never written a line of code. Just describe your app idea and the AI handles the rest.',
+    a: 'Not at all. VibeBuild is designed for everyone, whether you\'re a seasoned developer or someone who has never written a line of code. Just describe your app idea and the AI handles the rest.',
   },
   {
     q: 'What kind of apps can I build?',
@@ -69,6 +71,8 @@ export default function FAQPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <MarketingHeader />
+      {/* FAQPage structured data: exactly the questions shown below. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd(faqs)) }} />
 
       <div className="max-w-3xl mx-auto px-6 py-12">
         <h1 className="font-display text-4xl font-bold mb-3">Frequently Asked Questions</h1>
@@ -89,7 +93,7 @@ export default function FAQPage() {
           <h2 className="font-display text-xl font-bold mb-3">Still have questions?</h2>
           <p className="text-muted mb-4">
             Email us at <a href="mailto:support@vibebuild.cc" className="text-accent-hover hover:underline">support@vibebuild.cc</a> and
-            we'll get back to you.
+            we&apos;ll get back to you.
           </p>
           <Link
             href="/signup"

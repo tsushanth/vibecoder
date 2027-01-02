@@ -9,6 +9,8 @@
 - Preview: every build gets a live preview link.
 - Iterate: ask for changes and review earlier versions.
 - Publish: deploy to a vibebuild.cc subdomain, attach a custom domain, or export to GitHub or an Android APK.
+- Google Play: download an Android App Bundle (.aab) ready to upload to Google Play Console.
+- Screenshot to app: paste a screenshot and VibeBuild builds a page that looks like it.
 
 ## Where to use it
 
@@ -18,9 +20,22 @@
 
 ## Pages
 
+- AI app builder (no code): https://vibebuild.cc/use-cases/ai-app-builder
+- Build an Android app without code: https://vibebuild.cc/use-cases/build-android-app-without-code
+- Turn an idea into an app: https://vibebuild.cc/use-cases/turn-idea-into-app
+- Screenshot to app: https://vibebuild.cc/from-screenshot
 - Browse community apps: https://vibebuild.cc/browse
 - Frequently asked questions: https://vibebuild.cc/faq
 - About: https://vibebuild.cc/about
 - Blog: https://vibebuild.cc/blog
 - Privacy: https://vibebuild.cc/privacy
 - Terms: https://vibebuild.cc/terms
+
+## Pricing
+
+Free for now: every feature, no credit card, with a fair-use daily limit on builds. Details: https://vibebuild.cc/#pricing
+
+## Contact
+
+- Email: support@vibebuild.cc
+- Publisher: KreativeKoala LLC, https://kreativekoala.llc

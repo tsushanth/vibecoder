@@ -18,3 +18,16 @@ export function siteFor(headers, domainMap, baseDomain) {
   const mapped = domainMap.get(host);
   return { rawHost, host, subdomain: mapped || subdomainFromHost(rawHost, baseDomain), custom: Boolean(mapped) };
 }
+
+/**
+ * www.<baseDomain> is the builder's own site under another name (vibebuild.cc lives on the vibebuild-web app); the wildcard DNS sends it
+ * here, where it used to answer "Project Not Found" (404). "www" is a reserved subdomain (backend services/reservedSubdomains.js), so no
+ * published app can own it. Returns the https apex URL to 301 to, with the same path and query, or null for any other host.
+ */
+export function wwwRedirectTarget(headers, baseDomain, originalUrl) {
+  const rawHost = headers["x-forwarded-host"] || headers.host || "";
+  const host = String(rawHost).split(":")[0].toLowerCase();
+  if (host !== `www.${baseDomain}`) return null;
+  const path = typeof originalUrl === "string" && originalUrl.startsWith("/") && !originalUrl.startsWith("//") ? originalUrl : "/";
+  return `https://${baseDomain}${path}`;
+}
