@@ -3,6 +3,7 @@ import { checkApk, checkPermissions } from './scripts/check-apk-permissions.mjs'
 import { packageNameProblem, generateUploadKey, useCreatorKey, KeyInvalidError, verifyAab, applyTargetSdk, applyPackageName, buildReadme, zipFiles, manifestPermissionText, findMergedManifest, colonHex, PLAY_TARGET_SDK } from './lib/aab.js';
 import { detectDeviceUse, applyManifestPermissions } from './lib/apkPermissions.js';
 import { verifySigner } from './lib/apkSigner.js';
+import { appLabel, applyAppName, packageIdFor } from './lib/appname.js';
 import 'dotenv/config';
 /**
  * VibeCoder Worker — Single-Pass Build
@@ -1306,14 +1307,8 @@ app.delete('/repo/:repoName', authMiddleware, async (req, res) => {
 // POST /build-apk
 // ============================================
 
-function deriveAppName(rawName) {
-    let name = rawName.trim()
-        .replace(/^(build|create|make|design|develop)\s+(a|an|the|me\s+a|me\s+an)?\s*/i, '')
-        .replace(/\s+(with|that|where|which|for|using|featuring|including)\s+.*/i, '');
-    name = name.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ').substring(0, 30).trim();
-    if (!name || name.length < 2) name = 'My App';
-    return name.replace(/[<>&"']/g, '');
-}
+// The launcher label and package id come from lib/appname.js (Unicode-safe, escaped for strings.xml, no English-only heuristics: the
+// backend sends the project title, which is already cut from the prompt or chosen by the creator).
 
 const WORKER_DIR = path.dirname(new URL(import.meta.url).pathname);
 const APK_TEMPLATE_DIR = process.env.APK_TEMPLATE_DIR || path.join(WORKER_DIR, 'apk-template');
@@ -1357,15 +1352,14 @@ app.post('/build-apk', authMiddleware, async (req, res) => {
         }
 
         const stringsPath = path.join(tmpDir, 'app', 'src', 'main', 'res', 'values', 'strings.xml');
-        const cleanAppName = deriveAppName(appName);
-        let stringsXml = fs.readFileSync(stringsPath, 'utf-8').replace('VibeBuild App', cleanAppName);
+        const cleanAppName = appLabel(appName);
+        let stringsXml = applyAppName(fs.readFileSync(stringsPath, 'utf-8'), cleanAppName);
         if (host !== undefined && !capacitor) stringsXml = applyApkHost(stringsXml, host);
         fs.writeFileSync(stringsPath, stringsXml);
 
         const appGradle = path.join(tmpDir, 'app', 'build.gradle.kts');
-        const appIdSuffix = 'a' + (projectId || 'app').replace(/[^a-zA-Z0-9]/g, '').substring(0, 20).toLowerCase();
         // versionCode from the build time, so an export always installs over an older export of the same app, whichever shell either used
-        fs.writeFileSync(appGradle, applyVersionCode(fs.readFileSync(appGradle, 'utf-8').replace('applicationId = "com.vibebuild.export"', `applicationId = "com.vibebuild.app.${appIdSuffix}"`), exportVersionCode()));
+        fs.writeFileSync(appGradle, applyVersionCode(fs.readFileSync(appGradle, 'utf-8').replace('applicationId = "com.vibebuild.export"', `applicationId = "${packageIdFor(projectId)}"`), exportVersionCode()));
 
         console.log(`[${buildId}] Building APK for "${cleanAppName}"...`);
         execSync('./gradlew assembleRelease', {
@@ -1429,7 +1423,7 @@ app.post('/build-aab', authMiddleware, async (req, res) => {
         const tmpDir = path.join(root, 'project');
         fs.mkdirSync(tmpDir, { mode: 0o700 });
 
-        const cleanAppName = deriveAppName(String(appName));
+        const cleanAppName = appLabel(String(appName));
         let signing;
         try { signing = firstExport ? generateUploadKey(keyDir, cleanAppName) : useCreatorKey(keyDir, key); }
         catch (e) {
@@ -1449,7 +1443,7 @@ app.post('/build-aab', authMiddleware, async (req, res) => {
         const manifestPath = path.join(tmpDir, 'app', 'src', 'main', 'AndroidManifest.xml');
         fs.writeFileSync(manifestPath, applyManifestPermissions(fs.readFileSync(manifestPath, 'utf-8'), needs));
         const stringsPath = path.join(tmpDir, 'app', 'src', 'main', 'res', 'values', 'strings.xml');
-        fs.writeFileSync(stringsPath, fs.readFileSync(stringsPath, 'utf-8').replace('VibeBuild App', cleanAppName));
+        fs.writeFileSync(stringsPath, applyAppName(fs.readFileSync(stringsPath, 'utf-8'), cleanAppName));
 
         const versionCode = exportVersionCode();
         const appGradle = path.join(tmpDir, 'app', 'build.gradle.kts');
