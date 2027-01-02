@@ -381,7 +381,7 @@ fun AccountScreen(
                     icon = Icons.Default.Palette,
                     title = stringResource(R.string.account_settings_theme),
                     subtitle = stringResource(R.string.account_settings_theme_value),
-                    onClick = { /* Dark only */ }
+                    onClick = null // dark only: shown as information, not a tap that does nothing
                 )
                 HorizontalDivider(color = DarkBorder)
                 SettingsRow(
@@ -430,7 +430,7 @@ fun AccountScreen(
                     icon = Icons.Default.Info,
                     title = stringResource(R.string.account_settings_about),
                     subtitle = stringResource(R.string.account_settings_version, BuildConfig.VERSION_NAME),
-                    onClick = {}
+                    onClick = null // information only
                 )
             }
         }

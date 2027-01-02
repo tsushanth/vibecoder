@@ -56,3 +56,4 @@ Filled in by the release agent from the PRs since the last Play release (`git lo
 | X4 | #771, #779 | Failures shown in words (Create/change, Publish, delete) | Offline Create, offline Publish, delete with a dead session | our own sentence ("We couldn't build your app just now...", "check your connection", "sign in"), never "Unable to resolve host" / "HTTP 401" / "HTTP 500" |
 | X5 | #513 | My Apps empty state has a Create button | New account with no apps: My Apps | empty message + Create button, which opens the Create tab |
 | X6 | #770 | Fix-notice card (inert) | Whole run | no notice card shows |
+| X7 | this PR | Account: Theme and About rows are information, not taps | Account > tap Theme, tap About | no arrow on them and nothing pretends to be tappable; other rows still open |
