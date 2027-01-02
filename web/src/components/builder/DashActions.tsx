@@ -100,7 +100,7 @@ export function DashActions({ projectId, publishedUrl, onOpenFallback, onReplace
         </button>
         <button type="button" onClick={() => fileRef.current?.click()} disabled={off || !!busy} className={btn}>
           {busy === 'replace' && spinner}
-          {t('replace')}
+          <span>{t('replace')}</span>
         </button>
         <input ref={fileRef} type="file" accept={DATA_ACCEPT} className="hidden" onChange={pick} />
       </div>

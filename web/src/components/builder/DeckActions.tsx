@@ -94,11 +94,11 @@ export function DeckActions({ projectId, publishedUrl, onPresentFallback, disabl
         </button>
         <button type="button" onClick={() => void download('pptx')} disabled={off || !!busy} className={btn}>
           {busy === 'pptx' && spinner}
-          {t('downloadPptx')}
+          <span>{t('downloadPptx')}</span>
         </button>
         <button type="button" onClick={() => void download('pdf')} disabled={off || !!busy} className={btn}>
           {busy === 'pdf' && spinner}
-          {t('downloadPdf')}
+          <span>{t('downloadPdf')}</span>
         </button>
       </div>
       {error && <p className="mt-2 text-sm text-danger" role="alert">{error}</p>}

@@ -552,7 +552,7 @@ export function PublishDialog({ projectId, userId, subscriptionTier, suggestedSu
                 className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-[15px] font-semibold text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isDeploying && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />}
-                {isDeploying ? ta('publishing') : ta('publish')}
+                <span>{isDeploying ? ta('publishing') : ta('publish')}</span>
               </button>
               {securityBlock}
               {exploreToggle}
