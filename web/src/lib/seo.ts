@@ -39,7 +39,7 @@ export function openGraphFor(path: string, title: string, description: string, t
 }
 
 /** Use-case pages (src/app/use-cases/<slug>/page.tsx), each written around one search phrase. Content: src/lib/useCases.ts. */
-export const USE_CASE_SLUGS = ['ai-app-builder', 'build-android-app-without-code', 'turn-idea-into-app'] as const;
+export const USE_CASE_SLUGS = ['ai-app-builder', 'build-android-app-without-code', 'turn-idea-into-app', 'build-booking-app', 'habit-tracker-app'] as const;
 
 type ChangeFrequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
