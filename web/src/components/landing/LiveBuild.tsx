@@ -58,20 +58,35 @@ export function LiveBuild() {
         </div>
       </div>
       <figcaption className="mt-5 text-sm">
-        <ol className="space-y-1.5">
-          {STEPS.map((label, i) => {
-            const state = stage > i ? 'done' : stage === i ? 'now' : 'wait';
-            const last = i === STEPS.length - 1;
-            return (
-              <li key={label} className={`flex items-center gap-2.5 transition-colors duration-300 ${state === 'wait' ? 'text-subtle' : 'text-foreground'}`}>
-                <span className={`h-2 w-2 rounded-full ${state === 'wait' ? 'bg-border' : last ? 'bg-success' : 'bg-accent-hover'}`} />
-                {last && state !== 'wait' ? <span><span className="font-medium text-success">Live</span> at habit-tracker.vibebuild.cc</span> : label}
-              </li>
-            );
-          })}
-        </ol>
+        <BuildSteps stage={stage} />
         <p className="mt-3 text-xs text-subtle">An example of a build, sped up.</p>
       </figcaption>
     </figure>
+  );
+}
+
+/**
+ * The build steps under the example app. Every piece of text sits inside its own element and a step only ever gains elements at the end,
+ * never swaps a text node for an element: a browser that translates the page (Chrome, Google Translate) wraps text nodes in its own
+ * <font> elements, and React swapping such a text node out then throws "Failed to execute 'removeChild' on 'Node'" and stops the page.
+ */
+export function BuildSteps({ stage }: { stage: number }) {
+  return (
+    <ol className="space-y-1.5">
+      {STEPS.map((label, i) => {
+        const state = stage > i ? 'done' : stage === i ? 'now' : 'wait';
+        const last = i === STEPS.length - 1;
+        const live = last && state !== 'wait';
+        return (
+          <li key={label} className={`flex items-center gap-2.5 transition-colors duration-300 ${state === 'wait' ? 'text-subtle' : 'text-foreground'}`}>
+            <span className={`h-2 w-2 rounded-full ${state === 'wait' ? 'bg-border' : last ? 'bg-success' : 'bg-accent-hover'}`} />
+            <span>
+              <span className={live ? 'font-medium text-success' : undefined}>{label}</span>
+              {live && <span> at habit-tracker.vibebuild.cc</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
